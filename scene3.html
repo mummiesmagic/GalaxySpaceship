@@ -35,6 +35,11 @@
       background-size: 100% 100%;
       background-position: center center;
       background-repeat: no-repeat;
+      transition: opacity 0.45s ease;
+    }
+
+    .scene3-viewport.fade-to-scene4 {
+      opacity: 0;
     }
 
     .scene3-hud {
@@ -66,7 +71,6 @@
       transform: scale(0.95);
     }
 
-    /* High-FPS Hardware-Accelerated Smoke Canvas */
     #smokeCanvas {
       position: absolute;
       inset: 0;
@@ -76,7 +80,6 @@
       pointer-events: none;
     }
 
-    /* Stationary Launchpad Fitted Inside Middle Circle of 01earth_dome.png */
     .launchpad-stage {
       position: absolute;
       top: 53.5%;
@@ -97,7 +100,6 @@
       display: block;
     }
 
-    /* GPU-Accelerated Partner Spaceship */
     .partner-ship-actor {
       position: absolute;
       top: 53.5%;
@@ -128,7 +130,7 @@
     }
 
     .partner-ship-actor.liftoff-fly {
-      animation: rocketLiftoffUp 2.5s cubic-bezier(0.32, 0.04, 0.72, 0.25) forwards;
+      animation: rocketLiftoffUp 2.2s cubic-bezier(0.32, 0.04, 0.72, 0.25) forwards;
       pointer-events: none;
     }
 
@@ -175,7 +177,6 @@
       z-index: 8;
     }
 
-    /* Rounded 3-Layer Thruster Fire Behind Rocket */
     .rounded-fire-wrap {
       position: absolute;
       bottom: -36px;
@@ -200,7 +201,6 @@
       100% { transform: scale3d(1.08, 1.12, 1); }
     }
 
-    /* Side Countdown: 3, 2, 1, GO! */
     .side-countdown {
       position: absolute;
       right: 18px;
@@ -247,31 +247,24 @@
       <button type="button" class="hud-btn" id="replayLandBtn">↻ Replay</button>
     </div>
 
-    <!-- Smooth 60fps Smoke Canvas -->
     <canvas id="smokeCanvas"></canvas>
 
-    <!-- Stationary Launchpad Fitted Inside Middle Circle of 01earth_dome.png -->
     <div class="launchpad-stage">
       <img class="launchpad-img" src="launchpad_pad.png" alt="Launchpad" />
     </div>
 
-    <!-- Partner Spaceship -->
     <div class="partner-ship-actor" id="partnerShipActor">
       <img class="partner-ship-img" src="space_partner.png" alt="Partner Spaceship" />
 
-      <!-- Rounded 3-Layer Fire Under Nozzle -->
       <svg class="rounded-fire-wrap" id="roundedFireWrap" viewBox="0 0 100 86" fill="none">
-        <!-- Layer 1: Outer Deep Orange-Red Rounded Flame -->
         <path
           d="M50 4C72 4 92 22 92 44C92 64 73 82 50 82C27 82 8 64 8 44C8 22 28 4 50 4Z"
           fill="#ff4d00"
         />
-        <!-- Layer 2: Middle Bright Golden-Yellow Rounded Flame -->
         <path
           d="M50 10C66 10 80 23 80 39C80 54 66 67 50 67C34 67 20 54 20 39C20 23 34 10 50 10Z"
           fill="#ffbe0b"
         />
-        <!-- Layer 3: Inner Hot White-Cream Core -->
         <path
           d="M50 16C60 16 68 24 68 34C68 44 60 52 50 52C40 52 32 44 32 34C32 24 40 16 50 16Z"
           fill="#fffbeb"
@@ -279,9 +272,7 @@
       </svg>
     </div>
 
-    <!-- Side Countdown: 3, 2, 1, GO! -->
     <div class="side-countdown" id="sideCountdown">3</div>
-
     <div class="status-pill-bottom" id="scene3Status">Spaceship landing on Launchpad...</div>
   </div>
 
@@ -298,9 +289,8 @@
     let smokeActive = false;
     let particles = [];
     let rafId = null;
-    let stopSmokeTimeout = null;
+    let nextSceneTimeout = null;
 
-    // Pre-render 3 soft smoke sprites offscreen for zero-lag 60fps drawing
     function createSmokeSprite(innerColor, midColor) {
       const c = document.createElement("canvas");
       c.width = 128;
@@ -411,10 +401,11 @@
     }
 
     function startLandingSequence() {
-      if (stopSmokeTimeout) {
-        clearTimeout(stopSmokeTimeout);
-        stopSmokeTimeout = null;
+      if (nextSceneTimeout) {
+        clearTimeout(nextSceneTimeout);
+        nextSceneTimeout = null;
       }
+      scene3Viewport.classList.remove("fade-to-scene4");
       stopSmoothSmoke();
       shipState = "landing";
       roundedFireWrap.classList.remove("active");
@@ -464,15 +455,16 @@
         if (current === "GO!") {
           shipState = "launched";
           partnerShipActor.className = "partner-ship-actor liftoff-fly";
-          scene3Status.textContent = "🚀 Liftoff! Spaceship launched into space!";
+          scene3Status.textContent = "🚀 Liftoff! Entering Space (Scene 4)...";
 
           setTimeout(() => {
-            sideCountdown.classList.remove("pop");
-          }, 1100);
+            scene3Viewport.classList.add("fade-to-scene4");
+          }, 1550);
 
-          stopSmokeTimeout = setTimeout(() => {
-            smokeActive = false;
-          }, 2400);
+          nextSceneTimeout = setTimeout(() => {
+            stopSmoothSmoke();
+            window.location.href = "scene4.html";
+          }, 2050);
           return;
         }
 
@@ -490,6 +482,7 @@
     });
 
     document.getElementById("backHomeBtn").addEventListener("click", () => {
+      if (nextSceneTimeout) clearTimeout(nextSceneTimeout);
       stopSmoothSmoke();
       window.location.href = "index.html";
     });
