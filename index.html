@@ -425,14 +425,14 @@
     <div class="stars"></div>
 
     <div class="logo-container">
-      <img data-asset="layer3.png" alt="Galaxy Spaceship" />
+      <img src="layer3.png?v=2" alt="Galaxy Spaceship" />
     </div>
 
     <div class="center-orbit">
-      <img class="earth-img" data-asset="layer2.png" alt="Earth" />
+      <img class="earth-img" src="layer2.png?v=2" alt="Earth" />
       <div class="spaceship-zone" id="spaceshipZone">
         <div class="cockpit-pilot" id="cockpitPilot"></div>
-        <img class="spaceship-img" data-asset="Empty_spaceship.png" alt="Empty Spaceship" />
+        <img class="spaceship-img" src="Empty_spaceship.png?v=2" alt="Empty Spaceship" />
         <div class="drop-hint" id="dropHint">Drag Pilot Into Spaceship</div>
       </div>
     </div>
@@ -477,6 +477,8 @@
   </div>
 
   <script>
+    const ASSET_PATH = "";
+
     const characters = [
       { id: "astro_cyan", name: "Cyan Pilot", file: "astro_cyan.png" },
       { id: "astro_pink", name: "Pink Pilot", file: "astro_pink.png" },
@@ -498,22 +500,6 @@
       { id: "astro_girl_red", name: "Red Girl", file: "astro_girl_red.png" }
     ];
 
-    // Tries assets/<file> first, then falls back to <file> in same folder
-    function loadAssetImg(imgEl, filename) {
-      imgEl.dataset.triedRoot = "0";
-      imgEl.onerror = function () {
-        if (this.dataset.triedRoot === "0") {
-          this.dataset.triedRoot = "1";
-          this.src = filename;
-        }
-      };
-      imgEl.src = "assets/" + filename;
-    }
-
-    document.querySelectorAll("img[data-asset]").forEach((img) => {
-      loadAssetImg(img, img.getAttribute("data-asset"));
-    });
-
     const crewStrip = document.getElementById("crewStrip");
     const spaceshipZone = document.getElementById("spaceshipZone");
     const cockpitPilot = document.getElementById("cockpitPilot");
@@ -531,12 +517,7 @@
       selectedPilot = charObj;
       localStorage.setItem("gs_selected_pilot", JSON.stringify(charObj));
 
-      cockpitPilot.innerHTML = "";
-      const pilotImg = document.createElement("img");
-      pilotImg.alt = charObj.name;
-      loadAssetImg(pilotImg, charObj.file);
-      cockpitPilot.appendChild(pilotImg);
-
+      cockpitPilot.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=2" alt="${charObj.name}" />`;
       dropHint.textContent = `Pilot Ready: ${charObj.name}`;
       dropHint.style.color = "#ffd43b";
 
@@ -548,11 +529,7 @@
       const card = document.createElement("div");
       card.className = "crew-card";
       card.style.animationDelay = `${(index % 6) * 0.22}s`;
-
-      const img = document.createElement("img");
-      img.alt = charObj.name;
-      loadAssetImg(img, charObj.file);
-      card.appendChild(img);
+      card.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=2" alt="${charObj.name}" />`;
 
       let ghostEl = null;
       let startX = 0;
@@ -575,10 +552,7 @@
           isDragging = true;
           ghostEl = document.createElement("div");
           ghostEl.className = "drag-ghost";
-          const gImg = document.createElement("img");
-          gImg.alt = charObj.name;
-          loadAssetImg(gImg, charObj.file);
-          ghostEl.appendChild(gImg);
+          ghostEl.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=2" alt="${charObj.name}" />`;
           document.body.appendChild(ghostEl);
         }
 
