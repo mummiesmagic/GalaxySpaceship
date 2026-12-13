@@ -33,7 +33,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 10px 14px;
+      padding: 8px 10px 12px;
       overflow: hidden;
     }
 
@@ -64,8 +64,14 @@
       transition: opacity 0.4s ease;
     }
 
-    .profile-mini-btn {
+    .left-stack-btns {
       pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .profile-mini-btn {
       background: linear-gradient(180deg, #ffe259 0%, #ffa726 100%);
       color: #161822;
       border: 2.5px solid #161b33;
@@ -78,22 +84,35 @@
       box-shadow: 0 3px 0 #10152b;
     }
 
+    .fr-btn {
+      background: rgba(16, 28, 64, 0.94);
+      color: #4ade80;
+      border: 2px solid #4ade80;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #10152b;
+      position: relative;
+    }
+
     .right-controls {
       pointer-events: auto;
       display: flex;
       flex-direction: column;
       align-items: flex-end;
-      gap: 6px;
+      gap: 5px;
     }
 
     .hud-circle-btn {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 10px;
       border: 2px solid rgba(130, 210, 255, 0.55);
       background: rgba(12, 20, 48, 0.88);
       color: #ffd43b;
-      font-size: 11px;
+      font-size: 10.5px;
       font-weight: 900;
       display: flex;
       align-items: center;
@@ -126,13 +145,47 @@
       display: block;
     }
 
+    /* Username Search Box Above Galaxy Spaceship Logo */
+    .top-search-wrap {
+      position: relative;
+      z-index: 8;
+      width: 72%;
+      max-width: 260px;
+      display: flex;
+      gap: 4px;
+      margin-top: -18px;
+    }
+
+    .top-search-input {
+      flex: 1;
+      padding: 5px 9px;
+      border-radius: 10px;
+      border: 1.5px solid rgba(76, 201, 240, 0.7);
+      background: rgba(8, 15, 38, 0.9);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      outline: none;
+    }
+
+    .top-search-go {
+      padding: 5px 10px;
+      border-radius: 10px;
+      border: 1.5px solid #ffd43b;
+      background: #ffd43b;
+      color: #111827;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
     .logo-container {
       position: relative;
       z-index: 4;
-      width: 66%;
-      max-width: 270px;
+      width: 62%;
+      max-width: 250px;
       flex-shrink: 0;
-      margin-top: -22px;
+      margin-top: 2px;
       animation: floatLogo 3.4s ease-in-out infinite;
       pointer-events: none;
       transition: opacity 0.4s ease;
@@ -148,7 +201,7 @@
     .orbit-arena {
       position: relative;
       z-index: 3;
-      width: min(92vw, 365px);
+      width: min(90vw, 355px);
       aspect-ratio: 1 / 1;
       display: flex;
       align-items: center;
@@ -197,7 +250,6 @@
       filter: drop-shadow(0 0 18px #ffd43b) brightness(1.12);
     }
 
-    /* Start Journey Transition: Rocket Tilts & Flies Into Earth, Then Earth Zooms In */
     .spaceship-zone.fly-into-earth {
       animation: shipEnterEarth 1.05s cubic-bezier(0.35, 0, 0.25, 1) forwards !important;
       pointer-events: none;
@@ -205,6 +257,7 @@
 
     .app-stage.launching-to-scene3 .orbit-astro,
     .app-stage.launching-to-scene3 .top-hud,
+    .app-stage.launching-to-scene3 .top-search-wrap,
     .app-stage.launching-to-scene3 .logo-container,
     .app-stage.launching-to-scene3 .bottom-stack,
     .app-stage.launching-to-scene3 .drop-hint {
@@ -467,7 +520,7 @@
     .gmail-sub {
       font-size: 10px;
       font-weight: 600;
-      color: #57606a;
+      color: #0f766e;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -501,7 +554,7 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(4, 7, 18, 0.84);
+      background: rgba(4, 7, 18, 0.85);
       display: none;
       align-items: center;
       justify-content: center;
@@ -555,7 +608,6 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
     }
 
     .tc-christmas { background: linear-gradient(90deg, #b91c1c, #15803d); }
@@ -568,9 +620,9 @@
       display: flex;
       flex-direction: column;
       gap: 7px;
-      max-height: 180px;
+      max-height: 170px;
       overflow-y: auto;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       text-align: left;
     }
 
@@ -581,26 +633,13 @@
       background: #0a1026;
       border: 1.5px solid rgba(76, 201, 240, 0.35);
       border-radius: 12px;
-      padding: 9px 11px;
+      padding: 8px 11px;
       cursor: pointer;
     }
 
     .account-item.active-acc {
       border-color: #ffd43b;
       background: #142047;
-    }
-
-    .acc-email {
-      font-size: 12px;
-      font-weight: 800;
-      color: #fff;
-      word-break: break-all;
-    }
-
-    .acc-tag {
-      font-size: 10px;
-      color: #74c0fc;
-      margin-top: 2px;
     }
 
     .modal-input {
@@ -611,7 +650,7 @@
       background: #0a1026;
       color: #fff;
       font-size: 13px;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
       outline: none;
     }
 
@@ -623,22 +662,15 @@
       border: 1px solid rgba(130, 210, 255, 0.25);
       border-radius: 12px;
       padding: 8px 11px;
-    }
-
-    .friend-name {
-      font-size: 12.5px;
-      font-weight: 700;
-      color: #f8fafc;
-      cursor: pointer;
-      text-decoration: underline dotted rgba(250, 204, 21, 0.6);
+      gap: 6px;
     }
 
     .status-light {
-      width: 13px;
-      height: 13px;
+      width: 12px;
+      height: 12px;
       border-radius: 50%;
-      cursor: pointer;
       border: 1.5px solid rgba(255, 255, 255, 0.6);
+      flex-shrink: 0;
     }
 
     .status-light.online {
@@ -722,7 +754,10 @@
     <div class="stars"></div>
 
     <div class="top-hud">
-      <button type="button" class="profile-mini-btn" id="profileBtn">Profile</button>
+      <div class="left-stack-btns">
+        <button type="button" class="profile-mini-btn" id="profileBtn">Profile</button>
+        <button type="button" class="fr-btn" id="frInboxBtn">( FR ) <span id="frCountBadge">0</span></button>
+      </div>
 
       <div class="right-controls">
         <button type="button" class="hud-circle-btn" id="musicPickBtn" title="Select Song/Music">(M)</button>
@@ -733,16 +768,22 @@
     </div>
     <input type="file" id="musicFileInput" accept="audio/*" style="display:none;" />
 
+    <!-- Search Box Above Galaxy Spaceship Logo -->
+    <div class="top-search-wrap">
+      <input type="text" class="top-search-input" id="userSearchInput" placeholder="Search username..." />
+      <button type="button" class="top-search-go" id="userSearchGoBtn">Find</button>
+    </div>
+
     <div class="logo-container">
-      <img src="layer3.png?v=18" alt="Galaxy Spaceship" />
+      <img src="layer3.png?v=22" alt="Galaxy Spaceship" />
     </div>
 
     <div class="orbit-arena" id="orbitArena">
       <div class="center-earth-box" id="centerEarthBox">
-        <img class="earth-img" src="layer2.png?v=18" alt="Earth" />
+        <img class="earth-img" src="layer2.png?v=22" alt="Earth" />
         <div class="spaceship-zone" id="spaceshipZone">
           <div class="cockpit-pilot" id="cockpitPilot"></div>
-          <img class="spaceship-img" src="Empty_spaceship.png?v=18" alt="Empty Spaceship" />
+          <img class="spaceship-img" src="Empty_spaceship.png?v=22" alt="Empty Spaceship" />
 
           <div class="exhaust-fx" id="exhaustFx">
             <svg class="grey-smoke-svg" viewBox="0 0 180 60" fill="none">
@@ -769,7 +810,7 @@
             </svg>
           </div>
 
-          <div class="drop-hint" id="dropHint">Drag Pilot Into Spaceship</div>
+          <div class="drop-hint" id="dropHint">Login with Gmail &amp; Drag Pilot</div>
         </div>
       </div>
     </div>
@@ -791,7 +832,7 @@
           </span>
           <span class="gmail-text">
             <span class="gmail-title" id="gmailStatusTitle">Login with Gmail</span>
-            <span class="gmail-sub" id="gmailStatusSub">Tap to choose Gmail ID</span>
+            <span class="gmail-sub" id="gmailStatusSub">Tap to login</span>
           </span>
         </button>
 
@@ -803,6 +844,7 @@
     </div>
   </div>
 
+  <!-- 5 Festival Profile Theme Chooser Modal -->
   <div class="modal-backdrop" id="profileThemeModal">
     <div class="modal-card">
       <h3>Choose Profile Theme</h3>
@@ -830,28 +872,53 @@
     </div>
   </div>
 
+  <!-- Gmail Single-Session Login Modal with Unique Username -->
   <div class="modal-backdrop" id="gmailModal">
     <div class="modal-card">
-      <h3>Choose Gmail Account</h3>
-      <p>Jis Gmail ID se login karenge, usi ke character, friends, msgs & progress save honge.</p>
+      <h3>Gmail Login &amp; Username</h3>
+      <p id="gmailModalHint">Ek baar mein sirf 1 Gmail ID active rahegi. Unique username set karein (jo koi aur nahi le sakta).</p>
       <div class="account-list" id="accountList"></div>
-      <input type="email" class="modal-input" id="newGmailInput" placeholder="Add Gmail ID (e.g. Meowmeow5113513@gmail.com)" />
+      <input type="email" class="modal-input" id="newGmailInput" placeholder="Gmail ID (e.g. mrinmoy.dey513@gmail.com)" />
+      <input type="text" class="modal-input" id="newUsernameInput" placeholder="Unique Username (e.g. Hacker)" />
       <div class="modal-actions">
         <button type="button" class="modal-btn cancel" id="closeGmailModal">Cancel</button>
-        <button type="button" class="modal-btn confirm" id="addAndSelectGmailBtn">Use Gmail</button>
+        <button type="button" class="modal-btn confirm" id="addAndSelectGmailBtn">Login</button>
       </div>
     </div>
   </div>
 
+  <!-- (FR) Friend Requests Inbox Modal (Accept / Reject) -->
+  <div class="modal-backdrop" id="frInboxModal">
+    <div class="modal-card">
+      <h3>Friend Requests ( FR )</h3>
+      <p>Accept karne par friend list mein judega, Reject karne par request hat jayegi.</p>
+      <div class="friends-list" id="frInboxList"></div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn cancel" id="closeFrInboxModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Searched User Profile Result Modal (Send Friend Request) -->
+  <div class="modal-backdrop" id="searchUserModal">
+    <div class="modal-card">
+      <h3 id="foundUserHeading">Astronaut Found</h3>
+      <p id="foundUserSub">Send a friend request to connect.</p>
+      <div class="modal-actions" style="margin-bottom:8px;">
+        <button type="button" class="modal-btn confirm" id="sendFriendReqBtn">Send Friend Request</button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn cancel" id="closeSearchUserModal">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Friends List Modal -->
   <div class="modal-backdrop" id="friendsModal">
     <div class="modal-card">
       <h3>Friends List</h3>
-      <p id="friendsSubtitle">Tap friend username to visit profile • Green = Online | Red = Offline</p>
+      <p>Tap username to visit profile • Green = Online | Red = Offline</p>
       <div class="friends-list" id="friendsList"></div>
-      <div style="display:flex; gap:6px; margin-bottom:10px;">
-        <input type="text" class="modal-input" id="newFriendInput" placeholder="Friend username" style="margin-bottom:0;" />
-        <button type="button" class="modal-btn confirm" id="addFriendBtn" style="flex:0 0 auto; padding:0 12px;">+ Add</button>
-      </div>
       <div class="modal-actions">
         <button type="button" class="modal-btn cancel" id="closeFriendsModal">Close</button>
       </div>
@@ -897,7 +964,7 @@
 
     const ACCOUNTS_KEY = "gs_gmail_accounts_db_v1";
     const ACTIVE_EMAIL_KEY = "gs_active_gmail_v1";
-    const KNOWN_EMAILS_KEY = "gs_known_gmail_list_v1";
+    const USERNAME_OWNER_KEY = "gs_unique_usernames_v1";
 
     function loadAccountsDb() {
       try {
@@ -911,28 +978,30 @@
       localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(db));
     }
 
-    function loadKnownEmails() {
+    function loadUsernameRegistry() {
       try {
-        const list = JSON.parse(localStorage.getItem(KNOWN_EMAILS_KEY) || "[]");
-        return Array.isArray(list) ? list : [];
+        return JSON.parse(localStorage.getItem(USERNAME_OWNER_KEY) || "{}");
       } catch {
-        return [];
+        return {};
       }
     }
 
-    function saveKnownEmails(list) {
-      localStorage.setItem(KNOWN_EMAILS_KEY, JSON.stringify([...new Set(list)]));
+    function saveUsernameRegistry(reg) {
+      localStorage.setItem(USERNAME_OWNER_KEY, JSON.stringify(reg));
     }
 
-    function createDefaultAccountData(email) {
+    function safeKey(str) {
+      return String(str || "").toLowerCase().replace(/[^a-z0-9_]/g, "_");
+    }
+
+    function createDefaultAccountData(email, username) {
+      const cleanUname = (username || email.split("@")[0]).trim();
       return {
         email,
+        username: cleanUname,
         pilot: null,
-        friends: [
-          { username: "Mahak", online: true },
-          { username: "Nova_Commander", online: false },
-          { username: "Orbit_Ace", online: true }
-        ],
+        friends: [],
+        friendRequests: [],
         msgs: {},
         blockedUsers: [],
         favorites: [],
@@ -950,7 +1019,7 @@
       if (!activeEmail) return null;
       const db = loadAccountsDb();
       if (!db[activeEmail]) {
-        db[activeEmail] = createDefaultAccountData(activeEmail);
+        db[activeEmail] = createDefaultAccountData(activeEmail, activeEmail.split("@")[0]);
         saveAccountsDb(db);
       }
       return db[activeEmail];
@@ -960,16 +1029,45 @@
       if (!activeEmail) return;
       const db = loadAccountsDb();
       if (!db[activeEmail]) {
-        db[activeEmail] = createDefaultAccountData(activeEmail);
+        db[activeEmail] = createDefaultAccountData(activeEmail, activeEmail.split("@")[0]);
       }
       mutatorFn(db[activeEmail]);
       saveAccountsDb(db);
     }
 
+    function clearActivePlanetPresence() {
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("gs_presence_")) {
+          localStorage.removeItem(k);
+        }
+      }
+      localStorage.removeItem("gs_selected_pilot");
+    }
+
+    function syncActivePresenceForCurrentUser() {
+      clearActivePlanetPresence();
+      if (!activeEmail) return;
+      const rec = getCurrentAccountRecord();
+      if (rec && rec.pilot && rec.username) {
+        localStorage.setItem("gs_selected_pilot", JSON.stringify(rec.pilot));
+        localStorage.setItem(`gs_presence_${safeKey(rec.username)}`, JSON.stringify({
+          username: rec.username,
+          email: rec.email,
+          planet: "moon",
+          pilotFile: rec.pilot.file,
+          pilotInShip: true,
+          isShipLanded: false,
+          isShipDeparted: false,
+          updatedAt: Date.now()
+        }));
+      }
+    }
+
     function applyPilotVisual(charObj) {
       selectedPilot = charObj || null;
       if (charObj && charObj.file) {
-        cockpitPilot.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=18" alt="${charObj.name}" />`;
+        cockpitPilot.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=22" alt="${charObj.name}" />`;
         dropHint.textContent = `Tap Rocket for Fire (${charObj.name})`;
         dropHint.style.color = "#ffd43b";
         document.querySelectorAll(".orbit-astro").forEach((el) => {
@@ -979,10 +1077,20 @@
         cockpitPilot.innerHTML = "";
         exhaustOn = false;
         exhaustFx.classList.remove("active");
-        dropHint.textContent = "Drag Pilot Into Spaceship";
+        dropHint.textContent = activeEmail ? "Drag Pilot Into Spaceship" : "Login with Gmail First";
         dropHint.style.color = "#fff";
         document.querySelectorAll(".orbit-astro").forEach((el) => el.classList.remove("selected-char"));
       }
+    }
+
+    function updateFrBadge() {
+      const badge = document.getElementById("frCountBadge");
+      if (!activeEmail) {
+        badge.textContent = "0";
+        return;
+      }
+      const rec = getCurrentAccountRecord();
+      badge.textContent = String((rec.friendRequests || []).length);
     }
 
     function syncUiWithSession() {
@@ -991,25 +1099,29 @@
 
       if (activeEmail) {
         const rec = getCurrentAccountRecord();
-        titleEl.textContent = activeEmail.split("@")[0];
-        subEl.textContent = activeEmail;
+        titleEl.textContent = rec.username || activeEmail.split("@")[0];
+        subEl.textContent = "Online";
         applyPilotVisual(rec.pilot);
-        localStorage.setItem("gs_selected_pilot", JSON.stringify(rec.pilot || { id: "astro_cyan", name: "Cyan Pilot", file: "astro_cyan.png" }));
+        syncActivePresenceForCurrentUser();
       } else {
+        clearActivePlanetPresence();
         titleEl.textContent = "Login with Gmail";
-        subEl.textContent = "Tap to choose Gmail ID";
+        subEl.textContent = "Tap to login";
         applyPilotVisual(null);
       }
+      updateFrBadge();
     }
 
     function seatPilotInSpaceship(charObj) {
-      applyPilotVisual(charObj);
-      localStorage.setItem("gs_selected_pilot", JSON.stringify(charObj));
-      if (activeEmail) {
-        updateAccountInDb((rec) => {
-          rec.pilot = charObj;
-        });
+      if (!activeEmail) {
+        alert("Pehle Gmail se login karein.");
+        return;
       }
+      applyPilotVisual(charObj);
+      updateAccountInDb((rec) => {
+        rec.pilot = charObj;
+      });
+      syncActivePresenceForCurrentUser();
     }
 
     spaceshipZone.addEventListener("click", () => {
@@ -1046,7 +1158,7 @@
 
       node.innerHTML = `
         <div class="astro-bob" style="animation-delay:${(index * 0.18).toFixed(2)}s">
-          <img src="${ASSET_PATH}${charObj.file}?v=18" alt="${charObj.name}" />
+          <img src="${ASSET_PATH}${charObj.file}?v=22" alt="${charObj.name}" />
         </div>
       `;
 
@@ -1072,7 +1184,7 @@
           isJustDragged = true;
           ghostEl = document.createElement("div");
           ghostEl.className = "drag-ghost";
-          ghostEl.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=18" alt="${charObj.name}" />`;
+          ghostEl.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=22" alt="${charObj.name}" />`;
           document.body.appendChild(ghostEl);
         }
 
@@ -1123,6 +1235,7 @@
       orbitArena.appendChild(node);
     });
 
+    // Music Controls
     const musicFileInput = document.getElementById("musicFileInput");
     const musicPickBtn = document.getElementById("musicPickBtn");
     const musicStopBtn = document.getElementById("musicStopBtn");
@@ -1130,16 +1243,11 @@
     const playerAudio = new Audio();
     let currentObjectUrl = null;
 
-    musicPickBtn.addEventListener("click", () => {
-      musicFileInput.click();
-    });
-
+    musicPickBtn.addEventListener("click", () => musicFileInput.click());
     musicFileInput.addEventListener("change", (e) => {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      if (currentObjectUrl) {
-        URL.revokeObjectURL(currentObjectUrl);
-      }
+      if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
       currentObjectUrl = URL.createObjectURL(file);
       playerAudio.src = currentObjectUrl;
       playerAudio.loop = true;
@@ -1158,15 +1266,14 @@
       musicFileInput.value = "";
     });
 
+    // Profile 5-Theme Selector
     const profileThemeModal = document.getElementById("profileThemeModal");
     document.getElementById("profileBtn").addEventListener("click", () => {
       profileThemeModal.classList.add("open");
     });
-
     document.getElementById("closeThemeModal").addEventListener("click", () => {
       profileThemeModal.classList.remove("open");
     });
-
     document.querySelectorAll(".theme-choice-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const chosenTheme = btn.dataset.theme;
@@ -1176,59 +1283,88 @@
       });
     });
 
+    // Single-Session Gmail Login + Unique Username Enforcement
     const gmailModal = document.getElementById("gmailModal");
     const accountListEl = document.getElementById("accountList");
     const newGmailInput = document.getElementById("newGmailInput");
+    const newUsernameInput = document.getElementById("newUsernameInput");
 
-    function selectGmailAccount(email) {
-      const clean = email.trim().toLowerCase();
-      if (!clean || !clean.includes("@")) return;
-
-      const known = loadKnownEmails();
-      saveKnownEmails([...known, clean]);
-
-      const db = loadAccountsDb();
-      if (!db[clean]) {
-        db[clean] = createDefaultAccountData(clean);
-        saveAccountsDb(db);
+    function loginWithGmailAndUsername(email, requestedUsername) {
+      if (activeEmail) {
+        alert(`Ek baar mein sirf 1 ID login ho sakti hai. Pehle ${activeEmail} se ( LO ) logout karein.`);
+        return;
       }
 
-      activeEmail = clean;
+      const cleanEmail = (email || "").trim().toLowerCase();
+      if (!cleanEmail || !cleanEmail.includes("@")) {
+        alert("Valid Gmail ID daalein.");
+        return;
+      }
+
+      const db = loadAccountsDb();
+      const reg = loadUsernameRegistry();
+      const existingRec = db[cleanEmail];
+      const chosenUname = (requestedUsername || (existingRec && existingRec.username) || cleanEmail.split("@")[0]).trim();
+
+      if (!chosenUname) {
+        alert("Username likhna zaroori hai.");
+        return;
+      }
+
+      const unameKey = chosenUname.toLowerCase();
+      if (reg[unameKey] && reg[unameKey] !== cleanEmail) {
+        alert(`Username "${chosenUname}" kisi aur ID ne le liya hai. Koi aur unique username chunein.`);
+        return;
+      }
+
+      reg[unameKey] = cleanEmail;
+      saveUsernameRegistry(reg);
+
+      if (!db[cleanEmail]) {
+        db[cleanEmail] = createDefaultAccountData(cleanEmail, chosenUname);
+      } else {
+        db[cleanEmail].username = chosenUname;
+      }
+      saveAccountsDb(db);
+
+      activeEmail = cleanEmail;
       localStorage.setItem(ACTIVE_EMAIL_KEY, activeEmail);
-      localStorage.setItem("gs_session_mode", "gmail");
       syncUiWithSession();
       gmailModal.classList.remove("open");
     }
 
     function renderAccountList() {
-      const known = loadKnownEmails();
       const db = loadAccountsDb();
       accountListEl.innerHTML = "";
+      const emails = Object.keys(db);
+      if (emails.length === 0) return;
 
-      if (known.length === 0) {
-        accountListEl.innerHTML = `<div class="acc-tag" style="text-align:center; padding:8px;">Koi saved Gmail ID nahi hai. Neeche Gmail ID daal kar Use Gmail dabayein.</div>`;
-        return;
-      }
-
-      known.forEach((em) => {
-        const rec = db[em] || createDefaultAccountData(em);
+      emails.forEach((em) => {
+        const rec = db[em];
         const item = document.createElement("div");
         item.className = "account-item" + (em === activeEmail ? " active-acc" : "");
-        const pilotLabel = rec.pilot ? rec.pilot.name : "No pilot yet";
         item.innerHTML = `
           <div>
-            <div class="acc-email">${em}</div>
-            <div class="acc-tag">Pilot: ${pilotLabel} • Friends: ${rec.friends.length}</div>
+            <div style="font-size:12px; font-weight:800;">${rec.username || em.split("@")[0]}</div>
+            <div style="font-size:10px; color:#74c0fc;">${em}</div>
           </div>
-          <span style="font-size:11px; font-weight:800; color:#ffd43b;">${em === activeEmail ? "ACTIVE" : "SELECT"}</span>
+          <span style="font-size:10.5px; font-weight:800; color:#ffd43b;">${em === activeEmail ? "ACTIVE" : "FILL"}</span>
         `;
-        item.addEventListener("click", () => selectGmailAccount(em));
+        item.addEventListener("click", () => {
+          newGmailInput.value = em;
+          newUsernameInput.value = rec.username || "";
+        });
         accountListEl.appendChild(item);
       });
     }
 
     document.getElementById("gmailLoginBtn").addEventListener("click", () => {
+      if (activeEmail) {
+        alert(`Aap abhi "${getCurrentAccountRecord().username}" se logged in hain. Dusri ID ke liye pehle ( LO ) dabayein.`);
+        return;
+      }
       newGmailInput.value = "";
+      newUsernameInput.value = "";
       renderAccountList();
       gmailModal.classList.add("open");
     });
@@ -1238,73 +1374,196 @@
     });
 
     document.getElementById("addAndSelectGmailBtn").addEventListener("click", () => {
-      const val = newGmailInput.value.trim().toLowerCase();
-      if (!val || !val.includes("@")) {
-        alert("Please enter a valid Gmail ID (e.g. Meowmeow5113513@gmail.com).");
-        return;
-      }
-      selectGmailAccount(val);
+      loginWithGmailAndUsername(newGmailInput.value, newUsernameInput.value);
     });
 
+    // ( LO ) Logout -> Logs out current ID, removes active presence so it is offline on all planets
     document.getElementById("logoutBtn").addEventListener("click", () => {
       if (!activeEmail) {
-        alert("Abhi koi Gmail ID logged in nahi hai.");
+        alert("Abhi koi Gmail account logged in nahi hai.");
         return;
       }
-      const loggedOutId = activeEmail;
+      const rec = getCurrentAccountRecord();
+      clearActivePlanetPresence();
       activeEmail = "";
       localStorage.removeItem(ACTIVE_EMAIL_KEY);
-      localStorage.setItem("gs_session_mode", "guest");
       syncUiWithSession();
-      alert(`Logged out from ${loggedOutId}. Dobara isi account ke liye Login with Gmail se ${loggedOutId} chunein.`);
+      alert(`"${rec.username}" logout ho gaya. Ab ye kisi planet mein online/character nahi dikhega.`);
     });
 
-    const friendsModal = document.getElementById("friendsModal");
-    const friendsListEl = document.getElementById("friendsList");
-    const newFriendInput = document.getElementById("newFriendInput");
+    // Username Search Above Logo -> Find Profile & Send Friend Request
+    const userSearchInput = document.getElementById("userSearchInput");
+    const searchUserModal = document.getElementById("searchUserModal");
+    const foundUserHeading = document.getElementById("foundUserHeading");
+    const foundUserSub = document.getElementById("foundUserSub");
+    let searchedTargetUser = null;
 
-    function getActiveFriends() {
-      if (activeEmail) {
-        return getCurrentAccountRecord().friends;
+    document.getElementById("userSearchGoBtn").addEventListener("click", () => {
+      const query = userSearchInput.value.trim().toLowerCase();
+      if (!query) return;
+
+      const db = loadAccountsDb();
+      const foundRec = Object.values(db).find(
+        (r) => (r.username || "").toLowerCase() === query
+      );
+
+      if (!foundRec) {
+        alert(`Username "${userSearchInput.value.trim()}" nahi mila.`);
+        return;
       }
-      try {
-        const saved = JSON.parse(localStorage.getItem("gs_guest_friends_v1") || "null");
-        if (Array.isArray(saved)) return saved;
-      } catch {}
-      return [
-        { username: "Mahak", online: true },
-        { username: "Star_Rider_2", online: false }
-      ];
-    }
 
-    function saveActiveFriends(friendsArr) {
-      if (activeEmail) {
-        updateAccountInDb((rec) => {
-          rec.friends = friendsArr;
-        });
-      } else {
-        localStorage.setItem("gs_guest_friends_v1", JSON.stringify(friendsArr));
+      searchedTargetUser = foundRec;
+      foundUserHeading.textContent = foundRec.username;
+      foundUserSub.textContent = `Astronaut: ${foundRec.username} • Friends: ${(foundRec.friends || []).length}`;
+      searchUserModal.classList.add("open");
+    });
+
+    document.getElementById("closeSearchUserModal").addEventListener("click", () => {
+      searchUserModal.classList.remove("open");
+    });
+
+    document.getElementById("sendFriendReqBtn").addEventListener("click", () => {
+      if (!activeEmail) {
+        alert("Friend request bhejne ke liye pehle Gmail se login karein.");
+        return;
       }
-    }
+      if (!searchedTargetUser) return;
+      const me = getCurrentAccountRecord();
+      if (searchedTargetUser.email === me.email) {
+        alert("Aap khud ko friend request nahi bhej sakte.");
+        return;
+      }
 
-    function renderFriendsList() {
-      const friends = getActiveFriends();
-      friendsListEl.innerHTML = "";
-      friends.forEach((f, idx) => {
+      const db = loadAccountsDb();
+      const targetRec = db[searchedTargetUser.email];
+      if (!targetRec) return;
+
+      const alreadyFriend = (targetRec.friends || []).some(
+        (f) => f.username.toLowerCase() === me.username.toLowerCase()
+      );
+      const alreadyPending = (targetRec.friendRequests || []).some(
+        (r) => r.fromUsername.toLowerCase() === me.username.toLowerCase()
+      );
+
+      if (alreadyFriend || alreadyPending) {
+        alert("Friend request pehle se bheji ja chuki hai ya aap dono pehle se friends hain.");
+        return;
+      }
+
+      targetRec.friendRequests.push({
+        fromEmail: me.email,
+        fromUsername: me.username,
+        ts: Date.now()
+      });
+      saveAccountsDb(db);
+      alert(`Friend request sent to ${targetRec.username}!`);
+      searchUserModal.classList.remove("open");
+    });
+
+    // ( FR ) Friend Requests Inbox Modal (Accept / Reject + No Duplicates)
+    const frInboxModal = document.getElementById("frInboxModal");
+    const frInboxList = document.getElementById("frInboxList");
+
+    function renderFrInbox() {
+      frInboxList.innerHTML = "";
+      if (!activeEmail) {
+        frInboxList.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">Pehle Gmail se login karein.</div>`;
+        return;
+      }
+
+      const rec = getCurrentAccountRecord();
+      const reqs = rec.friendRequests || [];
+      updateFrBadge();
+
+      if (reqs.length === 0) {
+        frInboxList.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">Koi pending friend request nahi hai.</div>`;
+        return;
+      }
+
+      reqs.forEach((reqItem) => {
         const row = document.createElement("div");
         row.className = "friend-row";
         row.innerHTML = `
-          <span class="friend-name">${f.username}</span>
-          <button type="button" class="status-light ${f.online ? "online" : "offline"}" title="${f.online ? "Online" : "Offline"}"></button>
+          <span style="font-size:12.5px; font-weight:800;">${reqItem.fromUsername}</span>
+          <div style="display:flex; gap:5px;">
+            <button type="button" class="modal-btn confirm" style="padding:5px 9px; font-size:11px;">Accept</button>
+            <button type="button" class="modal-btn cancel" style="padding:5px 9px; font-size:11px; background:#dc2626;">Reject</button>
+          </div>
         `;
-        row.querySelector(".friend-name").addEventListener("click", () => {
+
+        const [acceptBtn, rejectBtn] = row.querySelectorAll("button");
+
+        acceptBtn.addEventListener("click", () => {
+          const db = loadAccountsDb();
+          const meDb = db[activeEmail];
+          const senderDb = db[reqItem.fromEmail];
+
+          // Remove all matching requests from this sender so no duplicate appears
+          meDb.friendRequests = (meDb.friendRequests || []).filter(
+            (r) => r.fromUsername.toLowerCase() !== reqItem.fromUsername.toLowerCase()
+          );
+
+          if (!(meDb.friends || []).some((f) => f.username.toLowerCase() === reqItem.fromUsername.toLowerCase())) {
+            meDb.friends.push({ username: reqItem.fromUsername, online: true });
+          }
+
+          if (senderDb && !(senderDb.friends || []).some((f) => f.username.toLowerCase() === meDb.username.toLowerCase())) {
+            senderDb.friends.push({ username: meDb.username, online: true });
+          }
+
+          saveAccountsDb(db);
+          renderFrInbox();
+        });
+
+        rejectBtn.addEventListener("click", () => {
+          const db = loadAccountsDb();
+          const meDb = db[activeEmail];
+          meDb.friendRequests = (meDb.friendRequests || []).filter(
+            (r) => r.fromUsername.toLowerCase() !== reqItem.fromUsername.toLowerCase()
+          );
+          saveAccountsDb(db);
+          renderFrInbox();
+        });
+
+        frInboxList.appendChild(row);
+      });
+    }
+
+    document.getElementById("frInboxBtn").addEventListener("click", () => {
+      renderFrInbox();
+      frInboxModal.classList.add("open");
+    });
+
+    document.getElementById("closeFrInboxModal").addEventListener("click", () => {
+      frInboxModal.classList.remove("open");
+    });
+
+    // Friends List Modal
+    const friendsModal = document.getElementById("friendsModal");
+    const friendsListEl = document.getElementById("friendsList");
+
+    function renderFriendsList() {
+      friendsListEl.innerHTML = "";
+      if (!activeEmail) {
+        friendsListEl.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">Pehle Gmail se login karein.</div>`;
+        return;
+      }
+      const friends = getCurrentAccountRecord().friends || [];
+      if (friends.length === 0) {
+        friendsListEl.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">Abhi koi friend add nahi hai.</div>`;
+        return;
+      }
+
+      friends.forEach((f) => {
+        const row = document.createElement("div");
+        row.className = "friend-row";
+        row.innerHTML = `
+          <span style="font-size:12.5px; font-weight:800; cursor:pointer; text-decoration:underline dotted #ffd43b;">${f.username}</span>
+          <span class="status-light ${f.online ? "online" : "offline"}"></span>
+        `;
+        row.querySelector("span").addEventListener("click", () => {
           localStorage.setItem("gs_visit_username", f.username);
           window.location.href = `scene2.html?visit=${encodeURIComponent(f.username)}`;
-        });
-        row.querySelector(".status-light").addEventListener("click", () => {
-          friends[idx].online = !friends[idx].online;
-          saveActiveFriends(friends);
-          renderFriendsList();
         });
         friendsListEl.appendChild(row);
       });
@@ -1319,19 +1578,13 @@
       friendsModal.classList.remove("open");
     });
 
-    document.getElementById("addFriendBtn").addEventListener("click", () => {
-      const uname = newFriendInput.value.trim();
-      if (!uname) return;
-      const friends = getActiveFriends();
-      friends.push({ username: uname, online: true });
-      saveActiveFriends(friends);
-      newFriendInput.value = "";
-      renderFriendsList();
-    });
-
-    // Start Journey: Selected Astronaut + Spaceship Tilt & Fly Into Earth -> Earth Zooms In -> Scene 3
+    // Start Journey -> Requires Gmail Login & Selected Pilot
     document.getElementById("startJourneyBtn").addEventListener("click", () => {
       if (isTransitioningToScene3) return;
+      if (!activeEmail) {
+        alert("Pehle Gmail ID se login karein.");
+        return;
+      }
       if (!selectedPilot) {
         dropHint.textContent = "Pehle kisi astronaut ko spaceship mein drag karein!";
         dropHint.style.color = "#ff8787";
@@ -1339,22 +1592,16 @@
       }
 
       isTransitioningToScene3 = true;
-      localStorage.setItem("gs_selected_pilot", JSON.stringify(selectedPilot));
-      if (activeEmail) {
-        updateAccountInDb((rec) => {
-          rec.pilot = selectedPilot;
-          rec.progress.scene = 3;
-        });
-      }
+      updateAccountInDb((rec) => {
+        rec.pilot = selectedPilot;
+        rec.progress.scene = 3;
+      });
+      syncActivePresenceForCurrentUser();
 
-      // 1. Ignite thruster flame & fade surrounding UI
       exhaustFx.classList.add("active");
       appStage.classList.add("launching-to-scene3");
-
-      // 2. Spaceship tilts and flies into Earth
       spaceshipZone.classList.add("fly-into-earth");
 
-      // 3. Earth zooms in and opens scene3.html
       setTimeout(() => {
         centerEarthBox.classList.add("earth-zoom-in");
       }, 650);
