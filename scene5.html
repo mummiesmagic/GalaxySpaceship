@@ -37,52 +37,219 @@
       background-repeat: no-repeat;
     }
 
+    /* Outro Video Modal With Skip Button */
+    .outro-video-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: #03050d;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .outro-video-overlay.open {
+      display: flex;
+    }
+
+    #outroVideoPlayer {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .skip-video-btn {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 320;
+      background: rgba(10, 17, 42, 0.92);
+      color: #ffd43b;
+      border: 2px solid #ffd43b;
+      border-radius: 12px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* Top Navigation Row */
     .planet-top-bar {
       position: absolute;
-      top: 12px;
-      left: 12px;
-      right: 12px;
+      top: 10px;
+      left: 10px;
+      right: 10px;
       z-index: 50;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 5px;
     }
 
     .nav-btn {
       background: rgba(11, 18, 42, 0.92);
       color: #ffd43b;
       border: 2px solid #ffd43b;
-      border-radius: 12px;
-      padding: 6px 11px;
-      font-size: 11.5px;
+      border-radius: 11px;
+      padding: 5px 9px;
+      font-size: 11px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
     }
 
     .invite-top-btn {
       background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
       color: #fff;
       border: 2px solid #14182b;
-      border-radius: 12px;
-      padding: 6px 12px;
-      font-size: 11.5px;
+      border-radius: 11px;
+      padding: 5px 10px;
+      font-size: 11px;
       font-weight: 900;
+      cursor: pointer;
+    }
+
+    .admin-open-btn {
+      display: none;
+      background: linear-gradient(180deg, #ffd43b 0%, #f59e0b 100%);
+      color: #111827;
+      border: 2px solid #14182b;
+      border-radius: 11px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .admin-open-btn.visible {
+      display: inline-block;
+    }
+
+    .planet-badge-pill {
+      background: rgba(8, 14, 34, 0.86);
+      border: 1.5px solid rgba(255, 212, 59, 0.55);
+      color: #fef08a;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    /* Sub-Controls Under SPACE: Lock Sign Button & Walkie-Talkie Mic Button */
+    .left-sub-controls {
+      position: absolute;
+      top: 44px;
+      left: 10px;
+      z-index: 52;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .lock-sign-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 2px solid #4ade80;
+      background: rgba(10, 18, 42, 0.92);
+      color: #4ade80;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
     }
 
-    .planet-badge-pill {
-      background: rgba(8, 14, 34, 0.85);
-      border: 1.5px solid rgba(255, 212, 59, 0.55);
-      color: #fef08a;
-      border-radius: 999px;
-      padding: 4px 10px;
-      font-size: 10.5px;
-      font-weight: 800;
+    .lock-sign-btn.locked-red {
+      border-color: #ef4444;
+      color: #ef4444;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.65);
     }
 
+    .walkie-mic-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      border: 2px solid #38bdf8;
+      background: rgba(10, 18, 42, 0.92);
+      color: #7dd3fc;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    .walkie-mic-btn.live-on {
+      border-color: #22c55e;
+      background: #052e16;
+      color: #86efac;
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.7);
+    }
+
+    /* Hidden Admin Toolbar Revealed After Entering Galaxy / 513 */
+    .admin-hidden-bar {
+      position: absolute;
+      top: 44px;
+      left: 56px;
+      right: 10px;
+      z-index: 54;
+      display: none;
+      flex-wrap: wrap;
+      gap: 5px;
+      background: rgba(10, 17, 42, 0.94);
+      border: 1.5px solid #ffd43b;
+      border-radius: 12px;
+      padding: 6px;
+    }
+
+    .admin-hidden-bar.open {
+      display: flex;
+    }
+
+    .adm-tool-btn {
+      padding: 5px 8px;
+      border-radius: 9px;
+      border: 1.5px solid #14182b;
+      background: #1e293b;
+      color: #fef08a;
+      font-size: 10.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .adm-tool-btn.active-toggle {
+      background: #22c55e;
+      color: #052e16;
+    }
+
+    /* Bomb Button Just Above Left Side of Chatbox */
+    .bomb-trigger-btn {
+      position: absolute;
+      bottom: 62px;
+      left: 12px;
+      z-index: 56;
+      width: 42px;
+      height: 42px;
+      border-radius: 13px;
+      border: 2px solid #f97316;
+      background: rgba(15, 23, 42, 0.94);
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.55);
+    }
+
+    .bomb-trigger-btn.armed {
+      border-color: #ef4444;
+      background: rgba(127, 29, 29, 0.95);
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.8);
+    }
+
+    /* Own Spaceship & Astronaut */
     .ship-actor {
       position: absolute;
       top: 46%;
@@ -99,17 +266,9 @@
       transition: top 0.95s cubic-bezier(0.22, 0.85, 0.32, 1), left 0.95s cubic-bezier(0.22, 0.85, 0.32, 1);
     }
 
-    .ship-actor.no-transition {
-      transition: none !important;
-    }
-
-    .ship-actor.airborne-hover .ship-inner {
-      animation: airFloatLoop 2.4s ease-in-out infinite;
-    }
-
-    .ship-actor.landed-locked {
-      cursor: pointer;
-    }
+    .ship-actor.no-transition { transition: none !important; }
+    .ship-actor.airborne-hover .ship-inner { animation: airFloatLoop 2.4s ease-in-out infinite; }
+    .ship-actor.landed-locked { cursor: pointer; }
 
     .ship-actor.departing-sky {
       pointer-events: none;
@@ -177,7 +336,20 @@
       pointer-events: none;
     }
 
-    /* Square-Shaped Chat Bubble Above Astronaut / Spaceship */
+    .supervisor-star-badge {
+      position: fixed;
+      font-size: 22px;
+      z-index: 66;
+      display: none;
+      pointer-events: none;
+      filter: drop-shadow(0 0 8px #ffd43b);
+    }
+
+    .supervisor-star-badge.visible {
+      display: block;
+    }
+
+    /* Square Floating Chat Bubble */
     .floating-chat-bubble {
       position: fixed;
       min-width: 78px;
@@ -226,13 +398,8 @@
       touch-action: none;
     }
 
-    .free-astronaut-actor.visible {
-      display: flex;
-    }
-
-    .free-astronaut-actor.floating-midair .free-astro-bob {
-      animation: astroMidairFloat 2.1s ease-in-out infinite;
-    }
+    .free-astronaut-actor.visible { display: flex; }
+    .free-astronaut-actor.floating-midair .free-astro-bob { animation: astroMidairFloat 2.1s ease-in-out infinite; }
 
     .free-astro-bob {
       position: relative;
@@ -256,6 +423,33 @@
       50% { transform: translateY(-10px); }
     }
 
+    /* Targetable Users on Planet (For Bomb Double-Tap Strike & Kick) */
+    .planet-visitor-target {
+      position: absolute;
+      top: 58%;
+      left: 24%;
+      transform: translate(-50%, -50%);
+      z-index: 28;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+    }
+
+    .planet-visitor-target img {
+      width: 64px;
+      height: 76px;
+      object-fit: contain;
+    }
+
+    .falling-bomb-el {
+      position: fixed;
+      font-size: 24px;
+      z-index: 85;
+      pointer-events: none;
+      transition: transform 0.65s ease-in, opacity 0.2s ease;
+    }
+
     .ship-menu-popover {
       position: fixed;
       bottom: 112px;
@@ -274,11 +468,9 @@
       box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7);
     }
 
-    .ship-menu-popover.open {
-      display: flex;
-    }
+    .ship-menu-popover.open { display: flex; }
 
-    .side-oo-btn {
+    .side-oo-btn, .side-recall-btn {
       position: fixed;
       right: 14px;
       top: 56%;
@@ -288,39 +480,22 @@
       padding: 10px 14px;
       border-radius: 14px;
       border: 2.5px solid #14182b;
-      background: linear-gradient(180deg, #ff6b6b 0%, #dc2626 100%);
-      color: #fff;
-      font-size: 13px;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
-    }
-
-    .side-oo-btn.visible {
-      display: block;
-    }
-
-    .side-recall-btn {
-      position: fixed;
-      right: 14px;
-      top: 56%;
-      transform: translateY(-50%);
-      z-index: 72;
-      display: none;
-      padding: 10px 14px;
-      border-radius: 14px;
-      border: 2.5px solid #14182b;
-      background: linear-gradient(180deg, #ffe259 0%, #ffa726 100%);
-      color: #111827;
       font-size: 12px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
     }
 
-    .side-recall-btn.visible {
-      display: block;
+    .side-oo-btn {
+      background: linear-gradient(180deg, #ff6b6b 0%, #dc2626 100%);
+      color: #fff;
     }
+
+    .side-recall-btn {
+      background: linear-gradient(180deg, #ffe259 0%, #ffa726 100%);
+      color: #111827;
+    }
+
+    .side-oo-btn.visible, .side-recall-btn.visible { display: block; }
 
     .cmd-btn {
       border: 2px solid #14182b;
@@ -334,21 +509,45 @@
       box-shadow: 0 3px 0 #10152b;
     }
 
-    .cmd-btn.active-mode {
-      background: #22c55e;
-      color: #052e16;
+    .cmd-btn.active-mode { background: #22c55e; color: #052e16; }
+    .cmd-btn.secondary-cmd { background: #2563eb; color: #fff; }
+    .cmd-btn.danger-cmd { background: #ef4444; color: #fff; }
+
+    /* Fireworks & Emergency Alarm Overlays */
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 62;
+      pointer-events: none;
     }
 
-    .cmd-btn.secondary-cmd {
-      background: #2563eb;
+    .alarm-flash-banner {
+      position: fixed;
+      top: 86px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 95;
+      display: none;
+      background: rgba(185, 28, 28, 0.95);
+      border: 2px solid #fef08a;
       color: #fff;
+      font-size: 12.5px;
+      font-weight: 900;
+      padding: 6px 16px;
+      border-radius: 999px;
+      animation: alarmPulse 0.45s infinite alternate;
     }
 
-    .cmd-btn.danger-cmd {
-      background: #ef4444;
-      color: #fff;
+    .alarm-flash-banner.active { display: block; }
+
+    @keyframes alarmPulse {
+      from { transform: translateX(-50%) scale(0.96); }
+      to { transform: translateX(-50%) scale(1.04); }
     }
 
+    /* Bottom Chatroom Bar */
     .planet-chatbar {
       position: absolute;
       bottom: 10px;
@@ -385,38 +584,88 @@
       cursor: pointer;
     }
 
+    /* Modals: INVITE, Admin Login, CCTV Monitor */
     .modal-overlay {
       position: fixed;
       inset: 0;
-      background: rgba(4, 7, 18, 0.85);
+      background: rgba(4, 7, 18, 0.88);
       z-index: 120;
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
     }
 
-    .modal-overlay.open {
-      display: flex;
-    }
+    .modal-overlay.open { display: flex; }
 
     .modal-panel {
       width: 100%;
-      max-width: 360px;
+      max-width: 390px;
       background: #121b3a;
       border: 2px solid #ffd43b;
       border-radius: 20px;
-      padding: 16px;
-      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.75);
+      padding: 15px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.8);
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
 
     .modal-panel h3 {
       color: #ffd43b;
-      font-size: 15.5px;
+      font-size: 15px;
       text-align: center;
+    }
+
+    .adm-input {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1.5px solid #4cc9f0;
+      background: #080d20;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .cctv-screen-box {
+      position: relative;
+      width: 100%;
+      height: 235px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 2px solid #38bdf8;
+      background-size: 100% 100%;
+      background-position: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 8px;
+    }
+
+    .cctv-top-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(6, 10, 23, 0.82);
+      padding: 5px 9px;
+      border-radius: 10px;
+    }
+
+    .cctv-chat-feed {
+      background: rgba(6, 10, 23, 0.8);
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 11px;
+      max-height: 82px;
+      overflow-y: auto;
+    }
+
+    .cctv-nav-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     .invite-friend-row {
@@ -437,15 +686,8 @@
       flex-shrink: 0;
     }
 
-    .glow-green {
-      background: #22c55e;
-      box-shadow: 0 0 8px #22c55e, 0 0 14px #4ade80;
-    }
-
-    .glow-red {
-      background: #ef4444;
-      box-shadow: 0 0 8px #ef4444, 0 0 14px #f87171;
-    }
+    .glow-green { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .glow-red { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
 
     .invite-action-mini {
       padding: 5px 10px;
@@ -460,32 +702,68 @@
   </style>
 </head>
 <body>
+  <!-- Outro Video Overlay With Skip Button -->
+  <div class="outro-video-overlay" id="outroVideoOverlay">
+    <video id="outroVideoPlayer" src="outro.mp4" playsinline controls></video>
+    <button type="button" class="skip-video-btn" id="skipOutroBtn">Skip ⏭</button>
+  </div>
+
+  <canvas id="fxCanvas"></canvas>
+  <div class="alarm-flash-banner" id="alarmFlashBanner">🚨 EMERGENCY ALARM ACTIVE 🚨</div>
+
   <div class="planet-surface-stage" id="planetSurfaceStage">
     <div class="planet-top-bar">
       <button type="button" class="nav-btn" id="spaceBtn">SPACE</button>
       <span class="planet-badge-pill" id="planetBadgePill">Planet: Moon</span>
+      <button type="button" class="admin-open-btn" id="adminOpenBtn">ADMIN</button>
+      <button type="button" class="nav-btn" id="outroOpenBtn">OUTRO</button>
       <button type="button" class="invite-top-btn" id="inviteOpenBtn">INVITE</button>
       <button type="button" class="nav-btn" id="homeBtn">HOME</button>
     </div>
 
+    <!-- Lock Sign Button & Walkie-Talkie Mic Under SPACE -->
+    <div class="left-sub-controls">
+      <button type="button" class="lock-sign-btn" id="planetLockBtn" title="Double tap to lock/unlock planet">🔓</button>
+      <button type="button" class="walkie-mic-btn" id="walkieMicBtn" title="Walkie-Talkie Voice Mic">🎙️</button>
+    </div>
+
+    <!-- Hidden Admin Controls Shown After Galaxy / 513 Login -->
+    <div class="admin-hidden-bar" id="adminHiddenBar">
+      <button type="button" class="adm-tool-btn" id="admCameraBtn">📷 Camera</button>
+      <button type="button" class="adm-tool-btn" id="admInviteBtn">📨 INVITE</button>
+      <button type="button" class="adm-tool-btn" id="admSupervisorBtn">⭐ Supervisor</button>
+      <button type="button" class="adm-tool-btn" id="admActionBtn">🎆 Action</button>
+      <button type="button" class="adm-tool-btn" id="admAlarmBtn">🚨 Alarm</button>
+    </div>
+
+    <!-- Optional Demo Peer Target for Bomb Double-Tap Strike -->
+    <div class="planet-visitor-target" id="demoPeerTarget" style="display:none;">
+      <img src="astro_red.png?v=27" alt="Peer Astronaut" />
+      <span style="font-size:10px; font-weight:800; background:rgba(10,17,42,0.88); padding:1px 7px; border-radius:999px;">Guest_Pilot</span>
+    </div>
+
+    <!-- Own Spaceship -->
     <div class="ship-actor airborne-hover" id="shipActor">
       <div class="ship-inner">
         <div class="ship-pilot-inside" id="shipPilotInside"></div>
-        <img class="ship-art" src="Empty_spaceship.png?v=26" alt="Spaceship" />
+        <img class="ship-art" src="Empty_spaceship.png?v=27" alt="Spaceship" />
         <div class="active-pilot-label" id="activePilotLabel">Astronaut</div>
       </div>
     </div>
 
+    <!-- Free Astronaut Outside Spaceship ((AO) / IN) -->
     <div class="free-astronaut-actor floating-midair" id="freeAstronautActor">
       <div class="free-astro-bob">
-        <img id="freeAstronautImg" src="astro_cyan.png?v=26" alt="Astronaut" />
+        <img id="freeAstronautImg" src="astro_cyan.png?v=27" alt="Astronaut" />
       </div>
     </div>
 
-    <!-- Square Floating Chat Bubble -->
+    <div class="supervisor-star-badge" id="supervisorStarBadge">⭐</div>
     <div class="floating-chat-bubble" id="floatingChatBubble"></div>
 
-    <!-- Side (OO) & ( RECALL ) Buttons -->
+    <!-- Bomb Button Just Above Left Side of Chatbox -->
+    <button type="button" class="bomb-trigger-btn" id="bombTriggerBtn" title="Double tap to arm bomb strike">💣</button>
+
     <button type="button" class="side-oo-btn" id="sideOoBtn">( OO )</button>
     <button type="button" class="side-recall-btn" id="sideRecallBtn">( RECALL )</button>
 
@@ -503,27 +781,62 @@
     </div>
   </div>
 
+  <!-- INVITE Friends Modal -->
   <div class="modal-overlay" id="inviteModal">
     <div class="modal-panel">
       <h3>Invite Friends to Planet</h3>
       <p style="font-size:11px; color:#cbd5e1; text-align:center;">
         Green glow = Online • Red glow = Offline
       </p>
-      <div id="inviteFriendsContainer" style="display:flex; flex-direction:column; gap:7px; max-height:240px; overflow-y:auto;"></div>
+      <div id="inviteFriendsContainer" style="display:flex; flex-direction:column; gap:7px; max-height:220px; overflow-y:auto;"></div>
       <button type="button" class="nav-btn" id="closeInviteModalBtn">Close</button>
     </div>
   </div>
 
+  <!-- Admin Login Modal (Username: Galaxy, Password: 513) -->
+  <div class="modal-overlay" id="adminLoginModal">
+    <div class="modal-panel">
+      <h3>Admin Access</h3>
+      <input type="text" class="adm-input" id="admUserInput" placeholder="Username" />
+      <input type="password" class="adm-input" id="admPassInput" placeholder="Password" />
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="nav-btn" id="cancelAdminLoginBtn" style="flex:1;">Cancel</button>
+        <button type="button" class="invite-action-mini" id="submitAdminLoginBtn" style="flex:1; padding:9px; font-size:12.5px;">Enter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CCTV Multi-Planet Monitor Modal -->
+  <div class="modal-overlay" id="cctvModal">
+    <div class="modal-panel">
+      <h3>📹 Planet CCTV Monitor</h3>
+      <div class="cctv-screen-box" id="cctvScreenBox">
+        <div class="cctv-top-strip">
+          <span id="cctvPlanetTitle" style="font-size:12px; font-weight:900; color:#ffd43b;">Moon</span>
+          <button type="button" class="walkie-mic-btn" id="cctvPlanetMicBtn" style="width:30px; height:30px; font-size:13px;">🎙️</button>
+        </div>
+        <div class="cctv-chat-feed" id="cctvChatFeed"></div>
+      </div>
+      <div class="cctv-nav-controls">
+        <button type="button" class="nav-btn" id="cctvPrevBtn">⬅ Left</button>
+        <button type="button" class="walkie-mic-btn" id="cctvAnnounceMicBtn" style="width:44px; height:36px;">🎤</button>
+        <button type="button" class="nav-btn" id="cctvNextBtn">Right ➡</button>
+      </div>
+      <button type="button" class="nav-btn" id="closeCctvBtn">Close CCTV</button>
+    </div>
+  </div>
+
   <script>
-    const PLANET_META = {
-      moon: { name: "Moon", surface: "01_planet_moon.png" },
-      mars: { name: "Mars", surface: "02_planet_mars.png" },
-      neptune: { name: "Neptune", surface: "03_planet_neptune.png" },
-      pluto: { name: "Pluto", surface: "04_planet_pluto.png" },
-      uranus: { name: "Uranus", surface: "05_planet_urenus.png" },
-      diamond: { name: "Diamond", surface: "06_planet_diamond.png" },
-      gold: { name: "Gold", surface: "07_planet_gold.png" }
-    };
+    const PLANET_ORDER = [
+      { id: "moon", name: "Moon", surface: "01_planet_moon.png" },
+      { id: "mars", name: "Mars", surface: "02_planet_mars.png" },
+      { id: "neptune", name: "Neptune", surface: "03_planet_neptune.png" },
+      { id: "pluto", name: "Pluto", surface: "04_planet_pluto.png" },
+      { id: "uranus", name: "Uranus", surface: "05_planet_urenus.png" },
+      { id: "diamond", name: "Diamond", surface: "06_planet_diamond.png" },
+      { id: "gold", name: "Gold", surface: "07_planet_gold.png" }
+    ];
+    const PLANET_META = Object.fromEntries(PLANET_ORDER.map((p) => [p.id, p]));
 
     const ACCOUNTS_KEY = "gs_gmail_accounts_db_v1";
     const ACTIVE_EMAIL_KEY = "gs_active_gmail_v1";
@@ -556,28 +869,84 @@
 
     const planetSurfaceStage = document.getElementById("planetSurfaceStage");
     const planetBadgePill = document.getElementById("planetBadgePill");
+    const adminOpenBtn = document.getElementById("adminOpenBtn");
     const shipActor = document.getElementById("shipActor");
     const shipPilotInside = document.getElementById("shipPilotInside");
     const freeAstronautActor = document.getElementById("freeAstronautActor");
     const freeAstronautImg = document.getElementById("freeAstronautImg");
     const floatingChatBubble = document.getElementById("floatingChatBubble");
     const activePilotLabel = document.getElementById("activePilotLabel");
+    const supervisorStarBadge = document.getElementById("supervisorStarBadge");
     const shipMenuPopover = document.getElementById("shipMenuPopover");
     const sideOoBtn = document.getElementById("sideOoBtn");
     const sideRecallBtn = document.getElementById("sideRecallBtn");
     const spaceBtn = document.getElementById("spaceBtn");
     const homeBtn = document.getElementById("homeBtn");
 
+    const planetChatLog = {};
+    PLANET_ORDER.forEach((p) => { planetChatLog[p.id] = []; });
+
     function applyPlanetSurface(key) {
       planetKey = PLANET_META[key] ? key : "moon";
       const meta = PLANET_META[planetKey];
       planetSurfaceStage.style.backgroundImage = `url("${meta.surface}")`;
       planetBadgePill.textContent = `Planet: ${meta.name}`;
+      adminOpenBtn.classList.toggle("visible", planetKey === "gold");
       localStorage.setItem("gs_active_planet", JSON.stringify({ id: planetKey, ...meta }));
     }
 
     applyPlanetSurface(planetKey);
 
+    // Outro Video Overlay With Skip Button (Does Not Interrupt Chatroom State)
+    const outroVideoOverlay = document.getElementById("outroVideoOverlay");
+    const outroVideoPlayer = document.getElementById("outroVideoPlayer");
+    document.getElementById("outroOpenBtn").addEventListener("click", () => {
+      outroVideoOverlay.classList.add("open");
+      outroVideoPlayer.currentTime = 0;
+      outroVideoPlayer.play().catch(() => {});
+    });
+    function closeOutroOnly() {
+      outroVideoPlayer.pause();
+      outroVideoOverlay.classList.remove("open");
+    }
+    document.getElementById("skipOutroBtn").addEventListener("click", closeOutroOnly);
+    outroVideoPlayer.addEventListener("ended", closeOutroOnly);
+
+    // Planet Lock Sign Button (Double Tap Toggles Red Lock / Unlocked)
+    const planetLockBtn = document.getElementById("planetLockBtn");
+    let planetLocked = false;
+    let lastLockTap = 0;
+    planetLockBtn.addEventListener("click", () => {
+      const now = Date.now();
+      if (now - lastLockTap < 360) {
+        planetLocked = !planetLocked;
+        planetLockBtn.textContent = planetLocked ? "🔒" : "🔓";
+        planetLockBtn.classList.toggle("locked-red", planetLocked);
+        localStorage.setItem(`gs_planet_locked_${planetKey}`, String(planetLocked));
+        lastLockTap = 0;
+      } else {
+        lastLockTap = now;
+      }
+    });
+
+    // Walkie-Talkie Mic Button in Planet Chatscreen
+    const walkieMicBtn = document.getElementById("walkieMicBtn");
+    let walkieActive = false;
+    let walkieStream = null;
+    walkieMicBtn.addEventListener("click", async () => {
+      walkieActive = !walkieActive;
+      walkieMicBtn.classList.toggle("live-on", walkieActive);
+      if (walkieActive && navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          walkieStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch {}
+      } else if (walkieStream) {
+        walkieStream.getTracks().forEach((t) => t.stop());
+        walkieStream = null;
+      }
+    });
+
+    // Pilot Setup
     let selectedPilot = null;
     try {
       selectedPilot = JSON.parse(localStorage.getItem("gs_selected_pilot") || "null");
@@ -590,7 +959,7 @@
     }
 
     activePilotLabel.textContent = myUsername;
-    freeAstronautImg.src = `${selectedPilot.file}?v=26`;
+    freeAstronautImg.src = `${selectedPilot.file}?v=27`;
 
     let pilotInShip = true;
     let isShipLanded = false;
@@ -604,12 +973,22 @@
 
     function syncCockpitVisual() {
       if (pilotInShip) {
-        shipPilotInside.innerHTML = `<img src="${selectedPilot.file}?v=26" alt="${myUsername}" />`;
+        shipPilotInside.innerHTML = `<img src="${selectedPilot.file}?v=27" alt="${myUsername}" />`;
         freeAstronautActor.classList.remove("visible");
       } else {
         shipPilotInside.innerHTML = "";
         freeAstronautActor.classList.add("visible");
       }
+      positionSupervisorStar();
+    }
+
+    function positionSupervisorStar() {
+      if (!supervisorStarBadge.classList.contains("visible")) return;
+      const anchor = (!pilotInShip && freeAstronautActor.classList.contains("visible"))
+        ? freeAstronautActor.getBoundingClientRect()
+        : shipActor.getBoundingClientRect();
+      supervisorStarBadge.style.left = `${anchor.left + anchor.width * 0.5 - 11}px`;
+      supervisorStarBadge.style.top = `${anchor.top - 10}px`;
     }
 
     syncCockpitVisual();
@@ -619,13 +998,9 @@
       floatingChatBubble.classList.add("visible");
 
       const stageRect = planetSurfaceStage.getBoundingClientRect();
-      let anchorRect;
-
-      if (!pilotInShip && freeAstronautActor.classList.contains("visible")) {
-        anchorRect = freeAstronautActor.getBoundingClientRect();
-      } else {
-        anchorRect = shipActor.getBoundingClientRect();
-      }
+      const anchorRect = (!pilotInShip && freeAstronautActor.classList.contains("visible"))
+        ? freeAstronautActor.getBoundingClientRect()
+        : shipActor.getBoundingClientRect();
 
       const cx = anchorRect.left + anchorRect.width * 0.5;
       const topY = Math.max(stageRect.top + 88, anchorRect.top - 10);
@@ -633,12 +1008,71 @@
       floatingChatBubble.style.top = `${topY}px`;
     }
 
+    // Bomb Double-Tap Arm + Single Tap on Target User -> Bombs Drop & Kick to Scene 1
+    const bombTriggerBtn = document.getElementById("bombTriggerBtn");
+    const demoPeerTarget = document.getElementById("demoPeerTarget");
+    let bombArmed = false;
+    let lastBombTap = 0;
+
+    bombTriggerBtn.addEventListener("click", () => {
+      const now = Date.now();
+      if (now - lastBombTap < 360) {
+        bombArmed = !bombArmed;
+        bombTriggerBtn.classList.toggle("armed", bombArmed);
+        if (bombArmed) demoPeerTarget.style.display = "flex";
+        lastBombTap = 0;
+      } else {
+        lastBombTap = now;
+      }
+    });
+
+    function dropBombsAndKickUser(targetEl) {
+      const rect = targetEl.getBoundingClientRect();
+      const tx = rect.left + rect.width * 0.5;
+      const ty = rect.top + rect.height * 0.5;
+
+      for (let i = 0; i < 6; i++) {
+        setTimeout(() => {
+          const b = document.createElement("div");
+          b.className = "falling-bomb-el";
+          b.textContent = "💣";
+          b.style.left = `${tx + (Math.random() - 0.5) * 40 - 12}px`;
+          b.style.top = `${ty - 140 - i * 24}px`;
+          document.body.appendChild(b);
+
+          requestAnimationFrame(() => {
+            b.style.transform = `translateY(${140 + i * 24}px) scale(1.25)`;
+          });
+
+          setTimeout(() => {
+            b.textContent = "💥";
+            setTimeout(() => b.remove(), 220);
+          }, 620);
+        }, i * 130);
+      }
+
+      setTimeout(() => {
+        targetEl.style.display = "none";
+        bombArmed = false;
+        bombTriggerBtn.classList.remove("armed");
+        window.location.href = "index.html";
+      }, 1150);
+    }
+
+    demoPeerTarget.addEventListener("click", () => {
+      if (bombArmed) {
+        dropBombsAndKickUser(demoPeerTarget);
+      }
+    });
+
+    // Spaceship Drag & Controls
     let shipDragging = false;
     let shipStartX = 0;
     let shipStartY = 0;
 
     function applyShipTransform() {
       shipActor.style.transform = `translate(calc(-50% + ${shipOffsetX}px), calc(-50% + ${shipOffsetY}px))`;
+      positionSupervisorStar();
     }
 
     shipActor.addEventListener("pointerdown", (e) => {
@@ -742,9 +1176,7 @@
       }
     });
 
-    sideRecallBtn.addEventListener("click", () => {
-      recallShipBackToPlanet();
-    });
+    sideRecallBtn.addEventListener("click", recallShipBackToPlanet);
 
     const cmdAO = document.getElementById("cmdAO");
     const cmdO = document.getElementById("cmdO");
@@ -779,6 +1211,7 @@
       if (!astroDragging || !freeAstronautActor.hasPointerCapture(e.pointerId)) return;
       freeAstronautActor.style.left = `${e.clientX}px`;
       freeAstronautActor.style.top = `${e.clientY}px`;
+      positionSupervisorStar();
     });
 
     freeAstronautActor.addEventListener("pointerup", (e) => {
@@ -828,9 +1261,7 @@
       departLeavingAstronautOnPlanet();
     });
 
-    cmdRecall.addEventListener("click", () => {
-      recallShipBackToPlanet();
-    });
+    cmdRecall.addEventListener("click", recallShipBackToPlanet);
 
     cmdIN.addEventListener("click", () => {
       if (pilotInShip) {
@@ -853,13 +1284,220 @@
       const msgText = planetChatInput.value.trim();
       if (!msgText) return;
       planetChatInput.value = "";
+      planetChatLog[planetKey].push(`${myUsername}: ${msgText}`);
       positionAndShowBubble(msgText);
     });
 
+    // Gold Admin Login (Username: Galaxy, Password: 513)
+    const adminLoginModal = document.getElementById("adminLoginModal");
+    const adminHiddenBar = document.getElementById("adminHiddenBar");
+
+    adminOpenBtn.addEventListener("click", () => {
+      document.getElementById("admUserInput").value = "";
+      document.getElementById("admPassInput").value = "";
+      adminLoginModal.classList.add("open");
+    });
+
+    document.getElementById("cancelAdminLoginBtn").addEventListener("click", () => {
+      adminLoginModal.classList.remove("open");
+    });
+
+    document.getElementById("submitAdminLoginBtn").addEventListener("click", () => {
+      const u = document.getElementById("admUserInput").value.trim();
+      const p = document.getElementById("admPassInput").value.trim();
+      if (u === "Galaxy" && p === "513") {
+        adminLoginModal.classList.remove("open");
+        adminHiddenBar.classList.add("open");
+      } else {
+        alert("Invalid Admin Username or Password.");
+      }
+    });
+
+    // Admin Hidden Toolbar: Camera, INVITE, Supervisor, Action (Fireworks), Alarm
+    const cctvModal = document.getElementById("cctvModal");
+    const cctvScreenBox = document.getElementById("cctvScreenBox");
+    const cctvPlanetTitle = document.getElementById("cctvPlanetTitle");
+    const cctvChatFeed = document.getElementById("cctvChatFeed");
+    const cctvPlanetMicBtn = document.getElementById("cctvPlanetMicBtn");
+    const cctvAnnounceMicBtn = document.getElementById("cctvAnnounceMicBtn");
+
+    let cctvIndex = 0;
+    const cctvPlanetMicState = Object.fromEntries(PLANET_ORDER.map((p) => [p.id, true]));
+    let cctvBottomMicOn = false;
+
+    function renderCctvPlanetView() {
+      const p = PLANET_ORDER[cctvIndex];
+      cctvScreenBox.style.backgroundImage = `url("${p.surface}")`;
+      cctvPlanetTitle.textContent = `CCTV • ${p.name}`;
+      cctvPlanetMicBtn.classList.toggle("live-on", Boolean(cctvPlanetMicState[p.id]));
+
+      const msgs = planetChatLog[p.id] || [];
+      cctvChatFeed.innerHTML = msgs.length
+        ? msgs.slice(-4).map((m) => `<div>${m}</div>`).join("")
+        : `<div style="color:#cbd5e1;">Live chat feed on ${p.name}...</div>`;
+    }
+
+    document.getElementById("admCameraBtn").addEventListener("click", () => {
+      cctvIndex = Math.max(0, PLANET_ORDER.findIndex((x) => x.id === planetKey));
+      renderCctvPlanetView();
+      cctvModal.classList.add("open");
+    });
+
+    document.getElementById("cctvPrevBtn").addEventListener("click", () => {
+      cctvIndex = (cctvIndex - 1 + PLANET_ORDER.length) % PLANET_ORDER.length;
+      renderCctvPlanetView();
+    });
+
+    document.getElementById("cctvNextBtn").addEventListener("click", () => {
+      cctvIndex = (cctvIndex + 1) % PLANET_ORDER.length;
+      renderCctvPlanetView();
+    });
+
+    cctvPlanetMicBtn.addEventListener("click", () => {
+      const p = PLANET_ORDER[cctvIndex];
+      cctvPlanetMicState[p.id] = !cctvPlanetMicState[p.id];
+      cctvPlanetMicBtn.classList.toggle("live-on", cctvPlanetMicState[p.id]);
+    });
+
+    cctvAnnounceMicBtn.addEventListener("click", () => {
+      cctvBottomMicOn = !cctvBottomMicOn;
+      cctvAnnounceMicBtn.classList.toggle("live-on", cctvBottomMicOn);
+      if (cctvBottomMicOn) {
+        const enabledPlanets = PLANET_ORDER.filter((p) => cctvPlanetMicState[p.id]).map((p) => p.name);
+        if ("speechSynthesis" in window && enabledPlanets.length > 0) {
+          const u = new SpeechSynthesisUtterance(`Admin live announcement to ${enabledPlanets.join(", ")}`);
+          window.speechSynthesis.speak(u);
+        }
+      }
+    });
+
+    document.getElementById("closeCctvBtn").addEventListener("click", () => {
+      cctvModal.classList.remove("open");
+    });
+
+    // Supervisor Double-Tap -> Toggle Yellow Star ⭐ Above Character
+    const admSupervisorBtn = document.getElementById("admSupervisorBtn");
+    let lastSupTap = 0;
+    admSupervisorBtn.addEventListener("click", () => {
+      const now = Date.now();
+      if (now - lastSupTap < 360) {
+        supervisorStarBadge.classList.toggle("visible");
+        admSupervisorBtn.classList.toggle("active-toggle", supervisorStarBadge.classList.contains("visible"));
+        positionSupervisorStar();
+        lastSupTap = 0;
+      } else {
+        lastSupTap = now;
+      }
+    });
+
+    // Action Button -> Realistic Sky Fireworks Across Planets
+    const fxCanvas = document.getElementById("fxCanvas");
+    const fxCtx = fxCanvas.getContext("2d");
+    let sparks = [];
+    let fireworksAnimId = null;
+
+    function resizeFxCanvas() {
+      fxCanvas.width = window.innerWidth;
+      fxCanvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeFxCanvas);
+    resizeFxCanvas();
+
+    function burstFirework(cx, cy) {
+      const cols = ["#ff4d6d", "#ffd43b", "#4cc9f0", "#4ade80", "#f97316", "#c084fc"];
+      for (let i = 0; i < 36; i++) {
+        const ang = (Math.PI * 2 * i) / 36 + (Math.random() - 0.5) * 0.15;
+        const spd = 2.2 + Math.random() * 4.5;
+        sparks.push({
+          x: cx,
+          y: cy,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          alpha: 1,
+          color: cols[i % cols.length]
+        });
+      }
+    }
+
+    function stepFireworks() {
+      fxCtx.clearRect(0, 0, fxCanvas.width, fxCanvas.height);
+      for (let i = sparks.length - 1; i >= 0; i--) {
+        const s = sparks[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        s.vy += 0.06;
+        s.alpha -= 0.018;
+        if (s.alpha <= 0) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        fxCtx.globalAlpha = s.alpha;
+        fxCtx.fillStyle = s.color;
+        fxCtx.beginPath();
+        fxCtx.arc(s.x, s.y, 3.2, 0, Math.PI * 2);
+        fxCtx.fill();
+      }
+      fxCtx.globalAlpha = 1;
+      if (sparks.length > 0) {
+        fireworksAnimId = requestAnimationFrame(stepFireworks);
+      } else {
+        fireworksAnimId = null;
+      }
+    }
+
+    document.getElementById("admActionBtn").addEventListener("click", () => {
+      for (let b = 0; b < 5; b++) {
+        setTimeout(() => {
+          burstFirework(
+            window.innerWidth * (0.2 + Math.random() * 0.6),
+            window.innerHeight * (0.14 + Math.random() * 0.25)
+          );
+          if (!fireworksAnimId) fireworksAnimId = requestAnimationFrame(stepFireworks);
+        }, b * 240);
+      }
+    });
+
+    // Alarm Button -> Toggle Emergency Alarm Sound & Banner
+    const admAlarmBtn = document.getElementById("admAlarmBtn");
+    const alarmFlashBanner = document.getElementById("alarmFlashBanner");
+    let alarmOn = false;
+    let alarmInterval = null;
+    let audioCtx = null;
+
+    function playAlarmTone() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(760, audioCtx.currentTime);
+        osc.frequency.linearRampToValueAtTime(440, audioCtx.currentTime + 0.28);
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.3);
+      } catch {}
+    }
+
+    admAlarmBtn.addEventListener("click", () => {
+      alarmOn = !alarmOn;
+      admAlarmBtn.classList.toggle("active-toggle", alarmOn);
+      alarmFlashBanner.classList.toggle("active", alarmOn);
+      if (alarmOn) {
+        playAlarmTone();
+        alarmInterval = setInterval(playAlarmTone, 650);
+      } else if (alarmInterval) {
+        clearInterval(alarmInterval);
+        alarmInterval = null;
+      }
+    });
+
+    // INVITE Modal
     const inviteModal = document.getElementById("inviteModal");
     const inviteFriendsContainer = document.getElementById("inviteFriendsContainer");
 
-    function renderInviteFriendsModal() {
+    function openInviteList() {
       const rawFriends = (activeAccountRec && Array.isArray(activeAccountRec.friends))
         ? activeAccountRec.friends
         : [];
@@ -872,39 +1510,35 @@
 
       if (friends.length === 0) {
         inviteFriendsContainer.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">Koi added friend nahi hai.</div>`;
-        return;
-      }
-
-      friends.forEach((f) => {
-        const isOnline = Boolean(f.online);
-        const row = document.createElement("div");
-        row.className = "invite-friend-row";
-        row.innerHTML = `
-          <div style="display:flex; align-items:center; gap:8px;">
-            <span class="glow-dot ${isOnline ? "glow-green" : "glow-red"}"></span>
-            <div>
-              <div style="font-size:12.5px; font-weight:800;">${f.username}</div>
-              <div style="font-size:10px; color:#94a3b8;">${isOnline ? `Online • ${pName}` : "Offline"}</div>
+      } else {
+        friends.forEach((f) => {
+          const isOnline = Boolean(f.online);
+          const row = document.createElement("div");
+          row.className = "invite-friend-row";
+          row.innerHTML = `
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span class="glow-dot ${isOnline ? "glow-green" : "glow-red"}"></span>
+              <div>
+                <div style="font-size:12.5px; font-weight:800;">${f.username}</div>
+                <div style="font-size:10px; color:#94a3b8;">${isOnline ? `Online • ${pName}` : "Offline"}</div>
+              </div>
             </div>
-          </div>
-          ${isOnline ? `<button type="button" class="invite-action-mini">Invite</button>` : ""}
-        `;
-
-        const invBtn = row.querySelector(".invite-action-mini");
-        if (invBtn) {
-          invBtn.addEventListener("click", () => {
-            alert(`Invite sent to ${f.username}: "Come in ${pName}"`);
-          });
-        }
-        inviteFriendsContainer.appendChild(row);
-      });
+            ${isOnline ? `<button type="button" class="invite-action-mini">Invite</button>` : ""}
+          `;
+          const invBtn = row.querySelector(".invite-action-mini");
+          if (invBtn) {
+            invBtn.addEventListener("click", () => {
+              alert(`Invite sent to ${f.username}: "Come in ${pName}"`);
+            });
+          }
+          inviteFriendsContainer.appendChild(row);
+        });
+      }
+      inviteModal.classList.add("open");
     }
 
-    document.getElementById("inviteOpenBtn").addEventListener("click", () => {
-      renderInviteFriendsModal();
-      inviteModal.classList.add("open");
-    });
-
+    document.getElementById("inviteOpenBtn").addEventListener("click", openInviteList);
+    document.getElementById("admInviteBtn").addEventListener("click", openInviteList);
     document.getElementById("closeInviteModalBtn").addEventListener("click", () => {
       inviteModal.classList.remove("open");
     });
