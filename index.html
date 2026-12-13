@@ -243,14 +243,14 @@
       animation: popInPilot 0.25s ease-out;
     }
 
-    /* Fire & Smoke Exhaust Below Rocket (Toggled on Rocket Tap After Pilot Is Seated) */
+    /* Cartoon Rocket Launch Fire & Puffy Smoke */
     .exhaust-fx {
       position: absolute;
-      bottom: -34px;
+      bottom: -44px;
       left: 50%;
       transform: translateX(-50%);
-      width: 56%;
-      height: 44px;
+      width: 96px;
+      height: 62px;
       z-index: 1;
       display: none;
       align-items: flex-start;
@@ -259,33 +259,45 @@
     }
 
     .exhaust-fx.active {
-      display: flex;
+      display: block;
     }
 
-    .flame-core {
-      position: relative;
-      width: 24px;
-      height: 34px;
-      background: linear-gradient(180deg, #ffffff 0%, #ffe066 38%, #ff7b00 78%, rgba(255, 50, 0, 0) 100%);
-      border-radius: 50% 50% 65% 65%;
-      filter: drop-shadow(0 0 10px #ff922b);
-      animation: flameFlicker 0.14s ease-in-out infinite alternate;
-    }
-
-    .smoke-puff {
+    .cartoon-flame-svg {
       position: absolute;
-      top: 12px;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: rgba(215, 225, 245, 0.72);
-      filter: blur(2px);
-      animation: smokeRise 1.1s ease-out infinite;
+      top: 0;
+      left: 50%;
+      width: 34px;
+      height: 52px;
+      margin-left: -17px;
+      transform-origin: 50% 0%;
+      animation: cartoonFlamePulse 0.14s steps(2, end) infinite;
+      z-index: 3;
     }
 
-    .smoke-puff.s1 { left: 10%; animation-delay: 0s; }
-    .smoke-puff.s2 { right: 10%; animation-delay: 0.35s; }
-    .smoke-puff.s3 { left: 50%; margin-left: -9px; animation-delay: 0.7s; }
+    .cartoon-smoke-svg {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      width: 94px;
+      height: 46px;
+      margin-left: -47px;
+      z-index: 2;
+    }
+
+    .smoke-left {
+      transform-origin: 35% 30%;
+      animation: smokeCloudLeft 0.75s ease-out infinite;
+    }
+
+    .smoke-right {
+      transform-origin: 65% 30%;
+      animation: smokeCloudRight 0.75s ease-out infinite;
+    }
+
+    .smoke-center {
+      transform-origin: 50% 35%;
+      animation: smokeCloudCenter 0.65s ease-out infinite;
+    }
 
     .drop-hint {
       position: absolute;
@@ -305,7 +317,7 @@
     }
 
     .exhaust-fx.active + .drop-hint {
-      bottom: -52px;
+      bottom: -62px;
     }
 
     /* Orbiting Astronaut Node Around Earth */
@@ -666,14 +678,24 @@
       100% { transform: scale(1.22) translateY(8%); opacity: 1; }
     }
 
-    @keyframes flameFlicker {
-      0% { transform: scaleY(0.9) scaleX(0.95); }
-      100% { transform: scaleY(1.18) scaleX(1.06); }
+    @keyframes cartoonFlamePulse {
+      0% { transform: scaleY(0.92) scaleX(0.96); }
+      100% { transform: scaleY(1.16) scaleX(1.06); }
     }
 
-    @keyframes smokeRise {
-      0% { transform: translateY(0) scale(0.6); opacity: 0.8; }
-      100% { transform: translateY(24px) scale(1.45); opacity: 0; }
+    @keyframes smokeCloudLeft {
+      0% { transform: translate(4px, -2px) scale(0.45); opacity: 0.95; }
+      100% { transform: translate(-18px, 14px) scale(1.15); opacity: 0; }
+    }
+
+    @keyframes smokeCloudRight {
+      0% { transform: translate(-4px, -2px) scale(0.45); opacity: 0.95; }
+      100% { transform: translate(18px, 14px) scale(1.15); opacity: 0; }
+    }
+
+    @keyframes smokeCloudCenter {
+      0% { transform: translateY(0px) scale(0.5); opacity: 0.9; }
+      100% { transform: translateY(18px) scale(1.2); opacity: 0; }
     }
   </style>
 </head>
@@ -696,23 +718,54 @@
 
     <!-- Floating Logo -->
     <div class="logo-container">
-      <img src="layer3.png?v=10" alt="Galaxy Spaceship" />
+      <img src="layer3.png?v=11" alt="Galaxy Spaceship" />
     </div>
 
     <!-- Orbital Arena: Rotating Earth + Empty Spaceship + Ring of Astronauts -->
     <div class="orbit-arena" id="orbitArena">
       <div class="center-earth-box">
-        <img class="earth-img" src="layer2.png?v=10" alt="Earth" />
+        <img class="earth-img" src="layer2.png?v=11" alt="Earth" />
         <div class="spaceship-zone" id="spaceshipZone">
           <div class="cockpit-pilot" id="cockpitPilot"></div>
-          <img class="spaceship-img" src="Empty_spaceship.png?v=10" alt="Empty Spaceship" />
+          <img class="spaceship-img" src="Empty_spaceship.png?v=11" alt="Empty Spaceship" />
 
-          <!-- Fire & Smoke Exhaust Below Rocket -->
+          <!-- Cartoon Fire & Puffy Smoke Exhaust Below Rocket -->
           <div class="exhaust-fx" id="exhaustFx">
-            <span class="smoke-puff s1"></span>
-            <span class="smoke-puff s2"></span>
-            <span class="smoke-puff s3"></span>
-            <span class="flame-core"></span>
+            <svg class="cartoon-smoke-svg" viewBox="0 0 120 60" fill="none">
+              <g class="smoke-left" stroke="#14182b" stroke-width="3.2" stroke-linejoin="round">
+                <circle cx="34" cy="24" r="11" fill="#f1f5f9" />
+                <circle cx="24" cy="30" r="9" fill="#e2e8f0" />
+                <circle cx="42" cy="31" r="9" fill="#f8fafc" />
+              </g>
+              <g class="smoke-right" stroke="#14182b" stroke-width="3.2" stroke-linejoin="round">
+                <circle cx="86" cy="24" r="11" fill="#f1f5f9" />
+                <circle cx="96" cy="30" r="9" fill="#e2e8f0" />
+                <circle cx="78" cy="31" r="9" fill="#f8fafc" />
+              </g>
+              <g class="smoke-center" stroke="#14182b" stroke-width="3" stroke-linejoin="round">
+                <circle cx="60" cy="34" r="10" fill="#ffffff" />
+                <circle cx="51" cy="39" r="8" fill="#e2e8f0" />
+                <circle cx="69" cy="39" r="8" fill="#e2e8f0" />
+              </g>
+            </svg>
+
+            <svg class="cartoon-flame-svg" viewBox="0 0 48 72" fill="none">
+              <path
+                d="M24 2C28 14 40 22 39 38C38 50 30 58 24 69C18 58 10 50 9 38C8 22 20 14 24 2Z"
+                fill="#ff5900"
+                stroke="#14182b"
+                stroke-width="3.5"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M24 14C27 23 33 29 32 40C31 48 27 53 24 60C21 53 17 48 16 40C15 29 21 23 24 14Z"
+                fill="#ffd43b"
+              />
+              <path
+                d="M24 27C26 33 29 37 28 44C27 48 25 51 24 54C23 51 21 48 20 44C19 37 22 33 24 27Z"
+                fill="#fff9db"
+              />
+            </svg>
           </div>
 
           <div class="drop-hint" id="dropHint">Drag Pilot Into Spaceship</div>
@@ -892,7 +945,7 @@
     function applyPilotVisual(charObj) {
       selectedPilot = charObj || null;
       if (charObj && charObj.file) {
-        cockpitPilot.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=10" alt="${charObj.name}" />`;
+        cockpitPilot.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=11" alt="${charObj.name}" />`;
         dropHint.textContent = `Tap Rocket for Fire (${charObj.name})`;
         dropHint.style.color = "#ffd43b";
         document.querySelectorAll(".orbit-astro").forEach((el) => {
@@ -935,7 +988,7 @@
       }
     }
 
-    // Rocket Tap Toggles Fire & Smoke Only After Character Is Placed Inside
+    // Rocket Tap Toggles Cartoon Fire & Smoke Only After Character Is Placed Inside
     spaceshipZone.addEventListener("click", () => {
       if (isJustDragged) return;
       if (!selectedPilot) {
@@ -946,7 +999,7 @@
       exhaustOn = !exhaustOn;
       exhaustFx.classList.toggle("active", exhaustOn);
       dropHint.textContent = exhaustOn
-        ? `Fire ON • Tap rocket to stop`
+        ? "Fire ON • Tap rocket to stop"
         : `Pilot Ready: ${selectedPilot.name}`;
       dropHint.style.color = exhaustOn ? "#ff922b" : "#ffd43b";
     });
@@ -971,7 +1024,7 @@
 
       node.innerHTML = `
         <div class="astro-bob" style="animation-delay:${(index * 0.18).toFixed(2)}s">
-          <img src="${ASSET_PATH}${charObj.file}?v=10" alt="${charObj.name}" />
+          <img src="${ASSET_PATH}${charObj.file}?v=11" alt="${charObj.name}" />
         </div>
       `;
 
@@ -997,7 +1050,7 @@
           isJustDragged = true;
           ghostEl = document.createElement("div");
           ghostEl.className = "drag-ghost";
-          ghostEl.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=10" alt="${charObj.name}" />`;
+          ghostEl.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=11" alt="${charObj.name}" />`;
           document.body.appendChild(ghostEl);
         }
 
@@ -1137,7 +1190,6 @@
     }
 
     document.getElementById("gmailLoginBtn").addEventListener("click", () => {
-      // Optional hook if wrapped in custom Android WebView bridge
       if (window.GalaxyBridge && typeof window.GalaxyBridge.requestGmailAccount === "function") {
         window.GalaxyBridge.requestGmailAccount();
       }
@@ -1159,7 +1211,6 @@
       selectGmailAccount(val);
     });
 
-    // (LO) Logout Button — logs out current session while preserving that Gmail's saved account data
     document.getElementById("logoutBtn").addEventListener("click", () => {
       if (!activeEmail) {
         alert("Abhi koi Gmail ID logged in nahi hai.");
