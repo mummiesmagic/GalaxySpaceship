@@ -113,8 +113,8 @@
 
     .ship-actor.departing-sky {
       pointer-events: none;
-      transition: transform 1.6s cubic-bezier(0.35, 0.05, 0.75, 0.3), opacity 0.9s ease;
-      transform: translate(-50%, -140vh) scale(0.75) !important;
+      transition: transform 1.45s cubic-bezier(0.35, 0.05, 0.75, 0.3), opacity 0.75s ease;
+      transform: translate(-50%, -135vh) scale(0.78) !important;
       opacity: 0;
     }
 
@@ -177,35 +177,35 @@
       pointer-events: none;
     }
 
+    /* Square-Shaped Chat Bubble Above Astronaut / Spaceship */
     .floating-chat-bubble {
-      position: absolute;
-      top: -40px;
-      left: 50%;
-      transform: translateX(-50%);
+      position: fixed;
+      min-width: 78px;
       max-width: 190px;
-      background: rgba(15, 23, 42, 0.94);
-      color: #fff;
+      min-height: 46px;
+      transform: translate(-50%, -100%);
+      background: rgba(12, 19, 44, 0.96);
+      color: #ffffff;
       border: 2px solid #ffd43b;
-      border-radius: 14px;
-      padding: 5px 10px;
-      font-size: 11.5px;
+      border-radius: 12px;
+      padding: 7px 10px;
+      font-size: 12px;
       font-weight: 800;
+      line-height: 1.3;
       text-align: center;
+      white-space: normal;
       word-break: break-word;
-      z-index: 40;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+      overflow-wrap: anywhere;
+      z-index: 65;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.6);
       display: none;
-      animation: bubblePopUp 0.25s ease-out;
       pointer-events: none;
     }
 
     .floating-chat-bubble.visible {
-      display: block;
-    }
-
-    @keyframes bubblePopUp {
-      0% { transform: translateX(-50%) translateY(6px) scale(0.85); opacity: 0; }
-      100% { transform: translateX(-50%) translateY(0px) scale(1); opacity: 1; }
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
 
     @keyframes airFloatLoop {
@@ -297,6 +297,28 @@
     }
 
     .side-oo-btn.visible {
+      display: block;
+    }
+
+    .side-recall-btn {
+      position: fixed;
+      right: 14px;
+      top: 56%;
+      transform: translateY(-50%);
+      z-index: 72;
+      display: none;
+      padding: 10px 14px;
+      border-radius: 14px;
+      border: 2.5px solid #14182b;
+      background: linear-gradient(180deg, #ffe259 0%, #ffa726 100%);
+      color: #111827;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+    }
+
+    .side-recall-btn.visible {
       display: block;
     }
 
@@ -448,21 +470,24 @@
 
     <div class="ship-actor airborne-hover" id="shipActor">
       <div class="ship-inner">
-        <div class="floating-chat-bubble" id="shipChatBubble"></div>
         <div class="ship-pilot-inside" id="shipPilotInside"></div>
-        <img class="ship-art" src="Empty_spaceship.png?v=25" alt="Spaceship" />
+        <img class="ship-art" src="Empty_spaceship.png?v=26" alt="Spaceship" />
         <div class="active-pilot-label" id="activePilotLabel">Astronaut</div>
       </div>
     </div>
 
     <div class="free-astronaut-actor floating-midair" id="freeAstronautActor">
       <div class="free-astro-bob">
-        <div class="floating-chat-bubble" id="freeAstroChatBubble"></div>
-        <img id="freeAstronautImg" src="astro_cyan.png?v=25" alt="Astronaut" />
+        <img id="freeAstronautImg" src="astro_cyan.png?v=26" alt="Astronaut" />
       </div>
     </div>
 
+    <!-- Square Floating Chat Bubble -->
+    <div class="floating-chat-bubble" id="floatingChatBubble"></div>
+
+    <!-- Side (OO) & ( RECALL ) Buttons -->
     <button type="button" class="side-oo-btn" id="sideOoBtn">( OO )</button>
+    <button type="button" class="side-recall-btn" id="sideRecallBtn">( RECALL )</button>
 
     <div class="ship-menu-popover" id="shipMenuPopover">
       <button type="button" class="cmd-btn" id="cmdAO">( AO )</button>
@@ -533,13 +558,13 @@
     const planetBadgePill = document.getElementById("planetBadgePill");
     const shipActor = document.getElementById("shipActor");
     const shipPilotInside = document.getElementById("shipPilotInside");
-    const shipChatBubble = document.getElementById("shipChatBubble");
     const freeAstronautActor = document.getElementById("freeAstronautActor");
     const freeAstronautImg = document.getElementById("freeAstronautImg");
-    const freeAstroChatBubble = document.getElementById("freeAstroChatBubble");
+    const floatingChatBubble = document.getElementById("floatingChatBubble");
     const activePilotLabel = document.getElementById("activePilotLabel");
     const shipMenuPopover = document.getElementById("shipMenuPopover");
     const sideOoBtn = document.getElementById("sideOoBtn");
+    const sideRecallBtn = document.getElementById("sideRecallBtn");
     const spaceBtn = document.getElementById("spaceBtn");
     const homeBtn = document.getElementById("homeBtn");
 
@@ -565,7 +590,7 @@
     }
 
     activePilotLabel.textContent = myUsername;
-    freeAstronautImg.src = `${selectedPilot.file}?v=25`;
+    freeAstronautImg.src = `${selectedPilot.file}?v=26`;
 
     let pilotInShip = true;
     let isShipLanded = false;
@@ -579,7 +604,7 @@
 
     function syncCockpitVisual() {
       if (pilotInShip) {
-        shipPilotInside.innerHTML = `<img src="${selectedPilot.file}?v=25" alt="${myUsername}" />`;
+        shipPilotInside.innerHTML = `<img src="${selectedPilot.file}?v=26" alt="${myUsername}" />`;
         freeAstronautActor.classList.remove("visible");
       } else {
         shipPilotInside.innerHTML = "";
@@ -589,14 +614,23 @@
 
     syncCockpitVisual();
 
-    function showFloatingChatAboveAstronaut(text) {
-      const targetBubble = pilotInShip ? shipChatBubble : freeAstroChatBubble;
-      const otherBubble = pilotInShip ? freeAstroChatBubble : shipChatBubble;
-      otherBubble.classList.remove("visible");
-      targetBubble.textContent = text;
-      targetBubble.classList.remove("visible");
-      void targetBubble.offsetWidth;
-      targetBubble.classList.add("visible");
+    function positionAndShowBubble(text) {
+      floatingChatBubble.textContent = text;
+      floatingChatBubble.classList.add("visible");
+
+      const stageRect = planetSurfaceStage.getBoundingClientRect();
+      let anchorRect;
+
+      if (!pilotInShip && freeAstronautActor.classList.contains("visible")) {
+        anchorRect = freeAstronautActor.getBoundingClientRect();
+      } else {
+        anchorRect = shipActor.getBoundingClientRect();
+      }
+
+      const cx = anchorRect.left + anchorRect.width * 0.5;
+      const topY = Math.max(stageRect.top + 88, anchorRect.top - 10);
+      floatingChatBubble.style.left = `${cx}px`;
+      floatingChatBubble.style.top = `${topY}px`;
     }
 
     let shipDragging = false;
@@ -650,11 +684,42 @@
 
       shipActor.classList.remove("airborne-hover", "landed-locked");
       shipActor.classList.add("departing-sky");
+      sideRecallBtn.classList.add("visible");
+    }
+
+    function recallShipBackToPlanet() {
+      isShipDeparted = false;
+      isLandedUnlockedBySingleTap = false;
+      sideOoBtn.classList.remove("visible");
+      sideRecallBtn.classList.remove("visible");
+      shipMenuPopover.classList.remove("open");
+
+      shipActor.classList.remove("departing-sky", "landed-locked");
+      shipActor.classList.add("no-transition");
+      shipActor.style.opacity = "0";
+      shipActor.style.transform = `translate(calc(-50% + ${shipOffsetX}px), -120vh)`;
+      void shipActor.offsetWidth;
+
+      shipActor.classList.remove("no-transition");
+      shipActor.style.transition = "transform 1.35s cubic-bezier(0.22, 0.85, 0.32, 1), opacity 0.45s ease";
+      shipActor.style.opacity = "1";
+      shipOffsetY = 75;
+      applyShipTransform();
+
+      setTimeout(() => {
+        if (!isShipDeparted) {
+          isShipLanded = false;
+          shipActor.classList.add("airborne-hover");
+        }
+      }, 1400);
     }
 
     let lastTapTime = 0;
     shipActor.addEventListener("click", () => {
-      if (isShipDeparted) return;
+      if (isShipDeparted) {
+        sideRecallBtn.classList.add("visible");
+        return;
+      }
 
       if (isShipLanded) {
         isLandedUnlockedBySingleTap = true;
@@ -675,6 +740,10 @@
       if (isShipLanded && isLandedUnlockedBySingleTap) {
         departLeavingAstronautOnPlanet();
       }
+    });
+
+    sideRecallBtn.addEventListener("click", () => {
+      recallShipBackToPlanet();
     });
 
     const cmdAO = document.getElementById("cmdAO");
@@ -760,29 +829,7 @@
     });
 
     cmdRecall.addEventListener("click", () => {
-      isShipDeparted = false;
-      isLandedUnlockedBySingleTap = false;
-      sideOoBtn.classList.remove("visible");
-      shipMenuPopover.classList.remove("open");
-
-      shipActor.classList.remove("departing-sky", "landed-locked");
-      shipActor.classList.add("no-transition");
-      shipActor.style.opacity = "0";
-      shipActor.style.transform = `translate(calc(-50% + ${shipOffsetX}px), -120vh)`;
-      void shipActor.offsetWidth;
-
-      shipActor.classList.remove("no-transition");
-      shipActor.style.transition = "transform 1.35s cubic-bezier(0.22, 0.85, 0.32, 1), opacity 0.45s ease";
-      shipActor.style.opacity = "1";
-      shipOffsetY = 95;
-      applyShipTransform();
-
-      setTimeout(() => {
-        if (!isShipDeparted) {
-          isShipLanded = false;
-          shipActor.classList.add("airborne-hover");
-        }
-      }, 1400);
+      recallShipBackToPlanet();
     });
 
     cmdIN.addEventListener("click", () => {
@@ -791,7 +838,7 @@
         return;
       }
       if (isShipDeparted) {
-        alert("Pehle (RECALL) dabayein taaki spaceship planet par wapas aa jaye.");
+        alert("Pehle ( RECALL ) dabayein taaki spaceship planet par wapas aa jaye.");
         return;
       }
       inBoardModeActive = true;
@@ -806,7 +853,7 @@
       const msgText = planetChatInput.value.trim();
       if (!msgText) return;
       planetChatInput.value = "";
-      showFloatingChatAboveAstronaut(msgText);
+      positionAndShowBubble(msgText);
     });
 
     const inviteModal = document.getElementById("inviteModal");
