@@ -23,6 +23,43 @@
       color: #fff;
     }
 
+    /* Intro Video Overlay Before Scene 1 Main Screen */
+    .intro-video-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 300;
+      background: #03050d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .intro-video-overlay.hidden {
+      display: none;
+    }
+
+    #introVideoPlayer {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .skip-video-btn {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 320;
+      background: rgba(10, 17, 42, 0.9);
+      color: #ffd43b;
+      border: 2px solid #ffd43b;
+      border-radius: 12px;
+      padding: 7px 14px;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
+    }
+
     .app-stage {
       position: relative;
       width: 100vw;
@@ -269,18 +306,9 @@
     }
 
     @keyframes shipEnterEarth {
-      0% {
-        transform: translate(-50%, -50%) rotate(0deg) scale(1);
-        opacity: 1;
-      }
-      45% {
-        transform: translate(-34%, -68%) rotate(26deg) scale(0.86);
-        opacity: 1;
-      }
-      100% {
-        transform: translate(-50%, -50%) rotate(34deg) scale(0.06);
-        opacity: 0;
-      }
+      0% { transform: translate(-50%, -50%) rotate(0deg) scale(1); opacity: 1; }
+      45% { transform: translate(-34%, -68%) rotate(26deg) scale(0.86); opacity: 1; }
+      100% { transform: translate(-50%, -50%) rotate(34deg) scale(0.06); opacity: 0; }
     }
 
     .spaceship-img {
@@ -330,9 +358,7 @@
       pointer-events: none;
     }
 
-    .exhaust-fx.active {
-      display: block;
-    }
+    .exhaust-fx.active { display: block; }
 
     .teardrop-flame-svg {
       position: absolute;
@@ -560,9 +586,7 @@
       z-index: 120;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-card {
       width: 100%;
@@ -587,7 +611,6 @@
       margin-bottom: 10px;
     }
 
-    /* Saved Accounts Dropdown Section at Top of Login Modal */
     .saved-dropdown-box {
       width: 100%;
       text-align: left;
@@ -621,9 +644,7 @@
       overflow-y: auto;
     }
 
-    .saved-accounts-menu.open {
-      display: flex;
-    }
+    .saved-accounts-menu.open { display: flex; }
 
     .saved-acc-line {
       padding: 7px 9px;
@@ -634,10 +655,6 @@
       font-size: 11.5px;
       font-weight: 700;
       color: #fff;
-    }
-
-    .saved-acc-line:active {
-      background: #1d306b;
     }
 
     .theme-picker-grid {
@@ -785,6 +802,12 @@
   </style>
 </head>
 <body>
+  <!-- Auto-Start Intro Video Overlay Before Scene 1 Main Screen -->
+  <div class="intro-video-overlay" id="introVideoOverlay">
+    <video id="introVideoPlayer" src="intro.mp4" autoplay playsinline muted></video>
+    <button type="button" class="skip-video-btn" id="skipIntroBtn">Skip ⏭</button>
+  </div>
+
   <div class="app-stage" id="appStage">
     <div class="stars"></div>
 
@@ -809,15 +832,15 @@
     </div>
 
     <div class="logo-container">
-      <img src="layer3.png?v=23" alt="Galaxy Spaceship" />
+      <img src="layer3.png?v=27" alt="Galaxy Spaceship" />
     </div>
 
     <div class="orbit-arena" id="orbitArena">
       <div class="center-earth-box" id="centerEarthBox">
-        <img class="earth-img" src="layer2.png?v=23" alt="Earth" />
+        <img class="earth-img" src="layer2.png?v=27" alt="Earth" />
         <div class="spaceship-zone" id="spaceshipZone">
           <div class="cockpit-pilot" id="cockpitPilot"></div>
-          <img class="spaceship-img" src="Empty_spaceship.png?v=23" alt="Empty Spaceship" />
+          <img class="spaceship-img" src="Empty_spaceship.png?v=27" alt="Empty Spaceship" />
 
           <div class="exhaust-fx" id="exhaustFx">
             <svg class="grey-smoke-svg" viewBox="0 0 180 60" fill="none">
@@ -878,7 +901,6 @@
     </div>
   </div>
 
-  <!-- 5 Festival Profile Theme Chooser Modal -->
   <div class="modal-backdrop" id="profileThemeModal">
     <div class="modal-card">
       <h3>Choose Profile Theme</h3>
@@ -906,12 +928,10 @@
     </div>
   </div>
 
-  <!-- Login Modal: Top Dropdown of Saved Gmail + Username Accounts, & 2 Inputs for New Account -->
   <div class="modal-backdrop" id="gmailModal">
     <div class="modal-card">
       <h3>Gmail Login</h3>
 
-      <!-- Top Dropdown for Existing Accounts -->
       <div class="saved-dropdown-box">
         <button type="button" class="dropdown-toggle-header" id="savedDropdownBtn">
           <span>▾ Saved Accounts (Gmail &amp; Username)</span>
@@ -920,7 +940,6 @@
         <div class="saved-accounts-menu" id="savedAccountsMenu"></div>
       </div>
 
-      <!-- Only 2 Inputs for New Account: Gmail ID & Username -->
       <input type="email" class="modal-input" id="newGmailInput" placeholder="Gmail ID" />
       <input type="text" class="modal-input" id="newUsernameInput" placeholder="Username" />
 
@@ -931,7 +950,6 @@
     </div>
   </div>
 
-  <!-- (FR) Friend Requests Inbox Modal -->
   <div class="modal-backdrop" id="frInboxModal">
     <div class="modal-card">
       <h3>Friend Requests ( FR )</h3>
@@ -943,7 +961,6 @@
     </div>
   </div>
 
-  <!-- Searched User Profile Modal -->
   <div class="modal-backdrop" id="searchUserModal">
     <div class="modal-card">
       <h3 id="foundUserHeading">Astronaut Found</h3>
@@ -957,7 +974,6 @@
     </div>
   </div>
 
-  <!-- Friends List Modal -->
   <div class="modal-backdrop" id="friendsModal">
     <div class="modal-card">
       <h3>Friends List</h3>
@@ -970,6 +986,20 @@
   </div>
 
   <script>
+    // Auto-start Intro Video Before Scene 1 Main Screen
+    const introVideoOverlay = document.getElementById("introVideoOverlay");
+    const introVideoPlayer = document.getElementById("introVideoPlayer");
+    const skipIntroBtn = document.getElementById("skipIntroBtn");
+
+    function finishIntroVideo() {
+      introVideoPlayer.pause();
+      introVideoOverlay.classList.add("hidden");
+    }
+
+    skipIntroBtn.addEventListener("click", finishIntroVideo);
+    introVideoPlayer.addEventListener("ended", finishIntroVideo);
+    introVideoPlayer.addEventListener("error", finishIntroVideo);
+
     const ASSET_PATH = "";
 
     const maleCharacters = [
@@ -1009,6 +1039,8 @@
     const ACCOUNTS_KEY = "gs_gmail_accounts_db_v1";
     const ACTIVE_EMAIL_KEY = "gs_active_gmail_v1";
     const USERNAME_OWNER_KEY = "gs_unique_usernames_v1";
+    const CLEANUP_FLAG_KEY = "gs_seeded_friends_removed_v1";
+    const DEFAULT_SEED_NAMES = new Set(["mahak", "mahak_astro", "nova_commander", "orbit_ace"]);
 
     function loadAccountsDb() {
       try {
@@ -1021,6 +1053,29 @@
     function saveAccountsDb(db) {
       localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(db));
     }
+
+    function purgeDefaultSeededFriendsAndStalePresence() {
+      if (localStorage.getItem(CLEANUP_FLAG_KEY) === "1") return;
+      const db = loadAccountsDb();
+      Object.keys(db).forEach((em) => {
+        if (db[em] && Array.isArray(db[em].friends)) {
+          db[em].friends = db[em].friends.filter(
+            (f) => f && f.username && !DEFAULT_SEED_NAMES.has(String(f.username).toLowerCase())
+          );
+        }
+      });
+      saveAccountsDb(db);
+      localStorage.removeItem("gs_guest_friends_v1");
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("gs_presence_")) {
+          localStorage.removeItem(k);
+        }
+      }
+      localStorage.setItem(CLEANUP_FLAG_KEY, "1");
+    }
+
+    purgeDefaultSeededFriendsAndStalePresence();
 
     function loadUsernameRegistry() {
       try {
@@ -1064,6 +1119,10 @@
       const db = loadAccountsDb();
       if (!db[activeEmail]) {
         db[activeEmail] = createDefaultAccountData(activeEmail, activeEmail.split("@")[0]);
+        saveAccountsDb(db);
+      }
+      if (!Array.isArray(db[activeEmail].friends)) {
+        db[activeEmail].friends = [];
         saveAccountsDb(db);
       }
       return db[activeEmail];
@@ -1111,7 +1170,7 @@
     function applyPilotVisual(charObj) {
       selectedPilot = charObj || null;
       if (charObj && charObj.file) {
-        cockpitPilot.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=23" alt="${charObj.name}" />`;
+        cockpitPilot.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=27" alt="${charObj.name}" />`;
         dropHint.textContent = `Tap Rocket for Fire (${charObj.name})`;
         dropHint.style.color = "#ffd43b";
         document.querySelectorAll(".orbit-astro").forEach((el) => {
@@ -1202,7 +1261,7 @@
 
       node.innerHTML = `
         <div class="astro-bob" style="animation-delay:${(index * 0.18).toFixed(2)}s">
-          <img src="${ASSET_PATH}${charObj.file}?v=23" alt="${charObj.name}" />
+          <img src="${ASSET_PATH}${charObj.file}?v=27" alt="${charObj.name}" />
         </div>
       `;
 
@@ -1228,7 +1287,7 @@
           isJustDragged = true;
           ghostEl = document.createElement("div");
           ghostEl.className = "drag-ghost";
-          ghostEl.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=23" alt="${charObj.name}" />`;
+          ghostEl.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=27" alt="${charObj.name}" />`;
           document.body.appendChild(ghostEl);
         }
 
@@ -1325,7 +1384,6 @@
       });
     });
 
-    // Login Modal with Top Dropdown of Saved Accounts + 2 Inputs (Gmail ID & Username)
     const gmailModal = document.getElementById("gmailModal");
     const savedDropdownBtn = document.getElementById("savedDropdownBtn");
     const savedAccountsMenu = document.getElementById("savedAccountsMenu");
@@ -1368,6 +1426,7 @@
         db[cleanEmail] = createDefaultAccountData(cleanEmail, chosenUname);
       } else {
         db[cleanEmail].username = chosenUname;
+        if (!Array.isArray(db[cleanEmail].friends)) db[cleanEmail].friends = [];
       }
       saveAccountsDb(db);
 
@@ -1425,7 +1484,6 @@
       loginWithGmailAndUsername(newGmailInput.value, newUsernameInput.value);
     });
 
-    // ( LO ) Logout
     document.getElementById("logoutBtn").addEventListener("click", () => {
       if (!activeEmail) {
         alert("Abhi koi Gmail account logged in nahi hai.");
@@ -1439,7 +1497,6 @@
       alert(`"${rec.username}" logout ho gaya. Ab ye kisi planet mein online/character nahi dikhega.`);
     });
 
-    // Username Search Above Logo
     const userSearchInput = document.getElementById("userSearchInput");
     const searchUserModal = document.getElementById("searchUserModal");
     const foundUserHeading = document.getElementById("foundUserHeading");
@@ -1508,7 +1565,6 @@
       searchUserModal.classList.remove("open");
     });
 
-    // ( FR ) Friend Requests Inbox
     const frInboxModal = document.getElementById("frInboxModal");
     const frInboxList = document.getElementById("frInboxList");
 
@@ -1585,7 +1641,6 @@
       frInboxModal.classList.remove("open");
     });
 
-    // Friends List Modal
     const friendsModal = document.getElementById("friendsModal");
     const friendsListEl = document.getElementById("friendsList");
 
