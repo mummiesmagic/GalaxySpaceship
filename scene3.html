@@ -23,6 +23,7 @@
       color: #fff;
     }
 
+    /* Full Portrait Scene Container with Stationary Earth Dome */
     .scene3-viewport {
       position: relative;
       width: 100vw;
@@ -30,10 +31,11 @@
       max-width: 540px;
       margin: 0 auto;
       overflow: hidden;
-      background: linear-gradient(180deg, #49a1ea 0%, #8cd0ff 48%, #3c8d40 100%);
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background-color: #49a1ea;
+      background-image: url("01earth_dome.png");
+      background-size: 100% 100%;
+      background-position: center center;
+      background-repeat: no-repeat;
     }
 
     /* Top HUD Controls */
@@ -66,40 +68,14 @@
       transform: scale(0.95);
     }
 
-    /* Drone-View Slowly Rotating Earth Dome Layer */
-    .dome-rotator-wrap {
-      position: absolute;
-      width: 148vmax;
-      height: 148vmax;
-      top: 52%;
-      left: 50%;
-      margin-left: -74vmax;
-      margin-top: -74vmax;
-      z-index: 1;
-      pointer-events: none;
-      animation: droneSlowSpin 48s linear infinite;
-    }
-
-    .dome-rotator-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      border-radius: 50%;
-    }
-
-    @keyframes droneSlowSpin {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    /* Stationary Launchpad Sitting Over the Center of the Rotating Dome */
+    /* Launchpad Accurately Fitted Inside the Middle Circle of 01earth_dome.png */
     .launchpad-stage {
       position: absolute;
-      top: 54%;
-      left: 50%;
+      top: 53.5%;
+      left: 49.5%;
       transform: translate(-50%, -50%);
-      width: min(76vw, 330px);
-      aspect-ratio: 1 / 1;
+      width: 55%;
+      max-width: 295px;
       z-index: 10;
       display: flex;
       align-items: center;
@@ -109,17 +85,18 @@
 
     .launchpad-img {
       width: 100%;
-      height: 100%;
-      object-fit: contain;
-      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45));
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.38));
     }
 
     /* Partner Spaceship Wrapper (Lands Vertically Top-to-Bottom onto Launchpad) */
     .partner-ship-actor {
       position: absolute;
-      top: -45vh;
-      left: 50%;
-      width: min(46vw, 195px);
+      top: -42vh;
+      left: 49.5%;
+      width: 40%;
+      max-width: 210px;
       aspect-ratio: 1 / 1.25;
       transform: translateX(-50%);
       z-index: 25;
@@ -135,39 +112,39 @@
     }
 
     .partner-ship-actor.landed-idle {
-      top: calc(54% - min(33vw, 142px));
+      top: calc(53.5% - 142px);
       animation: landedGentleHover 2.6s ease-in-out infinite;
     }
 
     .partner-ship-actor.countdown-shake {
-      top: calc(54% - min(33vw, 142px));
+      top: calc(53.5% - 142px);
       animation: preLaunchVibrate 0.08s linear infinite;
     }
 
     .partner-ship-actor.liftoff-fly {
-      top: calc(54% - min(33vw, 142px));
-      animation: rocketLiftoffUp 2.1s cubic-bezier(0.45, 0.02, 0.85, 0.25) forwards;
+      top: calc(53.5% - 142px);
+      animation: rocketLiftoffUp 2.2s cubic-bezier(0.42, 0.02, 0.85, 0.25) forwards;
       pointer-events: none;
     }
 
     @keyframes verticalRocketLand {
       0% {
         top: -42vh;
-        transform: translateX(-50%) scale(0.75);
+        transform: translateX(-50%) scale(0.76);
       }
-      75% {
-        top: calc(54% - min(35vw, 150px));
+      76% {
+        top: calc(53.5% - 150px);
         transform: translateX(-50%) scale(1.02);
       }
       100% {
-        top: calc(54% - min(33vw, 142px));
+        top: calc(53.5% - 142px);
         transform: translateX(-50%) scale(1);
       }
     }
 
     @keyframes landedGentleHover {
       0%, 100% { transform: translateX(-50%) translateY(0px); }
-      50% { transform: translateX(-50%) translateY(-4px); }
+      50% { transform: translateX(-50%) translateY(-3px); }
     }
 
     @keyframes preLaunchVibrate {
@@ -179,15 +156,12 @@
     @keyframes rocketLiftoffUp {
       0% {
         transform: translateX(-50%) translateY(0) scale(1);
-        opacity: 1;
       }
-      25% {
-        transform: translateX(-50%) translateY(-35px) scale(1.03);
-        opacity: 1;
+      22% {
+        transform: translateX(-50%) translateY(-28px) scale(1.03);
       }
       100% {
-        transform: translateX(-50%) translateY(-125vh) scale(0.82);
-        opacity: 1;
+        transform: translateX(-50%) translateY(-130vh) scale(0.84);
       }
     }
 
@@ -196,19 +170,19 @@
       width: 100%;
       height: 100%;
       object-fit: contain;
-      z-index: 5;
-      filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.45));
+      z-index: 6;
+      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.42));
     }
 
-    /* Heavy Rocket Fire & Thick Surrounding Smoke Clouds */
+    /* Heavy Smoke (Dominant) + Bright Fire Under Rocket */
     .launch-exhaust-system {
       position: absolute;
-      bottom: -58px;
+      bottom: -82px;
       left: 50%;
       transform: translateX(-50%);
-      width: 260px;
-      height: 130px;
-      z-index: 2;
+      width: 340px;
+      height: 175px;
+      z-index: 3;
       display: none;
       pointer-events: none;
     }
@@ -217,61 +191,83 @@
       display: block;
     }
 
+    /* Central Flame Under Nozzle */
     .heavy-fire-svg {
       position: absolute;
-      top: 0;
+      top: 4px;
       left: 50%;
-      width: 96px;
-      height: 105px;
-      margin-left: -48px;
+      width: 86px;
+      height: 102px;
+      margin-left: -43px;
       transform-origin: 50% 0%;
-      animation: heavyFireBlast 0.12s ease-in-out infinite alternate;
+      animation: heavyFireBlast 0.11s ease-in-out infinite alternate;
       z-index: 4;
     }
 
+    /* Dense Multi-Layered Smoke Clouds Around & Below Flame */
     .heavy-smoke-layer {
       position: absolute;
-      top: 18px;
+      top: 16px;
       left: 50%;
-      width: 260px;
-      height: 112px;
-      margin-left: -130px;
-      z-index: 3;
+      width: 340px;
+      height: 156px;
+      margin-left: -170px;
+      z-index: 5;
     }
 
-    .smoke-cloud-l {
-      transform-origin: 40% 35%;
-      animation: heavySmokeLeft 0.85s ease-out infinite;
+    .smoke-back-layer {
+      position: absolute;
+      top: 10px;
+      left: 50%;
+      width: 340px;
+      height: 156px;
+      margin-left: -170px;
+      z-index: 2;
     }
 
-    .smoke-cloud-r {
-      transform-origin: 60% 35%;
-      animation: heavySmokeRight 0.85s ease-out infinite;
+    .smoke-billow-l {
+      transform-origin: 38% 35%;
+      animation: heavySmokeLeft 0.8s ease-out infinite;
     }
 
-    .smoke-cloud-c {
-      transform-origin: 50% 35%;
-      animation: heavySmokeCenter 0.65s ease-in-out infinite alternate;
+    .smoke-billow-l2 {
+      transform-origin: 32% 45%;
+      animation: heavySmokeLeft 1.05s ease-out infinite 0.35s;
+    }
+
+    .smoke-billow-r {
+      transform-origin: 62% 35%;
+      animation: heavySmokeRight 0.8s ease-out infinite;
+    }
+
+    .smoke-billow-r2 {
+      transform-origin: 68% 45%;
+      animation: heavySmokeRight 1.05s ease-out infinite 0.35s;
+    }
+
+    .smoke-billow-core {
+      transform-origin: 50% 45%;
+      animation: heavySmokePulse 0.55s ease-in-out infinite alternate;
     }
 
     @keyframes heavyFireBlast {
-      0% { transform: scaleY(0.92) scaleX(0.95); }
-      100% { transform: scaleY(1.22) scaleX(1.1); }
+      0% { transform: scaleY(0.92) scaleX(0.94); }
+      100% { transform: scaleY(1.22) scaleX(1.08); }
     }
 
     @keyframes heavySmokeLeft {
-      0% { transform: translate(16px, -6px) scale(0.6); opacity: 0.96; }
-      100% { transform: translate(-42px, 18px) scale(1.35); opacity: 0; }
+      0% { transform: translate(18px, -4px) scale(0.72); opacity: 0.98; }
+      100% { transform: translate(-48px, 24px) scale(1.42); opacity: 0.15; }
     }
 
     @keyframes heavySmokeRight {
-      0% { transform: translate(-16px, -6px) scale(0.6); opacity: 0.96; }
-      100% { transform: translate(42px, 18px) scale(1.35); opacity: 0; }
+      0% { transform: translate(-18px, -4px) scale(0.72); opacity: 0.98; }
+      100% { transform: translate(48px, 24px) scale(1.42); opacity: 0.15; }
     }
 
-    @keyframes heavySmokeCenter {
-      0% { transform: scale(0.95); }
-      100% { transform: scale(1.14); }
+    @keyframes heavySmokePulse {
+      0% { transform: scale(0.95) translateY(0px); }
+      100% { transform: scale(1.16) translateY(6px); }
     }
 
     /* Side Countdown Display: 3, 2, 1, GO! */
@@ -322,12 +318,7 @@
       <button type="button" class="hud-btn" id="replayLandBtn">↻ Replay</button>
     </div>
 
-    <!-- Slowly Rotating Drone-View Earth Dome -->
-    <div class="dome-rotator-wrap">
-      <img src="01earth_dome.png" alt="Earth Dome" />
-    </div>
-
-    <!-- Stationary Launchpad on Center of Earth Dome -->
+    <!-- Stationary Launchpad Fitted Inside Middle Circle of 01earth_dome.png -->
     <div class="launchpad-stage">
       <img class="launchpad-img" src="launchpad_pad.png" alt="Launchpad" />
     </div>
@@ -336,28 +327,28 @@
     <div class="partner-ship-actor" id="partnerShipActor">
       <img class="partner-ship-img" src="space_partner.png" alt="Partner Spaceship" />
 
-      <!-- Heavy Fire & Billowing Surrounding Smoke -->
+      <!-- Heavy Smoke + Fire Under Rocket -->
       <div class="launch-exhaust-system" id="launchExhaustSystem">
-        <svg class="heavy-smoke-layer" viewBox="0 0 320 140" fill="none">
-          <g class="smoke-cloud-l" stroke="#1e293b" stroke-width="3.5">
-            <circle cx="96" cy="66" r="28" fill="#f8fafc" />
-            <circle cx="64" cy="78" r="24" fill="#e2e8f0" />
-            <circle cx="34" cy="88" r="20" fill="#cbd5e1" />
-            <circle cx="118" cy="82" r="22" fill="#f1f5f9" />
+        <!-- Back Thick Grey Smoke Plume -->
+        <svg class="smoke-back-layer" viewBox="0 0 380 180" fill="none">
+          <g class="smoke-billow-l2">
+            <circle cx="115" cy="72" r="36" fill="#94a3b8" opacity="0.92" />
+            <circle cx="75" cy="90" r="34" fill="#cbd5e1" opacity="0.9" />
+            <circle cx="42" cy="108" r="28" fill="#e2e8f0" opacity="0.85" />
           </g>
-          <g class="smoke-cloud-r" stroke="#1e293b" stroke-width="3.5">
-            <circle cx="224" cy="66" r="28" fill="#f8fafc" />
-            <circle cx="256" cy="78" r="24" fill="#e2e8f0" />
-            <circle cx="286" cy="88" r="20" fill="#cbd5e1" />
-            <circle cx="202" cy="82" r="22" fill="#f1f5f9" />
+          <g class="smoke-billow-r2">
+            <circle cx="265" cy="72" r="36" fill="#94a3b8" opacity="0.92" />
+            <circle cx="305" cy="90" r="34" fill="#cbd5e1" opacity="0.9" />
+            <circle cx="338" cy="108" r="28" fill="#e2e8f0" opacity="0.85" />
           </g>
-          <g class="smoke-cloud-c" stroke="#1e293b" stroke-width="3.5">
-            <circle cx="160" cy="88" r="26" fill="#fffbeb" />
-            <circle cx="132" cy="96" r="22" fill="#fef3c7" />
-            <circle cx="188" cy="96" r="22" fill="#fef3c7" />
+          <g class="smoke-billow-core">
+            <circle cx="190" cy="88" r="42" fill="#cbd5e1" opacity="0.95" />
+            <circle cx="152" cy="104" r="36" fill="#94a3b8" opacity="0.9" />
+            <circle cx="228" cy="104" r="36" fill="#94a3b8" opacity="0.9" />
           </g>
         </svg>
 
+        <!-- Central Rocket Fire -->
         <svg class="heavy-fire-svg" viewBox="0 0 110 120" fill="none">
           <path
             d="M55 2L69 24L88 18L80 44L102 56L81 74L92 102L67 94L55 118L43 94L18 102L29 74L8 56L30 44L22 18L41 24L55 2Z"
@@ -374,6 +365,28 @@
             d="M55 26L61 40L70 39L66 54L75 63L64 74L55 90L46 74L35 63L44 54L40 39L49 40L55 26Z"
             fill="#ffffff"
           />
+        </svg>
+
+        <!-- Foreground Heavy White Billowing Smoke Clouds -->
+        <svg class="heavy-smoke-layer" viewBox="0 0 380 180" fill="none">
+          <g class="smoke-billow-l" stroke="#475569" stroke-width="2.5">
+            <circle cx="122" cy="84" r="30" fill="#f8fafc" />
+            <circle cx="86" cy="96" r="28" fill="#f1f5f9" />
+            <circle cx="52" cy="112" r="24" fill="#e2e8f0" />
+            <circle cx="136" cy="110" r="26" fill="#f8fafc" />
+          </g>
+          <g class="smoke-billow-r" stroke="#475569" stroke-width="2.5">
+            <circle cx="258" cy="84" r="30" fill="#f8fafc" />
+            <circle cx="294" cy="96" r="28" fill="#f1f5f9" />
+            <circle cx="328" cy="112" r="24" fill="#e2e8f0" />
+            <circle cx="244" cy="110" r="26" fill="#f8fafc" />
+          </g>
+          <g class="smoke-billow-core" stroke="#64748b" stroke-width="2">
+            <circle cx="190" cy="108" r="34" fill="#ffffff" />
+            <circle cx="158" cy="122" r="30" fill="#f8fafc" />
+            <circle cx="222" cy="122" r="30" fill="#f8fafc" />
+            <circle cx="190" cy="134" r="28" fill="#f1f5f9" />
+          </g>
         </svg>
       </div>
     </div>
@@ -468,7 +481,6 @@
       startLandingSequence();
     });
 
-    // Begin vertical landing immediately when Scene 3 opens
     startLandingSequence();
   </script>
 </body>
