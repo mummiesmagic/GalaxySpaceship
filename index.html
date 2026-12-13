@@ -243,18 +243,16 @@
       animation: popInPilot 0.25s ease-out;
     }
 
-    /* Cartoon Rocket Launch Fire & Puffy Smoke */
+    /* Reference-Style Roaring Launch Exhaust Plume + Billowing Smoke Clouds */
     .exhaust-fx {
       position: absolute;
-      bottom: -44px;
+      bottom: -58px;
       left: 50%;
       transform: translateX(-50%);
-      width: 96px;
-      height: 62px;
+      width: 156px;
+      height: 82px;
       z-index: 1;
       display: none;
-      align-items: flex-start;
-      justify-content: center;
       pointer-events: none;
     }
 
@@ -262,41 +260,41 @@
       display: block;
     }
 
-    .cartoon-flame-svg {
+    .launch-plume-svg {
       position: absolute;
       top: 0;
       left: 50%;
-      width: 34px;
-      height: 52px;
-      margin-left: -17px;
-      transform-origin: 50% 0%;
-      animation: cartoonFlamePulse 0.14s steps(2, end) infinite;
+      width: 78px;
+      height: 68px;
+      margin-left: -39px;
+      transform-origin: 50% 4%;
+      animation: launchPlumeRoar 0.16s ease-in-out infinite alternate;
       z-index: 3;
     }
 
-    .cartoon-smoke-svg {
+    .launch-clouds-svg {
       position: absolute;
-      top: 10px;
+      top: 14px;
       left: 50%;
-      width: 94px;
-      height: 46px;
-      margin-left: -47px;
+      width: 154px;
+      height: 66px;
+      margin-left: -77px;
       z-index: 2;
     }
 
-    .smoke-left {
-      transform-origin: 35% 30%;
-      animation: smokeCloudLeft 0.75s ease-out infinite;
+    .cloud-surge-left {
+      transform-origin: 42% 35%;
+      animation: cloudSurgeLeft 0.9s ease-out infinite;
     }
 
-    .smoke-right {
-      transform-origin: 65% 30%;
-      animation: smokeCloudRight 0.75s ease-out infinite;
+    .cloud-surge-right {
+      transform-origin: 58% 35%;
+      animation: cloudSurgeRight 0.9s ease-out infinite;
     }
 
-    .smoke-center {
-      transform-origin: 50% 35%;
-      animation: smokeCloudCenter 0.65s ease-out infinite;
+    .cloud-surge-center {
+      transform-origin: 50% 40%;
+      animation: cloudSurgeCenter 0.75s ease-in-out infinite alternate;
     }
 
     .drop-hint {
@@ -308,16 +306,17 @@
       font-size: 10px;
       font-weight: 800;
       color: #fff;
-      background: rgba(8, 15, 38, 0.88);
+      background: rgba(8, 15, 38, 0.9);
       border: 1px solid rgba(130, 210, 255, 0.4);
       padding: 2px 9px;
       border-radius: 999px;
       z-index: 6;
       pointer-events: none;
+      transition: bottom 0.2s ease;
     }
 
     .exhaust-fx.active + .drop-hint {
-      bottom: -62px;
+      bottom: 106%;
     }
 
     /* Orbiting Astronaut Node Around Earth */
@@ -678,24 +677,24 @@
       100% { transform: scale(1.22) translateY(8%); opacity: 1; }
     }
 
-    @keyframes cartoonFlamePulse {
-      0% { transform: scaleY(0.92) scaleX(0.96); }
-      100% { transform: scaleY(1.16) scaleX(1.06); }
+    @keyframes launchPlumeRoar {
+      0% { transform: scaleY(0.94) scaleX(0.96); }
+      100% { transform: scaleY(1.14) scaleX(1.08); }
     }
 
-    @keyframes smokeCloudLeft {
-      0% { transform: translate(4px, -2px) scale(0.45); opacity: 0.95; }
-      100% { transform: translate(-18px, 14px) scale(1.15); opacity: 0; }
+    @keyframes cloudSurgeLeft {
+      0% { transform: translate(10px, -4px) scale(0.55); opacity: 0.96; }
+      100% { transform: translate(-24px, 12px) scale(1.18); opacity: 0; }
     }
 
-    @keyframes smokeCloudRight {
-      0% { transform: translate(-4px, -2px) scale(0.45); opacity: 0.95; }
-      100% { transform: translate(18px, 14px) scale(1.15); opacity: 0; }
+    @keyframes cloudSurgeRight {
+      0% { transform: translate(-10px, -4px) scale(0.55); opacity: 0.96; }
+      100% { transform: translate(24px, 12px) scale(1.18); opacity: 0; }
     }
 
-    @keyframes smokeCloudCenter {
-      0% { transform: translateY(0px) scale(0.5); opacity: 0.9; }
-      100% { transform: translateY(18px) scale(1.2); opacity: 0; }
+    @keyframes cloudSurgeCenter {
+      0% { transform: translateY(-2px) scale(0.92); }
+      100% { transform: translateY(6px) scale(1.06); }
     }
   </style>
 </head>
@@ -718,51 +717,56 @@
 
     <!-- Floating Logo -->
     <div class="logo-container">
-      <img src="layer3.png?v=11" alt="Galaxy Spaceship" />
+      <img src="layer3.png?v=12" alt="Galaxy Spaceship" />
     </div>
 
     <!-- Orbital Arena: Rotating Earth + Empty Spaceship + Ring of Astronauts -->
     <div class="orbit-arena" id="orbitArena">
       <div class="center-earth-box">
-        <img class="earth-img" src="layer2.png?v=11" alt="Earth" />
+        <img class="earth-img" src="layer2.png?v=12" alt="Earth" />
         <div class="spaceship-zone" id="spaceshipZone">
           <div class="cockpit-pilot" id="cockpitPilot"></div>
-          <img class="spaceship-img" src="Empty_spaceship.png?v=11" alt="Empty Spaceship" />
+          <img class="spaceship-img" src="Empty_spaceship.png?v=12" alt="Empty Spaceship" />
 
-          <!-- Cartoon Fire & Puffy Smoke Exhaust Below Rocket -->
+          <!-- Reference-Style Roaring Launch Exhaust Plume & Billowing Smoke Clouds -->
           <div class="exhaust-fx" id="exhaustFx">
-            <svg class="cartoon-smoke-svg" viewBox="0 0 120 60" fill="none">
-              <g class="smoke-left" stroke="#14182b" stroke-width="3.2" stroke-linejoin="round">
-                <circle cx="34" cy="24" r="11" fill="#f1f5f9" />
-                <circle cx="24" cy="30" r="9" fill="#e2e8f0" />
-                <circle cx="42" cy="31" r="9" fill="#f8fafc" />
+            <svg class="launch-clouds-svg" viewBox="0 0 220 90" fill="none">
+              <g class="cloud-surge-left" stroke="#1b2238" stroke-width="3.2" stroke-linejoin="round">
+                <circle cx="62" cy="48" r="18" fill="#f8fafc" />
+                <circle cx="42" cy="56" r="15" fill="#e2e8f0" />
+                <circle cx="24" cy="63" r="12" fill="#cbd5e1" />
+                <circle cx="78" cy="57" r="15" fill="#f1f5f9" />
               </g>
-              <g class="smoke-right" stroke="#14182b" stroke-width="3.2" stroke-linejoin="round">
-                <circle cx="86" cy="24" r="11" fill="#f1f5f9" />
-                <circle cx="96" cy="30" r="9" fill="#e2e8f0" />
-                <circle cx="78" cy="31" r="9" fill="#f8fafc" />
+              <g class="cloud-surge-right" stroke="#1b2238" stroke-width="3.2" stroke-linejoin="round">
+                <circle cx="158" cy="48" r="18" fill="#f8fafc" />
+                <circle cx="178" cy="56" r="15" fill="#e2e8f0" />
+                <circle cx="196" cy="63" r="12" fill="#cbd5e1" />
+                <circle cx="142" cy="57" r="15" fill="#f1f5f9" />
               </g>
-              <g class="smoke-center" stroke="#14182b" stroke-width="3" stroke-linejoin="round">
-                <circle cx="60" cy="34" r="10" fill="#ffffff" />
-                <circle cx="51" cy="39" r="8" fill="#e2e8f0" />
-                <circle cx="69" cy="39" r="8" fill="#e2e8f0" />
+              <g class="cloud-surge-center" stroke="#1b2238" stroke-width="3" stroke-linejoin="round">
+                <circle cx="110" cy="62" r="16" fill="#fffbeb" />
+                <circle cx="92" cy="67" r="13" fill="#fef3c7" />
+                <circle cx="128" cy="67" r="13" fill="#fef3c7" />
               </g>
             </svg>
 
-            <svg class="cartoon-flame-svg" viewBox="0 0 48 72" fill="none">
+            <svg class="launch-plume-svg" viewBox="0 0 96 92" fill="none">
+              <!-- Outer orange-gold jagged exhaust plume -->
               <path
-                d="M24 2C28 14 40 22 39 38C38 50 30 58 24 69C18 58 10 50 9 38C8 22 20 14 24 2Z"
-                fill="#ff5900"
-                stroke="#14182b"
+                d="M48 3L58 18L73 14L67 33L85 42L68 56L76 75L57 70L48 89L39 70L20 75L28 56L11 42L29 33L23 14L38 18L48 3Z"
+                fill="#ff8c1a"
+                stroke="#1b2238"
                 stroke-width="3.5"
                 stroke-linejoin="round"
               />
+              <!-- Bright golden-yellow launch core -->
               <path
-                d="M24 14C27 23 33 29 32 40C31 48 27 53 24 60C21 53 17 48 16 40C15 29 21 23 24 14Z"
+                d="M48 11L55 24L66 22L61 37L73 45L60 56L65 70L52 66L48 79L44 66L31 70L36 56L23 45L35 37L30 22L41 24L48 11Z"
                 fill="#ffd43b"
               />
+              <!-- White-hot inner thruster stream -->
               <path
-                d="M24 27C26 33 29 37 28 44C27 48 25 51 24 54C23 51 21 48 20 44C19 37 22 33 24 27Z"
+                d="M48 20L52 30L59 30L56 41L63 47L54 55L48 66L42 55L33 47L40 41L37 30L44 30L48 20Z"
                 fill="#fff9db"
               />
             </svg>
@@ -945,7 +949,7 @@
     function applyPilotVisual(charObj) {
       selectedPilot = charObj || null;
       if (charObj && charObj.file) {
-        cockpitPilot.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=11" alt="${charObj.name}" />`;
+        cockpitPilot.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=12" alt="${charObj.name}" />`;
         dropHint.textContent = `Tap Rocket for Fire (${charObj.name})`;
         dropHint.style.color = "#ffd43b";
         document.querySelectorAll(".orbit-astro").forEach((el) => {
@@ -988,7 +992,7 @@
       }
     }
 
-    // Rocket Tap Toggles Cartoon Fire & Smoke Only After Character Is Placed Inside
+    // Rocket Tap Toggles Reference-Style Launch Plume & Clouds Only After Character Is Placed Inside
     spaceshipZone.addEventListener("click", () => {
       if (isJustDragged) return;
       if (!selectedPilot) {
@@ -1024,7 +1028,7 @@
 
       node.innerHTML = `
         <div class="astro-bob" style="animation-delay:${(index * 0.18).toFixed(2)}s">
-          <img src="${ASSET_PATH}${charObj.file}?v=11" alt="${charObj.name}" />
+          <img src="${ASSET_PATH}${charObj.file}?v=12" alt="${charObj.name}" />
         </div>
       `;
 
@@ -1050,7 +1054,7 @@
           isJustDragged = true;
           ghostEl = document.createElement("div");
           ghostEl.className = "drag-ghost";
-          ghostEl.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=11" alt="${charObj.name}" />`;
+          ghostEl.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=12" alt="${charObj.name}" />`;
           document.body.appendChild(ghostEl);
         }
 
