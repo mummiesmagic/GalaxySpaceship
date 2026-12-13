@@ -121,6 +121,11 @@
       white-space: nowrap;
     }
 
+    .planet-label.admin-planet-tag {
+      border-color: #ffd43b;
+      color: #ffd43b;
+    }
+
     .planet-node.zoom-into-screen {
       z-index: 50;
       transform: translate(-50%, -50%) scale(8.5) !important;
@@ -201,7 +206,7 @@
 
     <div class="sky-ship-actor" id="skyShipActor">
       <div class="sky-cockpit-astro" id="skyCockpitAstro"></div>
-      <img class="ship-body" src="Empty_spaceship.png?v=25" alt="Spaceship" />
+      <img class="ship-body" src="Empty_spaceship.png?v=27" alt="Spaceship" />
     </div>
   </div>
 
@@ -213,7 +218,7 @@
       { id: "pluto", name: "Pluto", candidates: ["planet_pluto.png"], surface: "04_planet_pluto.png", x: 78, y: 45 },
       { id: "uranus", name: "Uranus", candidates: ["planet_urenus.png", "planet_uranus.png", "planet_neptune.png"], surface: "05_planet_urenus.png", x: 50, y: 23 },
       { id: "diamond", name: "Diamond", candidates: ["planet_diamond.png"], surface: "06_planet_diamond.png", x: 79, y: 17 },
-      { id: "gold", name: "Gold", candidates: ["planet_gold.png"], surface: "07_planet_gold.png", x: 50, y: 54 }
+      { id: "gold", name: "Gold (Admin)", candidates: ["planet_gold.png"], surface: "07_planet_gold.png", x: 50, y: 54 }
     ];
 
     const scene4Stage = document.getElementById("scene4Stage");
@@ -229,7 +234,7 @@
       selectedPilot = { id: "astro_cyan", name: "Cyan Pilot", file: "astro_cyan.png" };
     }
 
-    skyCockpitAstro.innerHTML = `<img src="${selectedPilot.file}?v=25" alt="${selectedPilot.name}" />`;
+    skyCockpitAstro.innerHTML = `<img src="${selectedPilot.file}?v=27" alt="${selectedPilot.name}" />`;
 
     function setImageWithCandidates(imgEl, candidates, planetName, spinDelay) {
       let attempt = 0;
@@ -239,9 +244,8 @@
       function tryNext() {
         if (attempt < candidates.length) {
           const srcName = candidates[attempt++];
-          imgEl.src = `${srcName}?v=25`;
+          imgEl.src = `${srcName}?v=27`;
         } else {
-          // Guaranteed visual fallback so no broken icon ever renders
           imgEl.onerror = null;
           imgEl.src =
             "data:image/svg+xml;utf8," +
@@ -280,7 +284,7 @@
       setImageWithCandidates(imgEl, p.candidates, p.name, `${idx * -3}s`);
 
       const labelEl = document.createElement("span");
-      labelEl.className = "planet-label";
+      labelEl.className = "planet-label" + (p.id === "gold" ? " admin-planet-tag" : "");
       labelEl.textContent = p.name;
 
       visualBox.appendChild(imgEl);
