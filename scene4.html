@@ -81,7 +81,6 @@
     .planet-node {
       position: absolute;
       width: min(24vw, 112px);
-      aspect-ratio: 1 / 1;
       transform: translate(-50%, -50%);
       display: flex;
       flex-direction: column;
@@ -92,7 +91,16 @@
       transition: transform 0.9s cubic-bezier(0.32, 0, 0.2, 1), opacity 0.6s ease;
     }
 
-    .planet-node img {
+    .planet-visual-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .planet-visual-box img {
       width: 100%;
       height: 100%;
       object-fit: contain;
@@ -101,15 +109,16 @@
     }
 
     .planet-label {
-      margin-top: 2px;
+      margin-top: 4px;
       font-size: 10px;
       font-weight: 900;
       color: #fff;
-      background: rgba(6, 12, 28, 0.78);
-      padding: 1px 7px;
+      background: rgba(6, 12, 28, 0.84);
+      padding: 2px 8px;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       pointer-events: none;
+      white-space: nowrap;
     }
 
     .planet-node.zoom-into-screen {
@@ -192,19 +201,19 @@
 
     <div class="sky-ship-actor" id="skyShipActor">
       <div class="sky-cockpit-astro" id="skyCockpitAstro"></div>
-      <img class="ship-body" src="Empty_spaceship.png?v=23" alt="Spaceship" />
+      <img class="ship-body" src="Empty_spaceship.png?v=25" alt="Spaceship" />
     </div>
   </div>
 
   <script>
     const PLANETS_LIST = [
-      { id: "moon", name: "Moon", file: "planet_moon.png", fallback: "planet_moon.png", surface: "01_planet_moon.png", x: 22, y: 74 },
-      { id: "mars", name: "Mars", file: "planet_mars.png", fallback: "planet_mars.png", surface: "02_planet_mars.png", x: 20, y: 46 },
-      { id: "neptune", name: "Neptune", file: "planet_neptune.png", fallback: "planet_neptune.png", surface: "03_planet_neptune.png", x: 24, y: 20 },
-      { id: "pluto", name: "Pluto", file: "planet_pluto.png", fallback: "planet_pluto.png", surface: "04_planet_pluto.png", x: 78, y: 45 },
-      { id: "uranus", name: "Uranus", file: "planet_urenus.png", fallback: "planet_neptune.png", surface: "05_planet_urenus.png", x: 50, y: 23 },
-      { id: "diamond", name: "Diamond", file: "planet_diamond.png", fallback: "planet_diamond.png", surface: "06_planet_diamond.png", x: 79, y: 17 },
-      { id: "gold", name: "Gold", file: "planet_gold.png", fallback: "planet_gold.png", surface: "07_planet_gold.png", x: 50, y: 54 }
+      { id: "moon", name: "Moon", candidates: ["planet_moon.png"], surface: "01_planet_moon.png", x: 22, y: 74 },
+      { id: "mars", name: "Mars", candidates: ["planet_mars.png"], surface: "02_planet_mars.png", x: 20, y: 46 },
+      { id: "neptune", name: "Neptune", candidates: ["planet_neptune.png"], surface: "03_planet_neptune.png", x: 24, y: 20 },
+      { id: "pluto", name: "Pluto", candidates: ["planet_pluto.png"], surface: "04_planet_pluto.png", x: 78, y: 45 },
+      { id: "uranus", name: "Uranus", candidates: ["planet_urenus.png", "planet_uranus.png", "planet_neptune.png"], surface: "05_planet_urenus.png", x: 50, y: 23 },
+      { id: "diamond", name: "Diamond", candidates: ["planet_diamond.png"], surface: "06_planet_diamond.png", x: 79, y: 17 },
+      { id: "gold", name: "Gold", candidates: ["planet_gold.png"], surface: "07_planet_gold.png", x: 50, y: 54 }
     ];
 
     const scene4Stage = document.getElementById("scene4Stage");
@@ -220,7 +229,41 @@
       selectedPilot = { id: "astro_cyan", name: "Cyan Pilot", file: "astro_cyan.png" };
     }
 
-    skyCockpitAstro.innerHTML = `<img src="${selectedPilot.file}?v=23" alt="${selectedPilot.name}" />`;
+    skyCockpitAstro.innerHTML = `<img src="${selectedPilot.file}?v=25" alt="${selectedPilot.name}" />`;
+
+    function setImageWithCandidates(imgEl, candidates, planetName, spinDelay) {
+      let attempt = 0;
+      imgEl.alt = planetName;
+      imgEl.style.animationDelay = spinDelay;
+
+      function tryNext() {
+        if (attempt < candidates.length) {
+          const srcName = candidates[attempt++];
+          imgEl.src = `${srcName}?v=25`;
+        } else {
+          // Guaranteed visual fallback so no broken icon ever renders
+          imgEl.onerror = null;
+          imgEl.src =
+            "data:image/svg+xml;utf8," +
+            encodeURIComponent(
+              `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+                <defs>
+                  <radialGradient id="uGrad" cx="35%" cy="30%" r="65%">
+                    <stop offset="0%" stop-color="#99f6e4"/>
+                    <stop offset="55%" stop-color="#2dd4bf"/>
+                    <stop offset="100%" stop-color="#0f766e"/>
+                  </radialGradient>
+                </defs>
+                <circle cx="60" cy="60" r="44" fill="url(#uGrad)" stroke="#0f172a" stroke-width="4"/>
+                <ellipse cx="60" cy="62" rx="56" ry="13" fill="none" stroke="#bae6fd" stroke-width="5" transform="rotate(-18 60 62)"/>
+              </svg>`
+            );
+        }
+      }
+
+      imgEl.onerror = tryNext;
+      tryNext();
+    }
 
     let warping = false;
 
@@ -230,22 +273,18 @@
       node.style.left = `${p.x}%`;
       node.style.top = `${p.y}%`;
 
+      const visualBox = document.createElement("div");
+      visualBox.className = "planet-visual-box";
+
       const imgEl = document.createElement("img");
-      imgEl.src = `${p.file}?v=23`;
-      imgEl.alt = p.name;
-      imgEl.style.animationDelay = `${idx * -3}s`;
-      imgEl.onerror = () => {
-        if (!imgEl.dataset.retried) {
-          imgEl.dataset.retried = "1";
-          imgEl.src = `${p.fallback}?v=23`;
-        }
-      };
+      setImageWithCandidates(imgEl, p.candidates, p.name, `${idx * -3}s`);
 
       const labelEl = document.createElement("span");
       labelEl.className = "planet-label";
       labelEl.textContent = p.name;
 
-      node.appendChild(imgEl);
+      visualBox.appendChild(imgEl);
+      node.appendChild(visualBox);
       node.appendChild(labelEl);
 
       node.addEventListener("click", () => {
