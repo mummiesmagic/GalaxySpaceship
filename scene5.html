@@ -1,0 +1,1178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Galaxy Spaceship - Scene 5 (Planet Chatroom)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #060a17;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: #fff;
+    }
+
+    .planet-surface-stage {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      max-width: 540px;
+      margin: 0 auto;
+      overflow: hidden;
+      background-color: #111827;
+      background-image: url("01_planet_moon.png");
+      background-size: 100% 100%;
+      background-position: center center;
+      background-repeat: no-repeat;
+    }
+
+    /* Top Bar: Space, Home, INVITE */
+    .planet-top-bar {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background: rgba(11, 18, 42, 0.92);
+      color: #ffd43b;
+      border: 2px solid #ffd43b;
+      border-radius: 12px;
+      padding: 6px 11px;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .invite-top-btn {
+      background: linear-gradient(180deg, #22c55e 0%, #15803d 100%);
+      color: #fff;
+      border: 2px solid #14182b;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 11.5px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.45);
+    }
+
+    .planet-badge-pill {
+      background: rgba(8, 14, 34, 0.85);
+      border: 1.5px solid rgba(255, 212, 59, 0.55);
+      color: #fef08a;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 10.5px;
+      font-weight: 800;
+    }
+
+    /* Own Spaceship Actor */
+    .ship-actor {
+      position: absolute;
+      top: 48%;
+      left: 50%;
+      width: min(42vw, 178px);
+      aspect-ratio: 1 / 1.18;
+      transform: translate(-50%, -50%);
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .ship-actor.airborne-hover .ship-inner {
+      animation: airFloatLoop 2.4s ease-in-out infinite;
+    }
+
+    .ship-actor.landed-locked {
+      cursor: default;
+    }
+
+    .ship-actor.departing-sky {
+      pointer-events: none;
+      transition: transform 1.6s cubic-bezier(0.35, 0.05, 0.75, 0.3), opacity 0.9s ease;
+      transform: translate(-50%, -140vh) scale(0.75) !important;
+      opacity: 0;
+    }
+
+    .ship-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .ship-inner img.ship-art {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      z-index: 3;
+      pointer-events: none;
+      filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.55));
+    }
+
+    .ship-pilot-inside {
+      position: absolute;
+      top: 29%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 31%;
+      height: 22%;
+      z-index: 4;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 48% 48% 26% 26%;
+      pointer-events: none;
+    }
+
+    .ship-pilot-inside img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 10%;
+      transform: scale(1.22) translateY(8%);
+    }
+
+    /* Floating Chat Bubble Above Astronaut / Spaceship */
+    .floating-chat-bubble {
+      position: absolute;
+      top: -38px;
+      left: 50%;
+      transform: translateX(-50%);
+      max-width: 190px;
+      background: rgba(15, 23, 42, 0.94);
+      color: #fff;
+      border: 2px solid #ffd43b;
+      border-radius: 14px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-align: center;
+      word-break: break-word;
+      z-index: 40;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+      display: none;
+      animation: bubblePopUp 0.25s ease-out;
+      pointer-events: none;
+    }
+
+    .floating-chat-bubble.visible {
+      display: block;
+    }
+
+    @keyframes bubblePopUp {
+      0% { transform: translateX(-50%) translateY(6px) scale(0.85); opacity: 0; }
+      100% { transform: translateX(-50%) translateY(0px) scale(1); opacity: 1; }
+    }
+
+    @keyframes airFloatLoop {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-12px); }
+    }
+
+    /* Own Astronaut Outside Spaceship ((AO) / IN) */
+    .free-astronaut-actor {
+      position: fixed;
+      width: 64px;
+      height: 76px;
+      transform: translate(-50%, -50%);
+      z-index: 32;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    .free-astronaut-actor.visible {
+      display: flex;
+    }
+
+    .free-astronaut-actor.floating-midair .free-astro-bob {
+      animation: astroMidairFloat 2.1s ease-in-out infinite;
+    }
+
+    .free-astro-bob {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .free-astro-bob img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.55));
+    }
+
+    @keyframes astroMidairFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-10px); }
+    }
+
+    /* Remote Astronauts & Spaceships on Same Planet (No Controls Shown to Other Users) */
+    .remote-visitors-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 22;
+      pointer-events: none;
+    }
+
+    .remote-entity-card {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .remote-ship-box {
+      position: relative;
+      width: 122px;
+      height: 146px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: airFloatLoop 2.6s ease-in-out infinite;
+    }
+
+    .remote-ship-box.remote-landed {
+      animation: none;
+    }
+
+    .remote-ship-box img.r-ship {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .remote-cockpit {
+      position: absolute;
+      top: 29%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 31%;
+      height: 22%;
+      overflow: hidden;
+      border-radius: 48% 48% 26% 26%;
+    }
+
+    .remote-cockpit img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 10%;
+    }
+
+    .remote-free-astro {
+      position: relative;
+      width: 64px;
+      height: 76px;
+      animation: astroMidairFloat 2.2s ease-in-out infinite;
+    }
+
+    .remote-free-astro img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .remote-name-tag {
+      margin-top: 2px;
+      background: rgba(10, 17, 42, 0.88);
+      border: 1px solid #4cc9f0;
+      color: #fff;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 1px 8px;
+      border-radius: 999px;
+    }
+
+    /* Double-Tap Ship Menu: (AO), (O), (OO), Recall, IN */
+    .ship-menu-popover {
+      position: fixed;
+      bottom: 112px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
+      display: none;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 7px;
+      background: rgba(10, 17, 42, 0.95);
+      border: 2px solid #ffd43b;
+      border-radius: 16px;
+      padding: 10px 12px;
+      max-width: 94vw;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.7);
+    }
+
+    .ship-menu-popover.open {
+      display: flex;
+    }
+
+    .cmd-btn {
+      border: 2px solid #14182b;
+      border-radius: 11px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      background: linear-gradient(180deg, #ffe259 0%, #ffa726 100%);
+      color: #111827;
+      box-shadow: 0 3px 0 #10152b;
+    }
+
+    .cmd-btn.active-mode {
+      background: #22c55e;
+      color: #052e16;
+    }
+
+    .cmd-btn.secondary-cmd {
+      background: #2563eb;
+      color: #fff;
+    }
+
+    .cmd-btn.danger-cmd {
+      background: #ef4444;
+      color: #fff;
+    }
+
+    /* Bottom Chatroom Bar */
+    .planet-chatbar {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 55;
+      display: flex;
+      gap: 6px;
+      background: rgba(9, 15, 36, 0.9);
+      padding: 6px;
+      border-radius: 15px;
+      border: 1.5px solid rgba(255, 212, 59, 0.55);
+    }
+
+    .chat-input-box {
+      flex: 1;
+      padding: 8px 11px;
+      border-radius: 11px;
+      border: 1.5px solid rgba(130, 210, 255, 0.4);
+      background: #060a17;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .chat-send-btn {
+      padding: 0 15px;
+      border-radius: 11px;
+      border: 2px solid #14182b;
+      background: linear-gradient(180deg, #ffe259 0%, #ffa726 100%);
+      color: #111827;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* Modals: INVITE Friends List, Incoming "Come in" Invite, & Visited Character Profile */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 18, 0.85);
+      z-index: 120;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 360px;
+      background: #121b3a;
+      border: 2px solid #ffd43b;
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .modal-panel h3 {
+      color: #ffd43b;
+      font-size: 15.5px;
+      text-align: center;
+    }
+
+    .invite-friend-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #090e22;
+      border: 1px solid rgba(130, 210, 255, 0.25);
+      border-radius: 12px;
+      padding: 8px 10px;
+    }
+
+    .glow-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .glow-green {
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e, 0 0 14px #4ade80;
+    }
+
+    .glow-red {
+      background: #ef4444;
+      box-shadow: 0 0 8px #ef4444, 0 0 14px #f87171;
+    }
+
+    .invite-action-mini {
+      padding: 5px 10px;
+      border-radius: 9px;
+      border: none;
+      background: #22c55e;
+      color: #052e16;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="planet-surface-stage" id="planetSurfaceStage">
+    <!-- Top Bar: Space, Home, INVITE -->
+    <div class="planet-top-bar">
+      <button type="button" class="nav-btn" id="spaceBtn">🌌 Space</button>
+      <span class="planet-badge-pill" id="planetBadgePill">Planet: Moon</span>
+      <button type="button" class="invite-top-btn" id="inviteOpenBtn">📨 INVITE</button>
+      <button type="button" class="nav-btn" id="homeBtn">🏠 Home</button>
+    </div>
+
+    <!-- Remote Users on Same Planet (Spaceship / Outside Astronaut / Floating Chat Bubble) -->
+    <div class="remote-visitors-layer" id="remoteVisitorsLayer"></div>
+
+    <!-- Own Spaceship -->
+    <div class="ship-actor airborne-hover" id="shipActor">
+      <div class="ship-inner">
+        <div class="floating-chat-bubble" id="shipChatBubble"></div>
+        <div class="ship-pilot-inside" id="shipPilotInside"></div>
+        <img class="ship-art" src="Empty_spaceship.png?v=20" alt="Spaceship" />
+      </div>
+    </div>
+
+    <!-- Own Astronaut Outside Spaceship ((AO) / IN) -->
+    <div class="free-astronaut-actor floating-midair" id="freeAstronautActor">
+      <div class="free-astro-bob">
+        <div class="floating-chat-bubble" id="freeAstroChatBubble"></div>
+        <img id="freeAstronautImg" src="astro_cyan.png?v=20" alt="Astronaut" />
+      </div>
+    </div>
+
+    <!-- Double-Tap Ship Action Bar: (AO), (O), (OO), Recall, IN -->
+    <div class="ship-menu-popover" id="shipMenuPopover">
+      <button type="button" class="cmd-btn" id="cmdAO">( AO )</button>
+      <button type="button" class="cmd-btn secondary-cmd" id="cmdO">( O )</button>
+      <button type="button" class="cmd-btn danger-cmd" id="cmdOO">( OO )</button>
+      <button type="button" class="cmd-btn" id="cmdRecall">Recall</button>
+      <button type="button" class="cmd-btn secondary-cmd" id="cmdIN">IN</button>
+    </div>
+
+    <!-- Planet Chatroom Input Bar -->
+    <div class="planet-chatbar">
+      <input class="chat-input-box" id="planetChatInput" type="text" placeholder="Type message to float above astronaut..." />
+      <button type="button" class="chat-send-btn" id="planetChatSendBtn">Send</button>
+    </div>
+  </div>
+
+  <!-- INVITE Friends Modal -->
+  <div class="modal-overlay" id="inviteModal">
+    <div class="modal-panel">
+      <h3>Invite Friends to Planet</h3>
+      <p style="font-size:11px; color:#cbd5e1; text-align:center;">
+        Green glow = Online (Planet name dikhega) • Red glow = Offline
+      </p>
+      <div id="inviteFriendsContainer" style="display:flex; flex-direction:column; gap:7px; max-height:240px; overflow-y:auto;"></div>
+      <button type="button" class="nav-btn" id="closeInviteModalBtn">Close</button>
+    </div>
+  </div>
+
+  <!-- Incoming "Come in" Invite Modal with YES / NO -->
+  <div class="modal-overlay" id="incomingInviteModal">
+    <div class="modal-panel" style="text-align:center;">
+      <h3>🛸 Planet Invite</h3>
+      <p id="incomingInviteText" style="font-size:13px; font-weight:700; color:#f8fafc;">
+        Come in
+      </p>
+      <div style="display:flex; gap:10px; justify-content:center;">
+        <button type="button" class="invite-action-mini" id="acceptInviteYesBtn" style="padding:8px 18px; font-size:13px;">YES</button>
+        <button type="button" class="cmd-btn danger-cmd" id="declineInviteNoBtn" style="padding:8px 18px; font-size:13px;">NO</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Character Tap Profile Modal with Add Friend Button -->
+  <div class="modal-overlay" id="charProfileModal">
+    <div class="modal-panel">
+      <h3 id="charProfileTitle">Astronaut Profile</h3>
+      <div style="font-size:12px; color:#e2e8f0; background:#090e22; padding:10px; border-radius:12px; line-height:1.5;" id="charProfileDetails"></div>
+      <div style="display:flex; gap:8px;">
+        <button type="button" class="invite-action-mini" id="addFriendFromProfileBtn" style="flex:1; padding:8px;">+ Add Friend</button>
+        <button type="button" class="nav-btn" id="closeCharProfileBtn" style="flex:1;">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PLANET_META = {
+      moon: { name: "Moon", surface: "01_planet_moon.png" },
+      mars: { name: "Mars", surface: "02_planet_mars.png" },
+      neptune: { name: "Neptune", surface: "03_planet_neptune.png" },
+      pluto: { name: "Pluto", surface: "04_planet_pluto.png" },
+      uranus: { name: "Uranus", surface: "05_planet_urenus.png" },
+      diamond: { name: "Diamond", surface: "06_planet_diamond.png" },
+      gold: { name: "Gold", surface: "07_planet_gold.png" }
+    };
+
+    const ACCOUNTS_KEY = "gs_gmail_accounts_db_v1";
+    const ACTIVE_EMAIL_KEY = "gs_active_gmail_v1";
+    const API_KEYS_STORAGE = "gs_api_firebase_keys_v1";
+
+    const params = new URLSearchParams(window.location.search);
+    let activePlanetObj = null;
+    try {
+      activePlanetObj = JSON.parse(localStorage.getItem("gs_active_planet") || "null");
+    } catch {}
+
+    let planetKey = (
+      params.get("planet") ||
+      (activePlanetObj && activePlanetObj.id) ||
+      "moon"
+    ).toLowerCase();
+
+    const planetSurfaceStage = document.getElementById("planetSurfaceStage");
+    const planetBadgePill = document.getElementById("planetBadgePill");
+    const shipActor = document.getElementById("shipActor");
+    const shipPilotInside = document.getElementById("shipPilotInside");
+    const shipChatBubble = document.getElementById("shipChatBubble");
+    const freeAstronautActor = document.getElementById("freeAstronautActor");
+    const freeAstronautImg = document.getElementById("freeAstronautImg");
+    const freeAstroChatBubble = document.getElementById("freeAstroChatBubble");
+    const shipMenuPopover = document.getElementById("shipMenuPopover");
+    const remoteVisitorsLayer = document.getElementById("remoteVisitorsLayer");
+    const spaceBtn = document.getElementById("spaceBtn");
+    const homeBtn = document.getElementById("homeBtn");
+
+    function applyPlanetSurface(key) {
+      planetKey = PLANET_META[key] ? key : "moon";
+      const meta = PLANET_META[planetKey];
+      planetSurfaceStage.style.backgroundImage = `url("${meta.surface}")`;
+      planetBadgePill.textContent = `Planet: ${meta.name}`;
+      localStorage.setItem("gs_active_planet", JSON.stringify({ id: planetKey, ...meta }));
+    }
+
+    applyPlanetSurface(planetKey);
+
+    const activeEmail = localStorage.getItem(ACTIVE_EMAIL_KEY) || "";
+    let selectedPilot = null;
+    try {
+      selectedPilot = JSON.parse(localStorage.getItem("gs_selected_pilot") || "null");
+    } catch {}
+    if (!selectedPilot || !selectedPilot.file) {
+      selectedPilot = { id: "astro_cyan", name: "Cyan Pilot", file: "astro_cyan.png" };
+    }
+
+    const myUsername = activeEmail ? activeEmail.split("@")[0] : `Astro_${selectedPilot.id}`;
+    freeAstronautImg.src = `${selectedPilot.file}?v=20`;
+
+    let pilotInShip = true;
+    let isShipLanded = false;
+    let isShipDeparted = false;
+    let aoDragModeActive = false;
+    let inBoardModeActive = false;
+    let astronautSeatedAgainForNav = false;
+    let shipOffsetX = 0;
+    let shipOffsetY = 0;
+    let lastBubbleText = "";
+
+    function syncCockpitVisual() {
+      if (pilotInShip) {
+        shipPilotInside.innerHTML = `<img src="${selectedPilot.file}?v=20" alt="${selectedPilot.name}" />`;
+        freeAstronautActor.classList.remove("visible");
+      } else {
+        shipPilotInside.innerHTML = "";
+        freeAstronautActor.classList.add("visible");
+      }
+    }
+
+    syncCockpitVisual();
+
+    function showFloatingChatAboveAstronaut(text) {
+      lastBubbleText = text;
+      const targetBubble = pilotInShip ? shipChatBubble : freeAstroChatBubble;
+      const otherBubble = pilotInShip ? freeAstroChatBubble : shipChatBubble;
+      otherBubble.classList.remove("visible");
+      targetBubble.textContent = text;
+      targetBubble.classList.remove("visible");
+      void targetBubble.offsetWidth;
+      targetBubble.classList.add("visible");
+    }
+
+    // Firebase REST Helper
+    function loadApiConfig() {
+      try {
+        return JSON.parse(localStorage.getItem(API_KEYS_STORAGE) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function fbBase() {
+      const cfg = loadApiConfig();
+      return {
+        url: (cfg.firebaseUrl || "").trim().replace(/\/$/, ""),
+        auth: cfg.firebaseKey ? `?auth=${encodeURIComponent(cfg.firebaseKey)}` : ""
+      };
+    }
+
+    function safeKey(str) {
+      return String(str || "").toLowerCase().replace(/[^a-z0-9_]/g, "_");
+    }
+
+    async function publishMyPresence() {
+      const statePayload = {
+        username: myUsername,
+        planet: planetKey,
+        pilotFile: selectedPilot.file,
+        pilotInShip,
+        isShipLanded,
+        isShipDeparted,
+        shipOffsetX,
+        shipOffsetY,
+        freeLeft: freeAstronautActor.style.left || "50%",
+        freeTop: freeAstronautActor.style.top || "55%",
+        lastBubble: lastBubbleText,
+        updatedAt: Date.now()
+      };
+
+      localStorage.setItem(`gs_presence_${safeKey(myUsername)}`, JSON.stringify(statePayload));
+
+      const { url, auth } = fbBase();
+      if (!url) return;
+      try {
+        await fetch(`${url}/presence/${safeKey(myUsername)}.json${auth}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(statePayload)
+        });
+      } catch {}
+    }
+
+    // Drag Own Spaceship
+    let shipDragging = false;
+    let shipStartX = 0;
+    let shipStartY = 0;
+
+    function applyShipTransform() {
+      shipActor.style.transform = `translate(calc(-50% + ${shipOffsetX}px), calc(-50% + ${shipOffsetY}px))`;
+    }
+
+    shipActor.addEventListener("pointerdown", (e) => {
+      if (isShipLanded || isShipDeparted) return;
+      shipDragging = true;
+      shipStartX = e.clientX - shipOffsetX;
+      shipStartY = e.clientY - shipOffsetY;
+      shipActor.setPointerCapture(e.pointerId);
+    });
+
+    shipActor.addEventListener("pointermove", (e) => {
+      if (!shipDragging || !shipActor.hasPointerCapture(e.pointerId)) return;
+      shipOffsetX = e.clientX - shipStartX;
+      shipOffsetY = e.clientY - shipStartY;
+      applyShipTransform();
+    });
+
+    const stopShipDrag = (e) => {
+      if (shipActor.hasPointerCapture(e.pointerId)) {
+        shipActor.releasePointerCapture(e.pointerId);
+      }
+      if (shipDragging) {
+        shipDragging = false;
+        publishMyPresence();
+      }
+    };
+
+    shipActor.addEventListener("pointerup", stopShipDrag);
+    shipActor.addEventListener("pointercancel", stopShipDrag);
+
+    // Double-Tap Airborne Spaceship -> (AO), (O), (OO), Recall, IN
+    let lastTapTime = 0;
+    shipActor.addEventListener("click", () => {
+      if (isShipDeparted) return;
+      const now = Date.now();
+      if (now - lastTapTime < 340 && !isShipLanded) {
+        shipMenuPopover.classList.toggle("open");
+      }
+      lastTapTime = now;
+    });
+
+    const cmdAO = document.getElementById("cmdAO");
+    const cmdO = document.getElementById("cmdO");
+    const cmdOO = document.getElementById("cmdOO");
+    const cmdRecall = document.getElementById("cmdRecall");
+    const cmdIN = document.getElementById("cmdIN");
+
+    cmdAO.addEventListener("click", () => {
+      pilotInShip = false;
+      aoDragModeActive = true;
+      inBoardModeActive = false;
+      astronautSeatedAgainForNav = false;
+      cmdAO.classList.add("active-mode");
+      cmdIN.classList.remove("active-mode");
+
+      const r = shipActor.getBoundingClientRect();
+      freeAstronautActor.style.left = `${r.left + r.width * 0.5}px`;
+      freeAstronautActor.style.top = `${r.top + r.height * 0.5}px`;
+      syncCockpitVisual();
+      publishMyPresence();
+    });
+
+    let astroDragging = false;
+    shipMenuPopover.addEventListener("click", (e) => e.stopPropagation());
+
+    freeAstronautActor.addEventListener("pointerdown", (e) => {
+      if (!aoDragModeActive && !inBoardModeActive) return;
+      astroDragging = true;
+      freeAstronautActor.setPointerCapture(e.pointerId);
+    });
+
+    freeAstronautActor.addEventListener("pointermove", (e) => {
+      if (!astroDragging || !freeAstronautActor.hasPointerCapture(e.pointerId)) return;
+      freeAstronautActor.style.left = `${e.clientX}px`;
+      freeAstronautActor.style.top = `${e.clientY}px`;
+    });
+
+    freeAstronautActor.addEventListener("pointerup", (e) => {
+      if (freeAstronautActor.hasPointerCapture(e.pointerId)) {
+        freeAstronautActor.releasePointerCapture(e.pointerId);
+      }
+      if (!astroDragging) return;
+      astroDragging = false;
+
+      if (inBoardModeActive && !isShipDeparted) {
+        const sr = shipActor.getBoundingClientRect();
+        const nearShip =
+          e.clientX >= sr.left - 24 &&
+          e.clientX <= sr.right + 24 &&
+          e.clientY >= sr.top - 24 &&
+          e.clientY <= sr.bottom + 24;
+
+        if (nearShip) {
+          pilotInShip = true;
+          inBoardModeActive = false;
+          aoDragModeActive = false;
+          astronautSeatedAgainForNav = true;
+          cmdIN.classList.remove("active-mode");
+          cmdAO.classList.remove("active-mode");
+          syncCockpitVisual();
+        }
+      }
+      publishMyPresence();
+    });
+
+    cmdO.addEventListener("click", () => {
+      isShipLanded = true;
+      shipActor.classList.remove("airborne-hover");
+      shipActor.classList.add("landed-locked");
+      shipMenuPopover.classList.remove("open");
+      publishMyPresence();
+    });
+
+    cmdOO.addEventListener("click", () => {
+      if (!isShipLanded) {
+        alert("Pehle (O) button se spaceship ko planet surface par land karein.");
+        return;
+      }
+      pilotInShip = false;
+      isShipDeparted = true;
+      shipMenuPopover.classList.remove("open");
+
+      const r = shipActor.getBoundingClientRect();
+      freeAstronautActor.style.left = `${r.left + r.width * 0.5}px`;
+      freeAstronautActor.style.top = `${r.top + r.height * 0.65}px`;
+      syncCockpitVisual();
+      shipActor.classList.add("departing-sky");
+      publishMyPresence();
+    });
+
+    cmdRecall.addEventListener("click", () => {
+      isShipDeparted = false;
+      isShipLanded = true;
+      shipActor.classList.remove("departing-sky");
+      shipActor.classList.remove("airborne-hover");
+      shipActor.classList.add("landed-locked");
+      shipActor.style.opacity = "1";
+      applyShipTransform();
+      shipMenuPopover.classList.remove("open");
+      publishMyPresence();
+    });
+
+    cmdIN.addEventListener("click", () => {
+      if (pilotInShip) {
+        alert("Astronaut pehle se spaceship ke andar hai. Pehle (AO) se bahar layein.");
+        return;
+      }
+      if (isShipDeparted) {
+        alert("Pehle Recall dabayein taaki spaceship planet par wapas aa jaye.");
+        return;
+      }
+      inBoardModeActive = true;
+      aoDragModeActive = false;
+      cmdIN.classList.add("active-mode");
+      cmdAO.classList.remove("active-mode");
+      shipMenuPopover.classList.remove("open");
+    });
+
+    // Chatbox Send -> Floats Bubble Above Astronaut
+    const planetChatInput = document.getElementById("planetChatInput");
+    document.getElementById("planetChatSendBtn").addEventListener("click", async () => {
+      const msgText = planetChatInput.value.trim();
+      if (!msgText) return;
+      planetChatInput.value = "";
+      showFloatingChatAboveAstronaut(msgText);
+      await publishMyPresence();
+    });
+
+    // Friend List Helper
+    function getMyFriendsList() {
+      if (activeEmail) {
+        try {
+          const db = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+          if (db[activeEmail] && Array.isArray(db[activeEmail].friends)) {
+            return db[activeEmail].friends;
+          }
+        } catch {}
+      }
+      try {
+        const g = JSON.parse(localStorage.getItem("gs_guest_friends_v1") || "null");
+        if (Array.isArray(g)) return g;
+      } catch {}
+      return [{ username: "Mahak", online: true }];
+    }
+
+    function addFriendToMyList(username) {
+      const clean = (username || "").trim();
+      if (!clean) return;
+      const list = getMyFriendsList();
+      if (!list.some((f) => f.username.toLowerCase() === clean.toLowerCase())) {
+        list.push({ username: clean, online: true });
+      }
+      if (activeEmail) {
+        const db = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+        if (!db[activeEmail]) db[activeEmail] = { email: activeEmail, friends: [] };
+        db[activeEmail].friends = list;
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(db));
+      } else {
+        localStorage.setItem("gs_guest_friends_v1", JSON.stringify(list));
+      }
+    }
+
+    // INVITE Button & Online Planet Status + "Come in" Invite
+    const inviteModal = document.getElementById("inviteModal");
+    const inviteFriendsContainer = document.getElementById("inviteFriendsContainer");
+    let latestPresenceMap = {};
+
+    function renderInviteFriendsModal() {
+      const friends = getMyFriendsList();
+      inviteFriendsContainer.innerHTML = "";
+      const pName = (PLANET_META[planetKey] || PLANET_META.moon).name;
+
+      friends.forEach((f) => {
+        const remote = latestPresenceMap[safeKey(f.username)];
+        const isOnline = Boolean(f.online || (remote && Date.now() - (remote.updatedAt || 0) < 25000));
+        const remotePlanetLabel = remote && remote.planet && PLANET_META[remote.planet]
+          ? ` • ${PLANET_META[remote.planet].name}`
+          : "";
+
+        const row = document.createElement("div");
+        row.className = "invite-friend-row";
+        row.innerHTML = `
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span class="glow-dot ${isOnline ? "glow-green" : "glow-red"}"></span>
+            <div>
+              <div style="font-size:12.5px; font-weight:800;">${f.username}</div>
+              <div style="font-size:10px; color:#94a3b8;">${isOnline ? `Online${remotePlanetLabel}` : "Offline"}</div>
+            </div>
+          </div>
+          ${isOnline ? `<button type="button" class="invite-action-mini">Invite</button>` : ""}
+        `;
+
+        const invBtn = row.querySelector(".invite-action-mini");
+        if (invBtn) {
+          invBtn.addEventListener("click", async () => {
+            const payload = {
+              from: myUsername,
+              to: f.username,
+              planet: planetKey,
+              message: `Come in ${pName}`,
+              ts: Date.now()
+            };
+            localStorage.setItem(`gs_invite_for_${safeKey(f.username)}`, JSON.stringify(payload));
+            const { url, auth } = fbBase();
+            if (url) {
+              try {
+                await fetch(`${url}/invites/${safeKey(f.username)}.json${auth}`, {
+                  method: "PUT",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify(payload)
+                });
+              } catch {}
+            }
+            alert(`Invite sent to ${f.username}: "Come in ${pName}"`);
+          });
+        }
+        inviteFriendsContainer.appendChild(row);
+      });
+    }
+
+    document.getElementById("inviteOpenBtn").addEventListener("click", () => {
+      renderInviteFriendsModal();
+      inviteModal.classList.add("open");
+    });
+
+    document.getElementById("closeInviteModalBtn").addEventListener("click", () => {
+      inviteModal.classList.remove("open");
+    });
+
+    // Incoming Invite Listener ("Come in [Planet]") + YES / NO
+    const incomingInviteModal = document.getElementById("incomingInviteModal");
+    const incomingInviteText = document.getElementById("incomingInviteText");
+    let pendingInviteData = null;
+
+    async function checkIncomingInvites() {
+      const { url, auth } = fbBase();
+      let inv = null;
+      if (url) {
+        try {
+          const res = await fetch(`${url}/invites/${safeKey(myUsername)}.json${auth}`);
+          inv = await res.json();
+        } catch {}
+      }
+      if (!inv) {
+        try {
+          inv = JSON.parse(localStorage.getItem(`gs_invite_for_${safeKey(myUsername)}`) || "null");
+        } catch {}
+      }
+
+      if (inv && inv.ts && (!pendingInviteData || inv.ts > pendingInviteData.ts)) {
+        pendingInviteData = inv;
+        const pLabel = (PLANET_META[inv.planet] || PLANET_META.moon).name;
+        incomingInviteText.textContent = `${inv.from}: Come in ${pLabel}`;
+        incomingInviteModal.classList.add("open");
+      }
+    }
+
+    async function clearInviteRecord() {
+      localStorage.removeItem(`gs_invite_for_${safeKey(myUsername)}`);
+      const { url, auth } = fbBase();
+      if (url) {
+        try {
+          await fetch(`${url}/invites/${safeKey(myUsername)}.json${auth}`, { method: "DELETE" });
+        } catch {}
+      }
+    }
+
+    document.getElementById("acceptInviteYesBtn").addEventListener("click", async () => {
+      if (!pendingInviteData) return;
+      const destPlanet = pendingInviteData.planet || "moon";
+      incomingInviteModal.classList.remove("open");
+      await clearInviteRecord();
+      applyPlanetSurface(destPlanet);
+      await publishMyPresence();
+    });
+
+    document.getElementById("declineInviteNoBtn").addEventListener("click", async () => {
+      incomingInviteModal.classList.remove("open");
+      pendingInviteData = null;
+      await clearInviteRecord();
+    });
+
+    // Render Other Users Present on the Same Planet (No Controls Shown to Others)
+    const charProfileModal = document.getElementById("charProfileModal");
+    const charProfileTitle = document.getElementById("charProfileTitle");
+    const charProfileDetails = document.getElementById("charProfileDetails");
+    let inspectedUsername = "";
+
+    function openAstronautProfilePopup(userObj) {
+      inspectedUsername = userObj.username;
+      charProfileTitle.textContent = `${userObj.username}'s Profile`;
+      charProfileDetails.innerHTML = `
+        <b>Astronaut :</b> ${userObj.username}<br/>
+        <b>Planet :</b> ${(PLANET_META[userObj.planet] || PLANET_META.moon).name}<br/>
+        <b>Status :</b> ${userObj.pilotInShip ? "Inside Spaceship" : "Outside on Planet"}
+      `;
+      charProfileModal.classList.add("open");
+    }
+
+    document.getElementById("addFriendFromProfileBtn").addEventListener("click", () => {
+      if (!inspectedUsername) return;
+      addFriendToMyList(inspectedUsername);
+      alert(`${inspectedUsername} aapki friend list mein add ho gaya hai!`);
+      charProfileModal.classList.remove("open");
+    });
+
+    document.getElementById("closeCharProfileBtn").addEventListener("click", () => {
+      charProfileModal.classList.remove("open");
+    });
+
+    function renderRemotePlanetEntities(mapObj) {
+      remoteVisitorsLayer.innerHTML = "";
+      let slotIdx = 0;
+
+      Object.values(mapObj || {}).forEach((u) => {
+        if (!u || !u.username) return;
+        if (safeKey(u.username) === safeKey(myUsername)) return;
+        if (u.planet !== planetKey) return;
+
+        const card = document.createElement("div");
+        card.className = "remote-entity-card";
+        const leftPct = 24 + (slotIdx * 52) % 62;
+        const topPct = 36 + (slotIdx * 16) % 34;
+        slotIdx += 1;
+
+        card.style.left = `${leftPct}%`;
+        card.style.top = `${topPct}%`;
+
+        if (!u.isShipDeparted) {
+          const shipBox = document.createElement("div");
+          shipBox.className = "remote-ship-box" + (u.isShipLanded ? " remote-landed" : "");
+          shipBox.innerHTML = `
+            ${u.lastBubble ? `<div class="floating-chat-bubble visible">${u.lastBubble}</div>` : ""}
+            ${u.pilotInShip ? `<div class="remote-cockpit"><img src="${u.pilotFile || "astro_cyan.png"}" alt="${u.username}" /></div>` : ""}
+            <img class="r-ship" src="Empty_spaceship.png?v=20" alt="Remote Ship" />
+          `;
+          card.appendChild(shipBox);
+        }
+
+        if (!u.pilotInShip) {
+          const freeAstro = document.createElement("div");
+          freeAstro.className = "remote-free-astro";
+          freeAstro.innerHTML = `
+            ${u.lastBubble ? `<div class="floating-chat-bubble visible">${u.lastBubble}</div>` : ""}
+            <img src="${u.pilotFile || "astro_cyan.png"}" alt="${u.username}" />
+          `;
+          freeAstro.addEventListener("click", (ev) => {
+            ev.stopPropagation();
+            openAstronautProfilePopup(u);
+          });
+          card.appendChild(freeAstro);
+        }
+
+        const tag = document.createElement("span");
+        tag.className = "remote-name-tag";
+        tag.textContent = u.username;
+        card.appendChild(tag);
+
+        card.addEventListener("click", () => openAstronautProfilePopup(u));
+        remoteVisitorsLayer.appendChild(card);
+      });
+    }
+
+    async function pollPlanetSync() {
+      const combined = {};
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && k.startsWith("gs_presence_")) {
+          try {
+            const obj = JSON.parse(localStorage.getItem(k) || "null");
+            if (obj && obj.username) combined[safeKey(obj.username)] = obj;
+          } catch {}
+        }
+      }
+
+      const { url, auth } = fbBase();
+      if (url) {
+        try {
+          const res = await fetch(`${url}/presence.json${auth}`);
+          const remoteAll = await res.json();
+          if (remoteAll && typeof remoteAll === "object") {
+            Object.entries(remoteAll).forEach(([rk, rv]) => {
+              if (rv && rv.username) combined[rk] = rv;
+            });
+          }
+        } catch {}
+      }
+
+      latestPresenceMap = combined;
+      renderRemotePlanetEntities(combined);
+      await checkIncomingInvites();
+    }
+
+    // Space & Home Navigation (Works After IN Seats Astronaut Back Inside)
+    spaceBtn.addEventListener("click", () => {
+      if (!pilotInShip || !astronautSeatedAgainForNav) {
+        alert("Pehle IN button se astronaut ko drag karke spaceship ke andar baithayein.");
+        return;
+      }
+      window.location.href = "scene4.html";
+    });
+
+    homeBtn.addEventListener("click", () => {
+      if (!pilotInShip || !astronautSeatedAgainForNav) {
+        alert("Pehle IN button se astronaut ko drag karke spaceship ke andar baithayein.");
+        return;
+      }
+      window.location.href = "index.html";
+    });
+
+    publishMyPresence();
+    pollPlanetSync();
+    setInterval(() => {
+      publishMyPresence();
+      pollPlanetSync();
+    }, 2500);
+  </script>
+</body>
+</html>
