@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Galaxy Spaceship - Scene 3 (Earth Dome Launchpad)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #4ca3eb;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: #fff;
+    }
+
+    .scene3-viewport {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      max-width: 540px;
+      margin: 0 auto;
+      overflow: hidden;
+      background: linear-gradient(180deg, #49a1ea 0%, #8cd0ff 48%, #3c8d40 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Top HUD Controls */
+    .scene3-hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .hud-btn {
+      pointer-events: auto;
+      background: rgba(12, 20, 48, 0.88);
+      color: #ffd43b;
+      border: 2px solid #ffd43b;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .hud-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Drone-View Slowly Rotating Earth Dome Layer */
+    .dome-rotator-wrap {
+      position: absolute;
+      width: 148vmax;
+      height: 148vmax;
+      top: 52%;
+      left: 50%;
+      margin-left: -74vmax;
+      margin-top: -74vmax;
+      z-index: 1;
+      pointer-events: none;
+      animation: droneSlowSpin 48s linear infinite;
+    }
+
+    .dome-rotator-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+    }
+
+    @keyframes droneSlowSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Stationary Launchpad Sitting Over the Center of the Rotating Dome */
+    .launchpad-stage {
+      position: absolute;
+      top: 54%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: min(76vw, 330px);
+      aspect-ratio: 1 / 1;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .launchpad-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.45));
+    }
+
+    /* Partner Spaceship Wrapper (Lands Vertically Top-to-Bottom onto Launchpad) */
+    .partner-ship-actor {
+      position: absolute;
+      top: -45vh;
+      left: 50%;
+      width: min(46vw, 195px);
+      aspect-ratio: 1 / 1.25;
+      transform: translateX(-50%);
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: auto;
+      cursor: pointer;
+    }
+
+    .partner-ship-actor.landing-anim {
+      animation: verticalRocketLand 2.1s cubic-bezier(0.22, 0.85, 0.32, 1) forwards;
+    }
+
+    .partner-ship-actor.landed-idle {
+      top: calc(54% - min(33vw, 142px));
+      animation: landedGentleHover 2.6s ease-in-out infinite;
+    }
+
+    .partner-ship-actor.countdown-shake {
+      top: calc(54% - min(33vw, 142px));
+      animation: preLaunchVibrate 0.08s linear infinite;
+    }
+
+    .partner-ship-actor.liftoff-fly {
+      top: calc(54% - min(33vw, 142px));
+      animation: rocketLiftoffUp 2.1s cubic-bezier(0.45, 0.02, 0.85, 0.25) forwards;
+      pointer-events: none;
+    }
+
+    @keyframes verticalRocketLand {
+      0% {
+        top: -42vh;
+        transform: translateX(-50%) scale(0.75);
+      }
+      75% {
+        top: calc(54% - min(35vw, 150px));
+        transform: translateX(-50%) scale(1.02);
+      }
+      100% {
+        top: calc(54% - min(33vw, 142px));
+        transform: translateX(-50%) scale(1);
+      }
+    }
+
+    @keyframes landedGentleHover {
+      0%, 100% { transform: translateX(-50%) translateY(0px); }
+      50% { transform: translateX(-50%) translateY(-4px); }
+    }
+
+    @keyframes preLaunchVibrate {
+      0% { transform: translateX(calc(-50% - 2.5px)) translateY(1px); }
+      50% { transform: translateX(calc(-50% + 2.5px)) translateY(-1px); }
+      100% { transform: translateX(-50%) translateY(0px); }
+    }
+
+    @keyframes rocketLiftoffUp {
+      0% {
+        transform: translateX(-50%) translateY(0) scale(1);
+        opacity: 1;
+      }
+      25% {
+        transform: translateX(-50%) translateY(-35px) scale(1.03);
+        opacity: 1;
+      }
+      100% {
+        transform: translateX(-50%) translateY(-125vh) scale(0.82);
+        opacity: 1;
+      }
+    }
+
+    .partner-ship-img {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      z-index: 5;
+      filter: drop-shadow(0 12px 16px rgba(0, 0, 0, 0.45));
+    }
+
+    /* Heavy Rocket Fire & Thick Surrounding Smoke Clouds */
+    .launch-exhaust-system {
+      position: absolute;
+      bottom: -58px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 260px;
+      height: 130px;
+      z-index: 2;
+      display: none;
+      pointer-events: none;
+    }
+
+    .launch-exhaust-system.active {
+      display: block;
+    }
+
+    .heavy-fire-svg {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      width: 96px;
+      height: 105px;
+      margin-left: -48px;
+      transform-origin: 50% 0%;
+      animation: heavyFireBlast 0.12s ease-in-out infinite alternate;
+      z-index: 4;
+    }
+
+    .heavy-smoke-layer {
+      position: absolute;
+      top: 18px;
+      left: 50%;
+      width: 260px;
+      height: 112px;
+      margin-left: -130px;
+      z-index: 3;
+    }
+
+    .smoke-cloud-l {
+      transform-origin: 40% 35%;
+      animation: heavySmokeLeft 0.85s ease-out infinite;
+    }
+
+    .smoke-cloud-r {
+      transform-origin: 60% 35%;
+      animation: heavySmokeRight 0.85s ease-out infinite;
+    }
+
+    .smoke-cloud-c {
+      transform-origin: 50% 35%;
+      animation: heavySmokeCenter 0.65s ease-in-out infinite alternate;
+    }
+
+    @keyframes heavyFireBlast {
+      0% { transform: scaleY(0.92) scaleX(0.95); }
+      100% { transform: scaleY(1.22) scaleX(1.1); }
+    }
+
+    @keyframes heavySmokeLeft {
+      0% { transform: translate(16px, -6px) scale(0.6); opacity: 0.96; }
+      100% { transform: translate(-42px, 18px) scale(1.35); opacity: 0; }
+    }
+
+    @keyframes heavySmokeRight {
+      0% { transform: translate(-16px, -6px) scale(0.6); opacity: 0.96; }
+      100% { transform: translate(42px, 18px) scale(1.35); opacity: 0; }
+    }
+
+    @keyframes heavySmokeCenter {
+      0% { transform: scale(0.95); }
+      100% { transform: scale(1.14); }
+    }
+
+    /* Side Countdown Display: 3, 2, 1, GO! */
+    .side-countdown {
+      position: absolute;
+      right: 18px;
+      top: 42%;
+      transform: translateY(-50%);
+      z-index: 55;
+      font-size: 62px;
+      font-weight: 900;
+      color: #ffffff;
+      -webkit-text-stroke: 3.5px #0f296b;
+      text-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
+      pointer-events: none;
+      opacity: 0;
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+
+    .side-countdown.pop {
+      opacity: 1;
+      transform: translateY(-50%) scale(1.12);
+    }
+
+    /* Bottom Status Prompt */
+    .status-pill-bottom {
+      position: absolute;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: rgba(10, 17, 42, 0.9);
+      border: 2px solid #ffd43b;
+      color: #ffd43b;
+      font-size: 12px;
+      font-weight: 900;
+      padding: 7px 16px;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+    }
+  </style>
+</head>
+<body>
+  <div class="scene3-viewport">
+    <div class="scene3-hud">
+      <button type="button" class="hud-btn" id="backHomeBtn">← Home</button>
+      <button type="button" class="hud-btn" id="replayLandBtn">↻ Replay</button>
+    </div>
+
+    <!-- Slowly Rotating Drone-View Earth Dome -->
+    <div class="dome-rotator-wrap">
+      <img src="01earth_dome.png" alt="Earth Dome" />
+    </div>
+
+    <!-- Stationary Launchpad on Center of Earth Dome -->
+    <div class="launchpad-stage">
+      <img class="launchpad-img" src="launchpad_pad.png" alt="Launchpad" />
+    </div>
+
+    <!-- Partner Spaceship (Lands Vertically from Top onto Launchpad, Then Launches on Tap) -->
+    <div class="partner-ship-actor" id="partnerShipActor">
+      <img class="partner-ship-img" src="space_partner.png" alt="Partner Spaceship" />
+
+      <!-- Heavy Fire & Billowing Surrounding Smoke -->
+      <div class="launch-exhaust-system" id="launchExhaustSystem">
+        <svg class="heavy-smoke-layer" viewBox="0 0 320 140" fill="none">
+          <g class="smoke-cloud-l" stroke="#1e293b" stroke-width="3.5">
+            <circle cx="96" cy="66" r="28" fill="#f8fafc" />
+            <circle cx="64" cy="78" r="24" fill="#e2e8f0" />
+            <circle cx="34" cy="88" r="20" fill="#cbd5e1" />
+            <circle cx="118" cy="82" r="22" fill="#f1f5f9" />
+          </g>
+          <g class="smoke-cloud-r" stroke="#1e293b" stroke-width="3.5">
+            <circle cx="224" cy="66" r="28" fill="#f8fafc" />
+            <circle cx="256" cy="78" r="24" fill="#e2e8f0" />
+            <circle cx="286" cy="88" r="20" fill="#cbd5e1" />
+            <circle cx="202" cy="82" r="22" fill="#f1f5f9" />
+          </g>
+          <g class="smoke-cloud-c" stroke="#1e293b" stroke-width="3.5">
+            <circle cx="160" cy="88" r="26" fill="#fffbeb" />
+            <circle cx="132" cy="96" r="22" fill="#fef3c7" />
+            <circle cx="188" cy="96" r="22" fill="#fef3c7" />
+          </g>
+        </svg>
+
+        <svg class="heavy-fire-svg" viewBox="0 0 110 120" fill="none">
+          <path
+            d="M55 2L69 24L88 18L80 44L102 56L81 74L92 102L67 94L55 118L43 94L18 102L29 74L8 56L30 44L22 18L41 24L55 2Z"
+            fill="#ff5900"
+            stroke="#14182b"
+            stroke-width="4"
+            stroke-linejoin="round"
+          />
+          <path
+            d="M55 14L65 32L79 29L73 49L88 60L72 75L78 95L61 89L55 106L49 89L32 95L38 75L22 60L37 49L31 29L45 32L55 14Z"
+            fill="#ffd43b"
+          />
+          <path
+            d="M55 26L61 40L70 39L66 54L75 63L64 74L55 90L46 74L35 63L44 54L40 39L49 40L55 26Z"
+            fill="#ffffff"
+          />
+        </svg>
+      </div>
+    </div>
+
+    <!-- Side Countdown: 3, 2, 1, GO! -->
+    <div class="side-countdown" id="sideCountdown">3</div>
+
+    <div class="status-pill-bottom" id="scene3Status">Spaceship landing on Launchpad...</div>
+  </div>
+
+  <script>
+    const partnerShipActor = document.getElementById("partnerShipActor");
+    const launchExhaustSystem = document.getElementById("launchExhaustSystem");
+    const sideCountdown = document.getElementById("sideCountdown");
+    const scene3Status = document.getElementById("scene3Status");
+
+    let shipState = "landing"; // "landing" -> "landed" -> "countdown" -> "launched"
+
+    function startLandingSequence() {
+      shipState = "landing";
+      launchExhaustSystem.classList.remove("active");
+      sideCountdown.classList.remove("pop");
+      partnerShipActor.className = "partner-ship-actor landing-anim";
+      scene3Status.textContent = "Spaceship landing on Launchpad...";
+
+      setTimeout(() => {
+        if (shipState === "landing") {
+          shipState = "landed";
+          partnerShipActor.className = "partner-ship-actor landed-idle";
+          scene3Status.textContent = "Tap Spaceship for 3-2-1-GO Launch!";
+        }
+      }, 2150);
+    }
+
+    function speakCountdownWord(word) {
+      if ("speechSynthesis" in window) {
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(word);
+          u.rate = 1.1;
+          window.speechSynthesis.speak(u);
+        } catch {}
+      }
+    }
+
+    function triggerCountdownAndLaunch() {
+      if (shipState !== "landed") return;
+      shipState = "countdown";
+      partnerShipActor.className = "partner-ship-actor countdown-shake";
+      launchExhaustSystem.classList.add("active");
+      scene3Status.textContent = "Ignition sequence started!";
+
+      const steps = ["3", "2", "1", "GO!"];
+      let idx = 0;
+
+      const runStep = () => {
+        const current = steps[idx];
+        sideCountdown.textContent = current;
+        sideCountdown.classList.remove("pop");
+        void sideCountdown.offsetWidth;
+        sideCountdown.classList.add("pop");
+        speakCountdownWord(current);
+
+        if (current === "GO!") {
+          shipState = "launched";
+          partnerShipActor.className = "partner-ship-actor liftoff-fly";
+          scene3Status.textContent = "🚀 Liftoff! Spaceship launched into space!";
+          setTimeout(() => {
+            sideCountdown.classList.remove("pop");
+          }, 1200);
+          return;
+        }
+
+        idx += 1;
+        setTimeout(runStep, 850);
+      };
+
+      runStep();
+    }
+
+    partnerShipActor.addEventListener("click", () => {
+      if (shipState === "landed") {
+        triggerCountdownAndLaunch();
+      }
+    });
+
+    document.getElementById("backHomeBtn").addEventListener("click", () => {
+      window.location.href = "index.html";
+    });
+
+    document.getElementById("replayLandBtn").addEventListener("click", () => {
+      startLandingSequence();
+    });
+
+    // Begin vertical landing immediately when Scene 3 opens
+    startLandingSequence();
+  </script>
+</body>
+</html>
