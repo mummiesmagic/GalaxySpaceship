@@ -70,7 +70,6 @@
     .pill-sound.playing { background: #16a34a; color: #fff; }
     .pill-close { background: #ef4444; color: #fff; }
 
-    /* Square Profile Pic Box Fitted Inside Center Frame */
     .avatar-hotspot-wrap {
       position: relative;
       z-index: 15;
@@ -646,7 +645,6 @@
 
     const ACCOUNTS_KEY = "gs_gmail_accounts_db_v1";
     const ACTIVE_EMAIL_KEY = "gs_active_gmail_v1";
-    const GUEST_PROFILE_KEY = "gs_guest_profile_v2";
     const API_KEYS_STORAGE = "gs_api_firebase_keys_v1";
     const NOTIFY_STATE_KEY = "gs_dm_notify_enabled_v1";
 
@@ -677,13 +675,13 @@
       localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(db));
     }
 
-    function getDefaultProfile() {
+    function getBlankProfile() {
       return {
         theme: chosenTheme,
         photoDataUrl: "",
         songDataUrl: "",
         songName: "",
-        name: activeEmail ? activeEmail.split("@")[0] : "",
+        name: "",
         age: "",
         gender: "",
         city: "",
@@ -696,31 +694,24 @@
     }
 
     function loadMyProfile() {
-      if (activeEmail) {
-        const db = loadAccountsDb();
-        if (db[activeEmail] && db[activeEmail].profileV2) {
-          return { ...getDefaultProfile(), ...db[activeEmail].profileV2 };
-        }
-        return getDefaultProfile();
+      if (!activeEmail) {
+        return getBlankProfile();
       }
-      try {
-        const raw = JSON.parse(localStorage.getItem(GUEST_PROFILE_KEY) || "null");
-        if (raw) return { ...getDefaultProfile(), ...raw };
-      } catch {}
-      return getDefaultProfile();
+      const db = loadAccountsDb();
+      if (db[activeEmail] && db[activeEmail].profileV2) {
+        return { ...getBlankProfile(), ...db[activeEmail].profileV2 };
+      }
+      return getBlankProfile();
     }
 
     function saveMyProfile(obj) {
-      if (activeEmail) {
-        const db = loadAccountsDb();
-        if (!db[activeEmail]) {
-          db[activeEmail] = { email: activeEmail, friends: [], msgs: {}, blockedUsers: [], favorites: [] };
-        }
-        db[activeEmail].profileV2 = obj;
-        saveAccountsDb(db);
-      } else {
-        localStorage.setItem(GUEST_PROFILE_KEY, JSON.stringify(obj));
+      if (!activeEmail) return;
+      const db = loadAccountsDb();
+      if (!db[activeEmail]) {
+        db[activeEmail] = { email: activeEmail, friends: [], msgs: {}, blockedUsers: [], favorites: [] };
       }
+      db[activeEmail].profileV2 = obj;
+      saveAccountsDb(db);
       syncProfileToFirebaseIfConfigured(obj);
     }
 
@@ -739,8 +730,8 @@
     async function syncProfileToFirebaseIfConfigured(profileObj) {
       const cfg = loadApiConfig();
       const baseUrl = (cfg.firebaseUrl || "").trim().replace(/\/$/, "");
-      if (!baseUrl) return;
-      const userKey = (profileObj.name || activeEmail || "guest_astronaut").replace(/[.#$/[\]]/g, "_");
+      if (!baseUrl || !activeEmail) return;
+      const userKey = (profileObj.name || activeEmail).replace(/[.#$/[\]]/g, "_");
       const authQuery = cfg.firebaseKey ? `?auth=${encodeURIComponent(cfg.firebaseKey)}` : "";
       try {
         await fetch(`${baseUrl}/profiles/${encodeURIComponent(userKey)}.json${authQuery}`, {
@@ -850,6 +841,10 @@
     }
 
     soundBtn.addEventListener("click", () => {
+      if (!activeEmail && !isVisitingOther) {
+        alert("Pehle Gmail ID se login karein.");
+        return;
+      }
       if (isVisitingOther) {
         if (profileAudio.src) {
           if (profileAudio.paused) {
@@ -887,6 +882,10 @@
 
     avatarSlot.addEventListener("click", () => {
       if (isVisitingOther) return;
+      if (!activeEmail) {
+        alert("Profile pic lagane ke liye pehle Gmail ID se login karein.");
+        return;
+      }
       if (myProfile.photoDataUrl) {
         deletePicModal.classList.add("open");
       } else {
@@ -925,6 +924,10 @@
     });
 
     profileStateBtn.addEventListener("click", () => {
+      if (!activeEmail) {
+        alert("Profile save karne ke liye pehle Gmail ID se login karein.");
+        return;
+      }
       if (myProfile.editState === "initial") {
         myProfile.editState = "editing";
         applyEditButtonCycle();
@@ -948,12 +951,14 @@
     });
 
     pencilEditBtn.addEventListener("click", () => {
+      if (!activeEmail) return;
       myProfile.editState = "editing";
       applyEditButtonCycle();
       fName.focus();
     });
 
     lockToggleBtn.addEventListener("click", () => {
+      if (!activeEmail) return;
       myProfile.locked = !myProfile.locked;
       saveMyProfile(myProfile);
       applyLockButtonVisual();
@@ -977,23 +982,16 @@
           blockedUsers: Array.isArray(rec.blockedUsers) ? rec.blockedUsers : []
         };
       }
-      return {
-        favorites: JSON.parse(localStorage.getItem("gs_guest_favs") || "[]"),
-        blockedUsers: JSON.parse(localStorage.getItem("gs_guest_blocks") || "[]")
-      };
+      return { favorites: [], blockedUsers: [] };
     }
 
     function saveSocialLists(favs, blocks) {
-      if (activeEmail) {
-        const db = loadAccountsDb();
-        if (!db[activeEmail]) db[activeEmail] = { email: activeEmail, friends: [], msgs: {} };
-        db[activeEmail].favorites = favs;
-        db[activeEmail].blockedUsers = blocks;
-        saveAccountsDb(db);
-      } else {
-        localStorage.setItem("gs_guest_favs", JSON.stringify(favs));
-        localStorage.setItem("gs_guest_blocks", JSON.stringify(blocks));
-      }
+      if (!activeEmail) return;
+      const db = loadAccountsDb();
+      if (!db[activeEmail]) db[activeEmail] = { email: activeEmail, friends: [], msgs: {} };
+      db[activeEmail].favorites = favs;
+      db[activeEmail].blockedUsers = blocks;
+      saveAccountsDb(db);
     }
 
     function updateVisitorButtons() {
@@ -1016,10 +1014,10 @@
 
       const visitedData = {
         name: visitUsername,
-        age: "26",
-        gender: "Astronaut",
-        city: "Galaxy Station",
-        bio: `Exploring space with ${visitUsername}!`,
+        age: "",
+        gender: "",
+        city: "",
+        bio: "",
         marriageStatus: "None",
         friendsView: "Only friends",
         photoDataUrl: "",
@@ -1058,7 +1056,7 @@
       loadFormValues(myProfile);
       applyEditButtonCycle();
       applyLockButtonVisual();
-      if (myProfile.songDataUrl) {
+      if (activeEmail && myProfile.songDataUrl) {
         playProfileSongIfPresent(myProfile.songDataUrl);
       }
     }
@@ -1159,15 +1157,12 @@
           return db[activeEmail].friends.map((f) => f.username);
         }
       }
-      try {
-        const g = JSON.parse(localStorage.getItem("gs_guest_friends_v1") || "null");
-        if (Array.isArray(g)) return g.map((f) => f.username);
-      } catch {}
-      return ["Mahak", "Nova_Commander", "Orbit_Ace"];
+      return [];
     }
 
     function getStoredChats() {
-      const key = activeEmail ? `gs_dm_threads_${activeEmail}` : "gs_dm_threads_guest";
+      if (!activeEmail) return {};
+      const key = `gs_dm_threads_${activeEmail}`;
       try {
         return JSON.parse(localStorage.getItem(key) || "{}");
       } catch {
@@ -1176,7 +1171,8 @@
     }
 
     function saveStoredChats(allThreads) {
-      const key = activeEmail ? `gs_dm_threads_${activeEmail}` : "gs_dm_threads_guest";
+      if (!activeEmail) return;
+      const key = `gs_dm_threads_${activeEmail}`;
       localStorage.setItem(key, JSON.stringify(allThreads));
     }
 
@@ -1232,7 +1228,7 @@
       const cfg = loadApiConfig();
       const baseUrl = (cfg.firebaseUrl || "").trim().replace(/\/$/, "");
       if (!baseUrl) return;
-      const myName = (myProfile.name || activeEmail || "guest_astronaut").trim();
+      const myName = (myProfile.name || activeEmail || "astronaut").trim();
       const room = getRoomId(myName, peer);
       const authQuery = cfg.firebaseKey ? `?auth=${encodeURIComponent(cfg.firebaseKey)}` : "";
       try {
@@ -1256,7 +1252,7 @@
       const baseUrl = (cfg.firebaseUrl || "").trim().replace(/\/$/, "");
       if (!baseUrl || !activeChatPeer) return;
 
-      const myName = (myProfile.name || activeEmail || "guest_astronaut").trim();
+      const myName = (myProfile.name || activeEmail || "astronaut").trim();
       const room = getRoomId(myName, activeChatPeer);
       const authQuery = cfg.firebaseKey ? `?auth=${encodeURIComponent(cfg.firebaseKey)}` : "";
 
@@ -1294,6 +1290,10 @@
     });
 
     document.getElementById("openDmBtn").addEventListener("click", () => {
+      if (!activeEmail) {
+        alert("Direct message ke liye pehle Gmail ID se login karein.");
+        return;
+      }
       renderDmFriendsDrawer();
       renderChatMessages();
       dmPageModal.classList.add("open");
