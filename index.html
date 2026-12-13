@@ -53,7 +53,6 @@
       z-index: 0;
     }
 
-    /* Top HUD: Left Yellow Profile Box + Right (M), (CM), (F) Stack */
     .top-hud {
       position: relative;
       z-index: 10;
@@ -70,8 +69,8 @@
       color: #161822;
       border: 2.5px solid #161b33;
       border-radius: 10px;
-      padding: 5px 10px;
-      font-size: 11px;
+      padding: 6px 12px;
+      font-size: 12px;
       font-weight: 900;
       letter-spacing: 0.3px;
       cursor: pointer;
@@ -105,7 +104,6 @@
       justify-content: center;
       cursor: pointer;
       box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5);
-      transition: transform 0.1s ease, border-color 0.2s ease, background 0.2s ease;
     }
 
     .hud-circle-btn:active {
@@ -136,7 +134,6 @@
       display: block;
     }
 
-    /* Floating Logo */
     .logo-container {
       position: relative;
       z-index: 4;
@@ -155,7 +152,6 @@
       filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.6));
     }
 
-    /* Orbital Arena: Rotating Earth + Empty Spaceship + Ring of Astronauts */
     .orbit-arena {
       position: relative;
       z-index: 3;
@@ -201,7 +197,6 @@
       z-index: 4;
       border-radius: 50%;
       cursor: pointer;
-      transition: filter 0.2s ease;
     }
 
     .spaceship-zone.drop-highlight {
@@ -243,7 +238,6 @@
       animation: popInPilot 0.25s ease-out;
     }
 
-    /* Teardrop Flame + Slate-Grey Smoke Puffs (2nd Image Style) */
     .exhaust-fx {
       position: absolute;
       bottom: -36px;
@@ -309,7 +303,6 @@
       top: -22px;
     }
 
-    /* Orbiting Astronaut Node Around Earth */
     .orbit-astro {
       position: absolute;
       top: 50%;
@@ -324,7 +317,6 @@
       cursor: grab;
       touch-action: none;
       z-index: 5;
-      transition: filter 0.15s ease;
     }
 
     .orbit-astro .astro-bob {
@@ -365,7 +357,6 @@
       object-fit: contain;
     }
 
-    /* Bottom Area: (LO) Button Above Left Gmail Box + Right Yellow Start Journey Button */
     .bottom-stack {
       position: relative;
       z-index: 6;
@@ -396,11 +387,6 @@
       box-shadow: 0 3px 0 #10152b;
     }
 
-    .lo-btn:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #10152b;
-    }
-
     .bottom-bar {
       width: 100%;
       display: flex;
@@ -422,11 +408,6 @@
       cursor: pointer;
       box-shadow: 0 4px 0 #10152b;
       min-width: 0;
-    }
-
-    .gmail-box:active {
-      transform: translateY(2px);
-      box-shadow: 0 2px 0 #10152b;
     }
 
     .gmail-icon {
@@ -480,11 +461,6 @@
       box-shadow: 0 4px 0 #10152b, inset 0 2px 0 rgba(255, 255, 255, 0.65);
     }
 
-    .start-journey-btn:active {
-      transform: translateY(2px);
-      box-shadow: 0 2px 0 #10152b;
-    }
-
     .play-triangle {
       width: 0;
       height: 0;
@@ -493,11 +469,10 @@
       border-left: 11px solid #161822;
     }
 
-    /* Modals (Gmail Picker & Friends List) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(4, 7, 18, 0.8);
+      background: rgba(4, 7, 18, 0.84);
       display: none;
       align-items: center;
       justify-content: center;
@@ -532,6 +507,34 @@
       margin-bottom: 12px;
     }
 
+    .theme-picker-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .theme-choice-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 13px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      font-size: 13.5px;
+      font-weight: 900;
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .tc-christmas { background: linear-gradient(90deg, #b91c1c, #15803d); }
+    .tc-halloween { background: linear-gradient(90deg, #581c87, #c2410c); }
+    .tc-easter { background: linear-gradient(90deg, #db2777, #0284c7); }
+    .tc-newyear { background: linear-gradient(90deg, #1d4ed8, #b45309); }
+    .tc-diwali { background: linear-gradient(90deg, #9f1239, #ca8a04); }
+
     .account-list, .friends-list {
       display: flex;
       flex-direction: column;
@@ -553,7 +556,7 @@
       cursor: pointer;
     }
 
-    .account-item:hover, .account-item.active-acc {
+    .account-item.active-acc {
       border-color: #ffd43b;
       background: #142047;
     }
@@ -597,6 +600,8 @@
       font-size: 12.5px;
       font-weight: 700;
       color: #f8fafc;
+      cursor: pointer;
+      text-decoration: underline dotted rgba(250, 204, 21, 0.6);
     }
 
     .status-light {
@@ -687,7 +692,6 @@
   <div class="app-stage">
     <div class="stars"></div>
 
-    <!-- Top Left Profile Box + Top Right (M), (CM), (F) Controls -->
     <div class="top-hud">
       <button type="button" class="profile-mini-btn" id="profileBtn">Profile</button>
 
@@ -700,20 +704,17 @@
     </div>
     <input type="file" id="musicFileInput" accept="audio/*" style="display:none;" />
 
-    <!-- Floating Logo -->
     <div class="logo-container">
-      <img src="layer3.png?v=14" alt="Galaxy Spaceship" />
+      <img src="layer3.png?v=16" alt="Galaxy Spaceship" />
     </div>
 
-    <!-- Orbital Arena: Rotating Earth + Empty Spaceship + Ring of Astronauts -->
     <div class="orbit-arena" id="orbitArena">
       <div class="center-earth-box">
-        <img class="earth-img" src="layer2.png?v=14" alt="Earth" />
+        <img class="earth-img" src="layer2.png?v=16" alt="Earth" />
         <div class="spaceship-zone" id="spaceshipZone">
           <div class="cockpit-pilot" id="cockpitPilot"></div>
-          <img class="spaceship-img" src="Empty_spaceship.png?v=14" alt="Empty Spaceship" />
+          <img class="spaceship-img" src="Empty_spaceship.png?v=16" alt="Empty Spaceship" />
 
-          <!-- Teardrop Flame + Slate-Grey Smoke Puffs -->
           <div class="exhaust-fx" id="exhaustFx">
             <svg class="grey-smoke-svg" viewBox="0 0 180 60" fill="none">
               <g class="puff-l1">
@@ -733,18 +734,9 @@
             </svg>
 
             <svg class="teardrop-flame-svg" viewBox="0 0 40 64" fill="none">
-              <path
-                d="M20 2C26 16 33 28 32 41C31 51 26 59 20 62C14 59 9 51 8 41C7 28 14 16 20 2Z"
-                fill="#ff6b00"
-              />
-              <path
-                d="M20 11C24 22 28 31 27 41C26 48 23 53 20 55C17 53 14 48 13 41C12 31 16 22 20 11Z"
-                fill="#ffd43b"
-              />
-              <path
-                d="M20 22C22 29 24 35 23.5 41C23 45 21.5 48 20 49C18.5 48 17 45 16.5 41C16 35 18 29 20 22Z"
-                fill="#fff9db"
-              />
+              <path d="M20 2C26 16 33 28 32 41C31 51 26 59 20 62C14 59 9 51 8 41C7 28 14 16 20 2Z" fill="#ff6b00" />
+              <path d="M20 11C24 22 28 31 27 41C26 48 23 53 20 55C17 53 14 48 13 41C12 31 16 22 20 11Z" fill="#ffd43b" />
+              <path d="M20 22C22 29 24 35 23.5 41C23 45 21.5 48 20 49C18.5 48 17 45 16.5 41C16 35 18 29 20 22Z" fill="#fff9db" />
             </svg>
           </div>
 
@@ -753,7 +745,6 @@
       </div>
     </div>
 
-    <!-- Bottom Area: (LO) Above Gmail Box + Start Journey -->
     <div class="bottom-stack">
       <div class="logout-row">
         <button type="button" class="lo-btn" id="logoutBtn">( LO )</button>
@@ -783,14 +774,38 @@
     </div>
   </div>
 
-  <!-- Gmail Account Chooser Modal -->
+  <div class="modal-backdrop" id="profileThemeModal">
+    <div class="modal-card">
+      <h3>Choose Profile Theme</h3>
+      <p>Apne profile layout ke liye ek festival category select karein:</p>
+      <div class="theme-picker-grid">
+        <button type="button" class="theme-choice-btn tc-christmas" data-theme="christmas">
+          <span>🎄 Christmas</span><span>Open →</span>
+        </button>
+        <button type="button" class="theme-choice-btn tc-halloween" data-theme="halloween">
+          <span>🎃 Halloween</span><span>Open →</span>
+        </button>
+        <button type="button" class="theme-choice-btn tc-easter" data-theme="easter">
+          <span>🐰 Easter</span><span>Open →</span>
+        </button>
+        <button type="button" class="theme-choice-btn tc-newyear" data-theme="newyear">
+          <span>🎆 New Year</span><span>Open →</span>
+        </button>
+        <button type="button" class="theme-choice-btn tc-diwali" data-theme="diwali">
+          <span>🪔 Diwali</span><span>Open →</span>
+        </button>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="modal-btn cancel" id="closeThemeModal">Cancel</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="gmailModal">
     <div class="modal-card">
       <h3>Choose Gmail Account</h3>
       <p>Jis Gmail ID se login karenge, usi ke character, friends, msgs & progress save honge.</p>
-
       <div class="account-list" id="accountList"></div>
-
       <input type="email" class="modal-input" id="newGmailInput" placeholder="Add Gmail ID (e.g. Meowmeow5113513@gmail.com)" />
       <div class="modal-actions">
         <button type="button" class="modal-btn cancel" id="closeGmailModal">Cancel</button>
@@ -799,19 +814,15 @@
     </div>
   </div>
 
-  <!-- Friends List Modal -->
   <div class="modal-backdrop" id="friendsModal">
     <div class="modal-card">
       <h3>Friends List</h3>
-      <p id="friendsSubtitle">Green = Online | Red = Offline (Tap light to test)</p>
-
+      <p id="friendsSubtitle">Tap friend username to visit profile • Green = Online | Red = Offline</p>
       <div class="friends-list" id="friendsList"></div>
-
       <div style="display:flex; gap:6px; margin-bottom:10px;">
         <input type="text" class="modal-input" id="newFriendInput" placeholder="Friend username" style="margin-bottom:0;" />
         <button type="button" class="modal-btn confirm" id="addFriendBtn" style="flex:0 0 auto; padding:0 12px;">+ Add</button>
       </div>
-
       <div class="modal-actions">
         <button type="button" class="modal-btn cancel" id="closeFriendsModal">Close</button>
       </div>
@@ -887,12 +898,13 @@
         email,
         pilot: null,
         friends: [
-          { username: "Mahak_Astro", online: true },
+          { username: "Mahak", online: true },
           { username: "Nova_Commander", online: false },
           { username: "Orbit_Ace", online: true }
         ],
-        msgs: [],
-        chats: [],
+        msgs: {},
+        blockedUsers: [],
+        favorites: [],
         progress: { scene: 1, planetsUnlocked: ["moon"] }
       };
     }
@@ -925,7 +937,7 @@
     function applyPilotVisual(charObj) {
       selectedPilot = charObj || null;
       if (charObj && charObj.file) {
-        cockpitPilot.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=14" alt="${charObj.name}" />`;
+        cockpitPilot.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=16" alt="${charObj.name}" />`;
         dropHint.textContent = `Tap Rocket for Fire (${charObj.name})`;
         dropHint.style.color = "#ffd43b";
         document.querySelectorAll(".orbit-astro").forEach((el) => {
@@ -1002,7 +1014,7 @@
 
       node.innerHTML = `
         <div class="astro-bob" style="animation-delay:${(index * 0.18).toFixed(2)}s">
-          <img src="${ASSET_PATH}${charObj.file}?v=14" alt="${charObj.name}" />
+          <img src="${ASSET_PATH}${charObj.file}?v=16" alt="${charObj.name}" />
         </div>
       `;
 
@@ -1028,7 +1040,7 @@
           isJustDragged = true;
           ghostEl = document.createElement("div");
           ghostEl.className = "drag-ghost";
-          ghostEl.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=14" alt="${charObj.name}" />`;
+          ghostEl.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=16" alt="${charObj.name}" />`;
           document.body.appendChild(ghostEl);
         }
 
@@ -1079,7 +1091,6 @@
       orbitArena.appendChild(node);
     });
 
-    // (M) Song/Music Picker & (CM) Stop Music
     const musicFileInput = document.getElementById("musicFileInput");
     const musicPickBtn = document.getElementById("musicPickBtn");
     const musicStopBtn = document.getElementById("musicStopBtn");
@@ -1115,7 +1126,24 @@
       musicFileInput.value = "";
     });
 
-    // Gmail Account Chooser, Per-Account Data & (LO) Logout
+    const profileThemeModal = document.getElementById("profileThemeModal");
+    document.getElementById("profileBtn").addEventListener("click", () => {
+      profileThemeModal.classList.add("open");
+    });
+
+    document.getElementById("closeThemeModal").addEventListener("click", () => {
+      profileThemeModal.classList.remove("open");
+    });
+
+    document.querySelectorAll(".theme-choice-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const chosenTheme = btn.dataset.theme;
+        localStorage.setItem("gs_profile_theme", chosenTheme);
+        localStorage.removeItem("gs_visit_username");
+        window.location.href = `scene2.html?theme=${encodeURIComponent(chosenTheme)}`;
+      });
+    });
+
     const gmailModal = document.getElementById("gmailModal");
     const accountListEl = document.getElementById("accountList");
     const newGmailInput = document.getElementById("newGmailInput");
@@ -1168,9 +1196,6 @@
     }
 
     document.getElementById("gmailLoginBtn").addEventListener("click", () => {
-      if (window.GalaxyBridge && typeof window.GalaxyBridge.requestGmailAccount === "function") {
-        window.GalaxyBridge.requestGmailAccount();
-      }
       newGmailInput.value = "";
       renderAccountList();
       gmailModal.classList.add("open");
@@ -1202,7 +1227,6 @@
       alert(`Logged out from ${loggedOutId}. Dobara isi account ke liye Login with Gmail se ${loggedOutId} chunein.`);
     });
 
-    // (F) Friends List Modal with Green (Online) & Red (Offline) Glowing Lights
     const friendsModal = document.getElementById("friendsModal");
     const friendsListEl = document.getElementById("friendsList");
     const newFriendInput = document.getElementById("newFriendInput");
@@ -1216,7 +1240,7 @@
         if (Array.isArray(saved)) return saved;
       } catch {}
       return [
-        { username: "Guest_Buddy_1", online: true },
+        { username: "Mahak", online: true },
         { username: "Star_Rider_2", online: false }
       ];
     }
@@ -1233,10 +1257,6 @@
 
     function renderFriendsList() {
       const friends = getActiveFriends();
-      document.getElementById("friendsSubtitle").textContent = activeEmail
-        ? `Account: ${activeEmail} • Green = Online | Red = Offline`
-        : "Guest Friends • Green = Online | Red = Offline";
-
       friendsListEl.innerHTML = "";
       friends.forEach((f, idx) => {
         const row = document.createElement("div");
@@ -1245,6 +1265,10 @@
           <span class="friend-name">${f.username}</span>
           <button type="button" class="status-light ${f.online ? "online" : "offline"}" title="${f.online ? "Online" : "Offline"}"></button>
         `;
+        row.querySelector(".friend-name").addEventListener("click", () => {
+          localStorage.setItem("gs_visit_username", f.username);
+          window.location.href = `scene2.html?visit=${encodeURIComponent(f.username)}`;
+        });
         row.querySelector(".status-light").addEventListener("click", () => {
           friends[idx].online = !friends[idx].online;
           saveActiveFriends(friends);
@@ -1273,21 +1297,10 @@
       renderFriendsList();
     });
 
-    document.getElementById("profileBtn").addEventListener("click", () => {
-      alert(activeEmail ? `Profile (${activeEmail}) next scene mein new layout ke saath open hoga.` : "Guest Profile next scene mein new layout ke saath open hoga.");
-    });
-
     document.getElementById("startJourneyBtn").addEventListener("click", () => {
       const activePilot = selectedPilot || { id: "astro_cyan", name: "Guest Cyan Pilot", file: "astro_cyan.png" };
       localStorage.setItem("gs_selected_pilot", JSON.stringify(activePilot));
-      if (activeEmail) {
-        updateAccountInDb((rec) => {
-          rec.pilot = activePilot;
-          rec.progress.scene = 2;
-        });
-      } else {
-        localStorage.setItem("gs_session_mode", "guest");
-      }
+      localStorage.removeItem("gs_visit_username");
       window.location.href = "scene2.html";
     });
 
