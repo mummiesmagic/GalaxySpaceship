@@ -168,7 +168,7 @@
       pointer-events: none;
     }
 
-    /* 3. Zero-G Astronaut Line With Animated Arms & Legs Motion */
+    /* 3. Clean Zero-G Floating Astronaut Line Below Earth (No Cut) */
     .crew-section {
       position: relative;
       z-index: 5;
@@ -194,9 +194,18 @@
       flex: 1 1 0;
       min-width: 0;
       height: 46px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: grab;
       touch-action: none;
-      animation: zeroGDrift 3.4s ease-in-out infinite;
+      animation: zeroGFloatA 3.2s ease-in-out infinite;
+      transition: filter 0.15s ease;
+    }
+
+    .crew-card:nth-child(even) {
+      animation-name: zeroGFloatB;
+      animation-duration: 3.6s;
     }
 
     .crew-card.selected-char {
@@ -204,28 +213,12 @@
       z-index: 6;
     }
 
-    .limb-layer {
-      position: absolute;
-      inset: 0;
+    .crew-card img {
       width: 100%;
       height: 100%;
       object-fit: contain;
       pointer-events: none;
-      filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.5));
-    }
-
-    /* Upper body / arms wave layer */
-    .limb-arms {
-      clip-path: inset(0% 0% 44% 0%);
-      transform-origin: 50% 42%;
-      animation: waveArms 1.6s ease-in-out infinite;
-    }
-
-    /* Lower body / legs zero-G kick layer */
-    .limb-legs {
-      clip-path: inset(56% 0% 0% 0%);
-      transform-origin: 50% 56%;
-      animation: kickLegs 1.6s ease-in-out infinite;
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55));
     }
 
     .drag-ghost {
@@ -432,19 +425,18 @@
       50% { transform: translate(-50%, -50%) translateY(-5px); }
     }
 
-    @keyframes zeroGDrift {
-      0%, 100% { transform: translateY(-2px) rotate(-4deg); }
-      50% { transform: translateY(3px) rotate(4deg); }
+    @keyframes zeroGFloatA {
+      0% { transform: translate(0px, -2px) rotate(-6deg); }
+      33% { transform: translate(1.5px, 3px) rotate(5deg); }
+      66% { transform: translate(-1.5px, -3px) rotate(-4deg); }
+      100% { transform: translate(0px, -2px) rotate(-6deg); }
     }
 
-    @keyframes waveArms {
-      0%, 100% { transform: rotate(-7deg) skewX(-4deg); }
-      50% { transform: rotate(7deg) skewX(4deg); }
-    }
-
-    @keyframes kickLegs {
-      0%, 100% { transform: rotate(8deg) translateY(1px); }
-      50% { transform: rotate(-8deg) translateY(-1px); }
+    @keyframes zeroGFloatB {
+      0% { transform: translate(0px, 3px) rotate(6deg); }
+      33% { transform: translate(-1.5px, -3px) rotate(-5deg); }
+      66% { transform: translate(1.5px, 2px) rotate(4deg); }
+      100% { transform: translate(0px, 3px) rotate(6deg); }
     }
 
     @keyframes popInPilot {
@@ -458,14 +450,14 @@
     <div class="stars"></div>
 
     <div class="logo-container">
-      <img src="layer3.png?v=7" alt="Galaxy Spaceship" />
+      <img src="layer3.png?v=8" alt="Galaxy Spaceship" />
     </div>
 
     <div class="center-orbit">
-      <img class="earth-img" src="layer2.png?v=7" alt="Earth" />
+      <img class="earth-img" src="layer2.png?v=8" alt="Earth" />
       <div class="spaceship-zone" id="spaceshipZone">
         <div class="cockpit-pilot" id="cockpitPilot"></div>
-        <img class="spaceship-img" src="Empty_spaceship.png?v=7" alt="Empty Spaceship" />
+        <img class="spaceship-img" src="Empty_spaceship.png?v=8" alt="Empty Spaceship" />
         <div class="drop-hint" id="dropHint">Drag Pilot Into Spaceship</div>
       </div>
     </div>
@@ -550,7 +542,7 @@
       selectedPilot = charObj;
       localStorage.setItem("gs_selected_pilot", JSON.stringify(charObj));
 
-      cockpitPilot.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=7" alt="${charObj.name}" />`;
+      cockpitPilot.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=8" alt="${charObj.name}" />`;
       dropHint.textContent = `Pilot Ready: ${charObj.name}`;
       dropHint.style.color = "#ffd43b";
 
@@ -561,13 +553,8 @@
     characters.forEach((charObj, index) => {
       const card = document.createElement("div");
       card.className = "crew-card";
-      const delay = `${(index % 6) * 0.25}s`;
-      card.style.animationDelay = delay;
-
-      card.innerHTML = `
-        <img class="limb-layer limb-legs" style="animation-delay:${delay}" src="${ASSET_PATH}${charObj.file}?v=7" alt="${charObj.name}" />
-        <img class="limb-layer limb-arms" style="animation-delay:${delay}" src="${ASSET_PATH}${charObj.file}?v=7" alt="${charObj.name}" />
-      `;
+      card.style.animationDelay = `${(index % 7) * 0.28}s`;
+      card.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=8" alt="${charObj.name}" />`;
 
       let ghostEl = null;
       let startX = 0;
@@ -590,7 +577,7 @@
           isDragging = true;
           ghostEl = document.createElement("div");
           ghostEl.className = "drag-ghost";
-          ghostEl.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=7" alt="${charObj.name}" />`;
+          ghostEl.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=8" alt="${charObj.name}" />`;
           document.body.appendChild(ghostEl);
         }
 
