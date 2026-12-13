@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Galaxy Spaceship - Scene 4 (Space & Planets)</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background: #050918;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: #fff;
+    }
+
+    .scene4-stage {
+      position: relative;
+      width: 100vw;
+      height: 100dvh;
+      max-width: 540px;
+      margin: 0 auto;
+      overflow: hidden;
+      background-color: #09112b;
+      background-image: url("01launch_sky.png");
+      background-size: 100% 100%;
+      background-position: center center;
+      background-repeat: no-repeat;
+    }
+
+    .scene4-hud {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: none;
+    }
+
+    .hud-pill {
+      pointer-events: auto;
+      background: rgba(10, 18, 44, 0.88);
+      color: #ffd43b;
+      border: 2px solid #ffd43b;
+      border-radius: 12px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .hud-info {
+      background: rgba(10, 18, 44, 0.82);
+      border: 1.5px solid rgba(130, 210, 255, 0.45);
+      color: #e2e8f0;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* Rotating Planets Field */
+    .planets-field {
+      position: relative;
+      width: 100%;
+      height: 68%;
+      z-index: 10;
+    }
+
+    .planet-node {
+      position: absolute;
+      width: min(24vw, 112px);
+      aspect-ratio: 1 / 1;
+      transform: translate(-50%, -50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      z-index: 12;
+      transition: transform 0.9s cubic-bezier(0.32, 0, 0.2, 1), opacity 0.6s ease;
+    }
+
+    .planet-node img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.6));
+      animation: planetSpinSlow 24s linear infinite;
+    }
+
+    .planet-label {
+      margin-top: 2px;
+      font-size: 10px;
+      font-weight: 900;
+      color: #fff;
+      background: rgba(6, 12, 28, 0.78);
+      padding: 1px 7px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      pointer-events: none;
+    }
+
+    .planet-node.zoom-into-screen {
+      z-index: 50;
+      transform: translate(-50%, -50%) scale(8.5) !important;
+    }
+
+    .scene4-stage.warping .planet-node:not(.zoom-into-screen),
+    .scene4-stage.warping .scene4-hud {
+      opacity: 0;
+    }
+
+    @keyframes planetSpinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    /* Floating Spaceship with Selected Astronaut from Scene 1 */
+    .sky-ship-actor {
+      position: absolute;
+      bottom: 36px;
+      left: 50%;
+      width: min(44vw, 188px);
+      aspect-ratio: 1 / 1.18;
+      transform: translate3d(-50%, 0, 0);
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: skyShipHoverUpDown 2.8s ease-in-out infinite;
+      transition: transform 0.85s cubic-bezier(0.25, 0.85, 0.35, 1), opacity 0.6s ease;
+      pointer-events: none;
+    }
+
+    .sky-ship-actor img.ship-body {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      z-index: 3;
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.65));
+    }
+
+    .sky-cockpit-astro {
+      position: absolute;
+      top: 29%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 31%;
+      height: 22%;
+      z-index: 4;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 48% 48% 26% 26%;
+    }
+
+    .sky-cockpit-astro img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 10%;
+      transform: scale(1.22) translateY(8%);
+    }
+
+    @keyframes skyShipHoverUpDown {
+      0%, 100% { transform: translate3d(-50%, 0px, 0); }
+      50% { transform: translate3d(-50%, -18px, 0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="scene4-stage" id="scene4Stage">
+    <div class="scene4-hud">
+      <button type="button" class="hud-pill" id="backScene3Btn">← Launchpad</button>
+      <span class="hud-info">Tap a planet to fly inside</span>
+    </div>
+
+    <div class="planets-field" id="planetsField"></div>
+
+    <div class="sky-ship-actor" id="skyShipActor">
+      <div class="sky-cockpit-astro" id="skyCockpitAstro"></div>
+      <img class="ship-body" src="Empty_spaceship.png?v=19" alt="Spaceship" />
+    </div>
+  </div>
+
+  <script>
+    const PLANETS_LIST = [
+      { id: "moon", name: "Moon", file: "planet_moon.png", surface: "01_planet_moon.png", x: 22, y: 74 },
+      { id: "mars", name: "Mars", file: "planet_mars.png", surface: "02_planet_mars.png", x: 20, y: 46 },
+      { id: "neptune", name: "Neptune", file: "planet_neptune.png", surface: "03_planet_neptune.png", x: 24, y: 20 },
+      { id: "pluto", name: "Pluto", file: "planet_pluto.png", surface: "04_planet_pluto.png", x: 78, y: 45 },
+      { id: "uranus", name: "Uranus", file: "planet_urenus.png", surface: "05_planet_urenus.png", x: 50, y: 23 },
+      { id: "diamond", name: "Diamond", file: "planet_diamond.png", surface: "06_planet_diamond.png", x: 79, y: 17 },
+      { id: "gold", name: "Gold", file: "planet_gold.png", surface: "07_planet_gold.png", x: 50, y: 54 }
+    ];
+
+    const scene4Stage = document.getElementById("scene4Stage");
+    const planetsField = document.getElementById("planetsField");
+    const skyShipActor = document.getElementById("skyShipActor");
+    const skyCockpitAstro = document.getElementById("skyCockpitAstro");
+
+    // Load astronaut chosen in Scene 1
+    let selectedPilot = null;
+    try {
+      selectedPilot = JSON.parse(localStorage.getItem("gs_selected_pilot") || "null");
+    } catch {}
+    if (!selectedPilot || !selectedPilot.file) {
+      selectedPilot = { id: "astro_cyan", name: "Cyan Pilot", file: "astro_cyan.png" };
+    }
+
+    skyCockpitAstro.innerHTML = `<img src="${selectedPilot.file}?v=19" alt="${selectedPilot.name}" />`;
+
+    let warping = false;
+
+    PLANETS_LIST.forEach((p, idx) => {
+      const node = document.createElement("div");
+      node.className = "planet-node";
+      node.style.left = `${p.x}%`;
+      node.style.top = `${p.y}%`;
+      node.innerHTML = `
+        <img src="${p.file}" alt="${p.name}" style="animation-delay:${idx * -3}s" />
+        <span class="planet-label">${p.name}</span>
+      `;
+
+      node.addEventListener("click", () => {
+        if (warping) return;
+        warping = true;
+        scene4Stage.classList.add("warping");
+
+        localStorage.setItem("gs_active_planet", JSON.stringify(p));
+
+        // Fly spaceship quickly toward the clicked planet
+        const stageRect = scene4Stage.getBoundingClientRect();
+        const shipRect = skyShipActor.getBoundingClientRect();
+        const targetX = stageRect.left + (stageRect.width * p.x) / 100;
+        const targetY = stageRect.top + (stageRect.height * 0.68 * p.y) / 100;
+        const currentX = shipRect.left + shipRect.width / 2;
+        const currentY = shipRect.top + shipRect.height / 2;
+        const dx = targetX - currentX;
+        const dy = targetY - currentY;
+
+        skyShipActor.style.animation = "none";
+        skyShipActor.style.transform = `translate3d(calc(-50% + ${dx}px), ${dy}px, 0) scale(0.45)`;
+
+        // Zoom clicked planet into view and enter Scene 5
+        setTimeout(() => {
+          node.classList.add("zoom-into-screen");
+        }, 420);
+
+        setTimeout(() => {
+          window.location.href = `scene5.html?planet=${encodeURIComponent(p.id)}`;
+        }, 1250);
+      });
+
+      planetsField.appendChild(node);
+    });
+
+    document.getElementById("backScene3Btn").addEventListener("click", () => {
+      window.location.href = "scene3.html";
+    });
+  </script>
+</body>
+</html>
