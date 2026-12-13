@@ -18,7 +18,7 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      background: radial-gradient(circle at 50% 35%, #1b2a5e 0%, #090e24 65%, #040611 100%);
+      background: radial-gradient(circle at 50% 42%, #1b2a5e 0%, #090e24 65%, #040611 100%);
       font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       color: #fff;
     }
@@ -32,9 +32,8 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: flex-start;
-      padding: 10px 6px 12px;
-      gap: 6px;
+      justify-content: space-between;
+      padding: 12px 10px 14px;
       overflow: hidden;
     }
 
@@ -57,10 +56,11 @@
     /* 1. Floating Logo */
     .logo-container {
       position: relative;
-      z-index: 3;
+      z-index: 4;
       width: 68%;
       max-width: 280px;
       flex-shrink: 0;
+      margin-top: 2px;
       animation: floatLogo 3.4s ease-in-out infinite;
       pointer-events: none;
     }
@@ -72,18 +72,26 @@
       filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.6));
     }
 
-    /* 2. Rotating Earth + Floating Empty Spaceship */
-    .center-orbit {
+    /* 2. Orbital Arena: Rotating Earth + Empty Spaceship + Ring of Astronauts */
+    .orbit-arena {
       position: relative;
-      z-index: 2;
-      width: min(52vw, 210px);
+      z-index: 3;
+      width: min(92vw, 370px);
       aspect-ratio: 1 / 1;
-      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      margin-top: 2px;
-      margin-bottom: 14px;
+      margin: auto 0;
+    }
+
+    .center-earth-box {
+      position: relative;
+      width: 56%;
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
     }
 
     .earth-img {
@@ -100,7 +108,7 @@
       position: absolute;
       top: 50%;
       left: 50%;
-      width: 56%;
+      width: 58%;
       aspect-ratio: 1 / 1.18;
       transform: translate(-50%, -50%);
       display: flex;
@@ -153,72 +161,59 @@
 
     .drop-hint {
       position: absolute;
-      bottom: -20px;
+      bottom: -22px;
       left: 50%;
       transform: translateX(-50%);
       white-space: nowrap;
       font-size: 10px;
-      font-weight: 700;
-      color: #aee8ff;
+      font-weight: 800;
+      color: #fff;
       background: rgba(8, 15, 38, 0.88);
-      border: 1px solid rgba(130, 210, 255, 0.35);
-      padding: 2px 8px;
+      border: 1px solid rgba(130, 210, 255, 0.4);
+      padding: 2px 9px;
       border-radius: 999px;
-      z-index: 5;
+      z-index: 6;
       pointer-events: none;
     }
 
-    /* 3. Clean Zero-G Floating Astronaut Line Below Earth (No Cut) */
-    .crew-section {
-      position: relative;
-      z-index: 5;
-      width: 100%;
-      flex-shrink: 0;
-      margin-top: 2px;
-      background: rgba(10, 18, 45, 0.45);
-      border: 1px solid rgba(130, 210, 255, 0.16);
-      border-radius: 14px;
-      padding: 6px 2px;
-    }
-
-    .crew-strip {
-      width: 100%;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1px;
-    }
-
-    .crew-card {
-      position: relative;
-      flex: 1 1 0;
-      min-width: 0;
-      height: 46px;
+    /* Orbiting Astronaut Node Around Earth */
+    .orbit-astro {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 34px;
+      height: 40px;
+      margin-left: -17px;
+      margin-top: -20px;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: grab;
       touch-action: none;
-      animation: zeroGFloatA 3.2s ease-in-out infinite;
+      z-index: 5;
       transition: filter 0.15s ease;
     }
 
-    .crew-card:nth-child(even) {
-      animation-name: zeroGFloatB;
-      animation-duration: 3.6s;
+    .orbit-astro .astro-bob {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: zeroGBob 2.8s ease-in-out infinite;
     }
 
-    .crew-card.selected-char {
-      filter: drop-shadow(0 0 7px #ffd43b);
-      z-index: 6;
-    }
-
-    .crew-card img {
+    .orbit-astro img {
       width: 100%;
       height: 100%;
       object-fit: contain;
       pointer-events: none;
-      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.55));
+      filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.6));
+    }
+
+    .orbit-astro.selected-char {
+      filter: drop-shadow(0 0 8px #ffd43b) brightness(1.15);
+      z-index: 7;
     }
 
     .drag-ghost {
@@ -237,12 +232,11 @@
       object-fit: contain;
     }
 
-    /* 4. Bottom Controls */
+    /* 3. Bottom Controls */
     .bottom-bar {
       position: relative;
       z-index: 6;
       width: 100%;
-      margin-top: auto;
       flex-shrink: 0;
       display: flex;
       align-items: stretch;
@@ -425,18 +419,9 @@
       50% { transform: translate(-50%, -50%) translateY(-5px); }
     }
 
-    @keyframes zeroGFloatA {
-      0% { transform: translate(0px, -2px) rotate(-6deg); }
-      33% { transform: translate(1.5px, 3px) rotate(5deg); }
-      66% { transform: translate(-1.5px, -3px) rotate(-4deg); }
-      100% { transform: translate(0px, -2px) rotate(-6deg); }
-    }
-
-    @keyframes zeroGFloatB {
-      0% { transform: translate(0px, 3px) rotate(6deg); }
-      33% { transform: translate(-1.5px, -3px) rotate(-5deg); }
-      66% { transform: translate(1.5px, 2px) rotate(4deg); }
-      100% { transform: translate(0px, 3px) rotate(6deg); }
+    @keyframes zeroGBob {
+      0%, 100% { transform: translateY(-2.5px) scale(1); }
+      50% { transform: translateY(2.5px) scale(1.04); }
     }
 
     @keyframes popInPilot {
@@ -450,20 +435,18 @@
     <div class="stars"></div>
 
     <div class="logo-container">
-      <img src="layer3.png?v=8" alt="Galaxy Spaceship" />
+      <img src="layer3.png?v=9" alt="Galaxy Spaceship" />
     </div>
 
-    <div class="center-orbit">
-      <img class="earth-img" src="layer2.png?v=8" alt="Earth" />
-      <div class="spaceship-zone" id="spaceshipZone">
-        <div class="cockpit-pilot" id="cockpitPilot"></div>
-        <img class="spaceship-img" src="Empty_spaceship.png?v=8" alt="Empty Spaceship" />
-        <div class="drop-hint" id="dropHint">Drag Pilot Into Spaceship</div>
+    <div class="orbit-arena" id="orbitArena">
+      <div class="center-earth-box">
+        <img class="earth-img" src="layer2.png?v=9" alt="Earth" />
+        <div class="spaceship-zone" id="spaceshipZone">
+          <div class="cockpit-pilot" id="cockpitPilot"></div>
+          <img class="spaceship-img" src="Empty_spaceship.png?v=9" alt="Empty Spaceship" />
+          <div class="drop-hint" id="dropHint">Drag Pilot Into Spaceship</div>
+        </div>
       </div>
-    </div>
-
-    <div class="crew-section">
-      <div class="crew-strip" id="crewStrip"></div>
     </div>
 
     <div class="bottom-bar">
@@ -504,7 +487,8 @@
   <script>
     const ASSET_PATH = "";
 
-    const characters = [
+    // Left/Top-Left side: Male Astronauts | Right/Top-Right side: Female Astronauts
+    const maleCharacters = [
       { id: "astro_cyan", name: "Cyan Pilot", file: "astro_cyan.png" },
       { id: "astro_pink", name: "Pink Pilot", file: "astro_pink.png" },
       { id: "astro_orange", name: "Orange Pilot", file: "astro_orange.png" },
@@ -513,7 +497,10 @@
       { id: "astro_white", name: "White Pilot", file: "astro_white.png" },
       { id: "astro_green", name: "Green Pilot", file: "astro_green.png" },
       { id: "astro_blue", name: "Blue Pilot", file: "astro_blue.png" },
-      { id: "astro_red", name: "Red Pilot", file: "astro_red.png" },
+      { id: "astro_red", name: "Red Pilot", file: "astro_red.png" }
+    ];
+
+    const femaleCharacters = [
       { id: "astro_girl_cyan", name: "Cyan Girl", file: "astro_girl_cyan.png" },
       { id: "astro_girl_pink", name: "Pink Girl", file: "astro_girl_pink.png" },
       { id: "astro_girl_orange", name: "Orange Girl", file: "astro_girl_orange.png" },
@@ -525,7 +512,13 @@
       { id: "astro_girl_red", name: "Red Girl", file: "astro_girl_red.png" }
     ];
 
-    const crewStrip = document.getElementById("crewStrip");
+    // Ordered around the ring so male astronauts sit on one side and female astronauts on the other
+    const ringCharacters = [
+      ...femaleCharacters.slice().reverse(),
+      ...maleCharacters
+    ];
+
+    const orbitArena = document.getElementById("orbitArena");
     const spaceshipZone = document.getElementById("spaceshipZone");
     const cockpitPilot = document.getElementById("cockpitPilot");
     const dropHint = document.getElementById("dropHint");
@@ -542,42 +535,61 @@
       selectedPilot = charObj;
       localStorage.setItem("gs_selected_pilot", JSON.stringify(charObj));
 
-      cockpitPilot.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=8" alt="${charObj.name}" />`;
+      cockpitPilot.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=9" alt="${charObj.name}" />`;
       dropHint.textContent = `Pilot Ready: ${charObj.name}`;
       dropHint.style.color = "#ffd43b";
 
-      document.querySelectorAll(".crew-card").forEach((el) => el.classList.remove("selected-char"));
+      document.querySelectorAll(".orbit-astro").forEach((el) => el.classList.remove("selected-char"));
       if (cardEl) cardEl.classList.add("selected-char");
     }
 
-    characters.forEach((charObj, index) => {
-      const card = document.createElement("div");
-      card.className = "crew-card";
-      card.style.animationDelay = `${(index % 7) * 0.28}s`;
-      card.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=8" alt="${charObj.name}" />`;
+    // Place all 18 characters along the circular curve around Earth
+    const total = ringCharacters.length;
+    const radiusPercent = 39; // % of orbit-arena width/height
+
+    ringCharacters.forEach((charObj, index) => {
+      // Start slightly before top (-105 deg) and sweep 360 deg around Earth
+      const angleDeg = -105 + (index * 360) / total;
+      const angleRad = (angleDeg * Math.PI) / 180;
+
+      const xPct = 50 + radiusPercent * Math.cos(angleRad);
+      const yPct = 50 + radiusPercent * Math.sin(angleRad);
+      const tiltDeg = angleDeg + 90;
+
+      const node = document.createElement("div");
+      node.className = "orbit-astro";
+      node.style.left = `${xPct}%`;
+      node.style.top = `${yPct}%`;
+      node.style.transform = `rotate(${tiltDeg}deg)`;
+
+      node.innerHTML = `
+        <div class="astro-bob" style="animation-delay:${(index * 0.18).toFixed(2)}s">
+          <img src="${ASSET_PATH}${charObj.file}?v=9" alt="${charObj.name}" />
+        </div>
+      `;
 
       let ghostEl = null;
       let startX = 0;
       let startY = 0;
       let isDragging = false;
 
-      card.addEventListener("pointerdown", (e) => {
+      node.addEventListener("pointerdown", (e) => {
         startX = e.clientX;
         startY = e.clientY;
         isDragging = false;
-        card.setPointerCapture(e.pointerId);
+        node.setPointerCapture(e.pointerId);
       });
 
-      card.addEventListener("pointermove", (e) => {
-        if (!card.hasPointerCapture(e.pointerId)) return;
+      node.addEventListener("pointermove", (e) => {
+        if (!node.hasPointerCapture(e.pointerId)) return;
         const dx = Math.abs(e.clientX - startX);
         const dy = Math.abs(e.clientY - startY);
 
-        if (!isDragging && (dy > 8 || dx > 8)) {
+        if (!isDragging && (dx > 7 || dy > 7)) {
           isDragging = true;
           ghostEl = document.createElement("div");
           ghostEl.className = "drag-ghost";
-          ghostEl.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=8" alt="${charObj.name}" />`;
+          ghostEl.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=9" alt="${charObj.name}" />`;
           document.body.appendChild(ghostEl);
         }
 
@@ -597,8 +609,8 @@
       });
 
       const endDrag = (e) => {
-        if (card.hasPointerCapture(e.pointerId)) {
-          card.releasePointerCapture(e.pointerId);
+        if (node.hasPointerCapture(e.pointerId)) {
+          node.releasePointerCapture(e.pointerId);
         }
         spaceshipZone.classList.remove("drop-highlight");
 
@@ -611,7 +623,7 @@
             e.clientY <= shipRect.bottom;
 
           if (droppedInside) {
-            seatPilotInSpaceship(charObj, card);
+            seatPilotInSpaceship(charObj, node);
           }
           ghostEl.remove();
           ghostEl = null;
@@ -619,10 +631,10 @@
         isDragging = false;
       };
 
-      card.addEventListener("pointerup", endDrag);
-      card.addEventListener("pointercancel", endDrag);
+      node.addEventListener("pointerup", endDrag);
+      node.addEventListener("pointercancel", endDrag);
 
-      crewStrip.appendChild(card);
+      orbitArena.appendChild(node);
     });
 
     const gmailModal = document.getElementById("gmailModal");
