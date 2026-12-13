@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Galaxy Spaceship - Scene 3 (Earth Dome Launchpad)</title>
+  <title>Galaxy Spaceship - Scene 3 (Smooth 60fps Launch)</title>
   <style>
     * {
       box-sizing: border-box;
@@ -66,11 +66,22 @@
       transform: scale(0.95);
     }
 
+    /* High-FPS Hardware-Accelerated Smoke Canvas */
+    #smokeCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 18;
+      pointer-events: none;
+    }
+
+    /* Stationary Launchpad Fitted Inside Middle Circle of 01earth_dome.png */
     .launchpad-stage {
       position: absolute;
       top: 53.5%;
       left: 49.5%;
-      transform: translate(-50%, -50%);
+      transform: translate3d(-50%, -50%, 0);
       width: 55%;
       max-width: 295px;
       z-index: 10;
@@ -84,80 +95,75 @@
       width: 100%;
       height: auto;
       display: block;
-      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.38));
     }
 
+    /* GPU-Accelerated Partner Spaceship */
     .partner-ship-actor {
       position: absolute;
-      top: -42vh;
+      top: 53.5%;
       left: 49.5%;
       width: 40%;
       max-width: 210px;
       aspect-ratio: 1 / 1.25;
-      transform: translateX(-50%);
       z-index: 25;
       display: flex;
       align-items: center;
       justify-content: center;
       pointer-events: auto;
       cursor: pointer;
+      will-change: transform;
+      transform: translate3d(-50%, -142px, 0);
     }
 
     .partner-ship-actor.landing-anim {
-      animation: verticalRocketLand 2.1s cubic-bezier(0.22, 0.85, 0.32, 1) forwards;
+      animation: verticalRocketLand 2s cubic-bezier(0.22, 0.85, 0.32, 1) forwards;
     }
 
     .partner-ship-actor.landed-idle {
-      top: calc(53.5% - 142px);
       animation: landedGentleHover 2.6s ease-in-out infinite;
     }
 
     .partner-ship-actor.countdown-shake {
-      top: calc(53.5% - 142px);
-      animation: preLaunchVibrate 0.07s linear infinite;
+      animation: preLaunchVibrate 0.08s linear infinite;
     }
 
     .partner-ship-actor.liftoff-fly {
-      top: calc(53.5% - 142px);
-      animation: rocketLiftoffUp 2.7s cubic-bezier(0.35, 0.05, 0.75, 0.3) forwards;
+      animation: rocketLiftoffUp 2.5s cubic-bezier(0.32, 0.04, 0.72, 0.25) forwards;
       pointer-events: none;
     }
 
     @keyframes verticalRocketLand {
       0% {
-        top: -42vh;
-        transform: translateX(-50%) scale(0.76);
+        transform: translate3d(-50%, -75vh, 0) scale(0.78);
       }
-      76% {
-        top: calc(53.5% - 150px);
-        transform: translateX(-50%) scale(1.02);
+      78% {
+        transform: translate3d(-50%, -150px, 0) scale(1.02);
       }
       100% {
-        top: calc(53.5% - 142px);
-        transform: translateX(-50%) scale(1);
+        transform: translate3d(-50%, -142px, 0) scale(1);
       }
     }
 
     @keyframes landedGentleHover {
-      0%, 100% { transform: translateX(-50%) translateY(0px); }
-      50% { transform: translateX(-50%) translateY(-3px); }
+      0%, 100% { transform: translate3d(-50%, -142px, 0); }
+      50% { transform: translate3d(-50%, -145px, 0); }
     }
 
     @keyframes preLaunchVibrate {
-      0% { transform: translateX(calc(-50% - 3px)) translateY(1px); }
-      50% { transform: translateX(calc(-50% + 3px)) translateY(-1px); }
-      100% { transform: translateX(-50%) translateY(0px); }
+      0% { transform: translate3d(calc(-50% - 2px), -141px, 0); }
+      50% { transform: translate3d(calc(-50% + 2px), -143px, 0); }
+      100% { transform: translate3d(-50%, -142px, 0); }
     }
 
     @keyframes rocketLiftoffUp {
       0% {
-        transform: translateX(-50%) translateY(0) scale(1);
+        transform: translate3d(-50%, -142px, 0) scale(1);
       }
-      20% {
-        transform: translateX(-50%) translateY(-24px) scale(1.03);
+      18% {
+        transform: translate3d(-50%, -165px, 0) scale(1.02);
       }
       100% {
-        transform: translateX(-50%) translateY(-135vh) scale(0.86);
+        transform: translate3d(-50%, -125vh, 0) scale(0.86);
       }
     }
 
@@ -167,65 +173,45 @@
       height: 100%;
       object-fit: contain;
       z-index: 8;
-      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.42));
     }
 
-    /* Compact & Sleek Cartoon Flame Behind Rocket Nozzle */
-    .cartoon-flame-jet {
+    /* Rounded 3-Layer Thruster Fire Behind Rocket */
+    .rounded-fire-wrap {
       position: absolute;
-      bottom: -56px;
+      bottom: -36px;
       left: 50%;
-      transform: translateX(-50%);
-      width: 58px;
-      height: 74px;
+      width: 64px;
+      height: 54px;
+      margin-left: -32px;
       z-index: 6;
       display: none;
       pointer-events: none;
-      transform-origin: 50% 0%;
+      transform-origin: 50% 10%;
+      will-change: transform;
     }
 
-    .cartoon-flame-jet.active {
+    .rounded-fire-wrap.active {
       display: block;
-      animation: cartoonFlameRoar 0.1s ease-in-out infinite alternate;
+      animation: roundedFirePulse 0.11s ease-in-out infinite alternate;
     }
 
-    @keyframes cartoonFlameRoar {
-      0% { transform: translateX(-50%) scaleY(0.9) scaleX(0.94); }
-      100% { transform: translateX(-50%) scaleY(1.18) scaleX(1.06); }
+    @keyframes roundedFirePulse {
+      0% { transform: scale3d(0.94, 0.92, 1); }
+      100% { transform: scale3d(1.08, 1.12, 1); }
     }
 
-    /* Heavy Continuous Smoke Layer Across Launch Zone */
-    .smoke-storm-layer {
-      position: fixed;
-      inset: 0;
-      width: 100vw;
-      height: 100dvh;
-      max-width: 540px;
-      margin: 0 auto;
-      z-index: 15;
-      pointer-events: none;
-      overflow: hidden;
-    }
-
-    .smoke-plume-puff {
-      position: absolute;
-      border-radius: 50%;
-      pointer-events: none;
-      will-change: transform, opacity;
-      filter: blur(4px);
-    }
-
+    /* Side Countdown: 3, 2, 1, GO! */
     .side-countdown {
       position: absolute;
       right: 18px;
       top: 42%;
-      transform: translateY(-50%);
+      transform: translate3d(0, -50%, 0);
       z-index: 55;
       font-size: 62px;
       font-weight: 900;
       color: #ffffff;
       -webkit-text-stroke: 3.5px #0f296b;
-      text-shadow: 0 8px 18px rgba(0, 0, 0, 0.55);
+      text-shadow: 0 6px 14px rgba(0, 0, 0, 0.5);
       pointer-events: none;
       opacity: 0;
       transition: transform 0.18s ease, opacity 0.18s ease;
@@ -233,14 +219,14 @@
 
     .side-countdown.pop {
       opacity: 1;
-      transform: translateY(-50%) scale(1.12);
+      transform: translate3d(0, -50%, 0) scale(1.12);
     }
 
     .status-pill-bottom {
       position: absolute;
       bottom: 18px;
       left: 50%;
-      transform: translateX(-50%);
+      transform: translate3d(-50%, 0, 0);
       z-index: 60;
       background: rgba(10, 17, 42, 0.9);
       border: 2px solid #ffd43b;
@@ -261,8 +247,8 @@
       <button type="button" class="hud-btn" id="replayLandBtn">↻ Replay</button>
     </div>
 
-    <!-- Heavy Smoke Layer -->
-    <div class="smoke-storm-layer" id="smokeStormLayer"></div>
+    <!-- Smooth 60fps Smoke Canvas -->
+    <canvas id="smokeCanvas"></canvas>
 
     <!-- Stationary Launchpad Fitted Inside Middle Circle of 01earth_dome.png -->
     <div class="launchpad-stage">
@@ -273,22 +259,22 @@
     <div class="partner-ship-actor" id="partnerShipActor">
       <img class="partner-ship-img" src="space_partner.png" alt="Partner Spaceship" />
 
-      <!-- Compact Flame Behind Spaceship -->
-      <svg class="cartoon-flame-jet" id="cartoonFlameJet" viewBox="0 0 80 100" fill="none">
+      <!-- Rounded 3-Layer Fire Under Nozzle -->
+      <svg class="rounded-fire-wrap" id="roundedFireWrap" viewBox="0 0 100 86" fill="none">
+        <!-- Layer 1: Outer Deep Orange-Red Rounded Flame -->
         <path
-          d="M40 2C49 18 62 28 57 46C69 50 72 66 59 77C65 91 53 96 40 99C27 96 15 91 21 77C8 66 11 50 23 46C18 28 31 18 40 2Z"
-          fill="#ff5400"
-          stroke="#18181b"
-          stroke-width="3"
-          stroke-linejoin="round"
+          d="M50 4C72 4 92 22 92 44C92 64 73 82 50 82C27 82 8 64 8 44C8 22 28 4 50 4Z"
+          fill="#ff4d00"
         />
+        <!-- Layer 2: Middle Bright Golden-Yellow Rounded Flame -->
         <path
-          d="M40 12C46 25 55 32 51 47C60 50 62 62 52 70C57 80 48 86 40 89C32 86 23 80 28 70C18 62 20 50 29 47C25 32 34 25 40 12Z"
-          fill="#ffaa00"
+          d="M50 10C66 10 80 23 80 39C80 54 66 67 50 67C34 67 20 54 20 39C20 23 34 10 50 10Z"
+          fill="#ffbe0b"
         />
+        <!-- Layer 3: Inner Hot White-Cream Core -->
         <path
-          d="M40 24C44 33 49 39 47 49C53 52 54 60 48 66C51 73 45 77 40 79C35 77 29 73 32 66C26 60 27 52 33 49C31 39 36 33 40 24Z"
-          fill="#fff3b0"
+          d="M50 16C60 16 68 24 68 34C68 44 60 52 50 52C40 52 32 44 32 34C32 24 40 16 50 16Z"
+          fill="#fffbeb"
         />
       </svg>
     </div>
@@ -300,79 +286,138 @@
   </div>
 
   <script>
+    const scene3Viewport = document.getElementById("scene3Viewport");
     const partnerShipActor = document.getElementById("partnerShipActor");
-    const cartoonFlameJet = document.getElementById("cartoonFlameJet");
-    const smokeStormLayer = document.getElementById("smokeStormLayer");
+    const roundedFireWrap = document.getElementById("roundedFireWrap");
     const sideCountdown = document.getElementById("sideCountdown");
     const scene3Status = document.getElementById("scene3Status");
+    const smokeCanvas = document.getElementById("smokeCanvas");
+    const ctx = smokeCanvas.getContext("2d");
 
-    let shipState = "landing"; // "landing" -> "landed" -> "countdown" -> "launched"
-    let smokeSpawnerTimer = null;
-    let launchEndTimer = null;
+    let shipState = "landing";
+    let smokeActive = false;
+    let particles = [];
+    let rafId = null;
+    let stopSmokeTimeout = null;
 
-    function clearTimersAndSmoke() {
-      if (smokeSpawnerTimer) {
-        clearInterval(smokeSpawnerTimer);
-        smokeSpawnerTimer = null;
-      }
-      if (launchEndTimer) {
-        clearTimeout(launchEndTimer);
-        launchEndTimer = null;
-      }
-      smokeStormLayer.innerHTML = "";
+    // Pre-render 3 soft smoke sprites offscreen for zero-lag 60fps drawing
+    function createSmokeSprite(innerColor, midColor) {
+      const c = document.createElement("canvas");
+      c.width = 128;
+      c.height = 128;
+      const g = c.getContext("2d");
+      const grad = g.createRadialGradient(64, 64, 6, 64, 64, 62);
+      grad.addColorStop(0, innerColor);
+      grad.addColorStop(0.55, midColor);
+      grad.addColorStop(1, "rgba(226, 232, 240, 0)");
+      g.fillStyle = grad;
+      g.beginPath();
+      g.arc(64, 64, 62, 0, Math.PI * 2);
+      g.fill();
+      return c;
     }
 
-    function spawnSmokeCloudBatch() {
-      const rect = partnerShipActor.getBoundingClientRect();
-      const originX = rect.left + rect.width * 0.5;
-      const originY = rect.bottom - 4;
+    const smokeSprites = [
+      createSmokeSprite("rgba(255, 255, 255, 0.95)", "rgba(241, 245, 249, 0.65)"),
+      createSmokeSprite("rgba(241, 245, 249, 0.92)", "rgba(203, 213, 225, 0.62)"),
+      createSmokeSprite("rgba(226, 232, 240, 0.88)", "rgba(148, 163, 184, 0.55)")
+    ];
 
-      const palette = ["#ffffff", "#f8fafc", "#f1f5f9", "#e2e8f0", "#cbd5e1"];
+    function resizeSmokeCanvas() {
+      const rect = scene3Viewport.getBoundingClientRect();
+      smokeCanvas.width = rect.width;
+      smokeCanvas.height = rect.height;
+    }
 
-      for (let i = 0; i < 10; i++) {
-        const puff = document.createElement("div");
-        puff.className = "smoke-plume-puff";
+    window.addEventListener("resize", resizeSmokeCanvas);
+    resizeSmokeCanvas();
 
-        const size = 64 + Math.random() * 76;
-        const spreadX = (Math.random() - 0.5) * 320;
-        const driftY = 12 + Math.random() * 95;
-        const duration = 1100 + Math.random() * 750;
-        const color = palette[Math.floor(Math.random() * palette.length)];
+    function spawnSmokePuffs(count) {
+      const vpRect = scene3Viewport.getBoundingClientRect();
+      const shipRect = partnerShipActor.getBoundingClientRect();
+      const nozzleX = (shipRect.left - vpRect.left) + shipRect.width * 0.5;
+      const nozzleY = (shipRect.top - vpRect.top) + shipRect.height - 6;
 
-        puff.style.width = `${size}px`;
-        puff.style.height = `${size * (0.85 + Math.random() * 0.35)}px`;
-        puff.style.left = `${originX - size * 0.5 + (Math.random() - 0.5) * 68}px`;
-        puff.style.top = `${originY - size * 0.35 + (Math.random() - 0.5) * 26}px`;
-        puff.style.background = `radial-gradient(circle at 40% 35%, ${color} 0%, rgba(226,232,240,0.95) 62%, rgba(148,163,184,0.45) 100%)`;
-        puff.style.boxShadow = `0 0 22px rgba(255, 255, 255, 0.65)`;
-        puff.style.opacity = "0.96";
-        puff.style.transform = "translate(0px, 0px) scale(0.55)";
-        puff.style.transition = `transform ${duration}ms cubic-bezier(0.14, 0.72, 0.35, 1), opacity ${duration}ms ease-out`;
+      if (nozzleY < -60) return;
 
-        smokeStormLayer.appendChild(puff);
-
-        requestAnimationFrame(() => {
-          puff.style.transform = `translate(${spreadX}px, ${driftY}px) scale(1.9)`;
-          puff.style.opacity = "0";
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.random() - 0.5) * Math.PI * 0.95;
+        const speed = 1.2 + Math.random() * 2.8;
+        particles.push({
+          x: nozzleX + (Math.random() - 0.5) * 34,
+          y: nozzleY + (Math.random() - 0.5) * 10,
+          vx: Math.sin(angle) * speed * 1.45,
+          vy: Math.abs(Math.cos(angle)) * speed * 0.65 + 0.4,
+          size: 38 + Math.random() * 34,
+          grow: 1.15 + Math.random() * 0.95,
+          alpha: 0.85 + Math.random() * 0.15,
+          decay: 0.012 + Math.random() * 0.008,
+          sprite: smokeSprites[Math.floor(Math.random() * smokeSprites.length)]
         });
-
-        setTimeout(() => {
-          puff.remove();
-        }, duration + 80);
+      }
+      if (particles.length > 160) {
+        particles.splice(0, particles.length - 160);
       }
     }
 
-    function startHeavySmokeAndFire() {
-      cartoonFlameJet.classList.add("active");
-      if (smokeSpawnerTimer) clearInterval(smokeSpawnerTimer);
-      spawnSmokeCloudBatch();
-      smokeSpawnerTimer = setInterval(spawnSmokeCloudBatch, 75);
+    function renderSmokeLoop() {
+      ctx.clearRect(0, 0, smokeCanvas.width, smokeCanvas.height);
+
+      if (smokeActive) {
+        spawnSmokePuffs(4);
+      }
+
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= 0.985;
+        p.size += p.grow;
+        p.alpha -= p.decay;
+
+        if (p.alpha <= 0.02) {
+          particles.splice(i, 1);
+          continue;
+        }
+
+        ctx.globalAlpha = p.alpha;
+        const half = p.size * 0.5;
+        ctx.drawImage(p.sprite, p.x - half, p.y - half, p.size, p.size);
+      }
+      ctx.globalAlpha = 1;
+
+      if (smokeActive || particles.length > 0) {
+        rafId = requestAnimationFrame(renderSmokeLoop);
+      } else {
+        rafId = null;
+      }
+    }
+
+    function startSmoothSmoke() {
+      smokeActive = true;
+      if (!rafId) {
+        rafId = requestAnimationFrame(renderSmokeLoop);
+      }
+    }
+
+    function stopSmoothSmoke() {
+      smokeActive = false;
+      particles = [];
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      ctx.clearRect(0, 0, smokeCanvas.width, smokeCanvas.height);
     }
 
     function startLandingSequence() {
-      clearTimersAndSmoke();
+      if (stopSmokeTimeout) {
+        clearTimeout(stopSmokeTimeout);
+        stopSmokeTimeout = null;
+      }
+      stopSmoothSmoke();
       shipState = "landing";
-      cartoonFlameJet.classList.remove("active");
+      roundedFireWrap.classList.remove("active");
       sideCountdown.classList.remove("pop");
       partnerShipActor.className = "partner-ship-actor landing-anim";
       scene3Status.textContent = "Spaceship landing on Launchpad...";
@@ -383,7 +428,7 @@
           partnerShipActor.className = "partner-ship-actor landed-idle";
           scene3Status.textContent = "Tap Spaceship for 3-2-1-GO Launch!";
         }
-      }, 2150);
+      }, 2050);
     }
 
     function speakCountdownWord(word) {
@@ -401,7 +446,8 @@
       if (shipState !== "landed") return;
       shipState = "countdown";
       partnerShipActor.className = "partner-ship-actor countdown-shake";
-      startHeavySmokeAndFire();
+      roundedFireWrap.classList.add("active");
+      startSmoothSmoke();
       scene3Status.textContent = "Ignition sequence started!";
 
       const steps = ["3", "2", "1", "GO!"];
@@ -424,12 +470,9 @@
             sideCountdown.classList.remove("pop");
           }, 1100);
 
-          launchEndTimer = setTimeout(() => {
-            if (smokeSpawnerTimer) {
-              clearInterval(smokeSpawnerTimer);
-              smokeSpawnerTimer = null;
-            }
-          }, 2650);
+          stopSmokeTimeout = setTimeout(() => {
+            smokeActive = false;
+          }, 2400);
           return;
         }
 
@@ -447,7 +490,7 @@
     });
 
     document.getElementById("backHomeBtn").addEventListener("click", () => {
-      clearTimersAndSmoke();
+      stopSmoothSmoke();
       window.location.href = "index.html";
     });
 
