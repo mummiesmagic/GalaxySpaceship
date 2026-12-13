@@ -83,12 +83,11 @@
       font-weight: 800;
     }
 
-    /* Own Spaceship Actor */
     .ship-actor {
       position: absolute;
       top: 46%;
       left: 50%;
-      width: min(42vw, 178px);
+      width: min(44vw, 186px);
       aspect-ratio: 1 / 1.18;
       transform: translate(-50%, -50%);
       z-index: 25;
@@ -162,9 +161,25 @@
       transform: scale(1.22) translateY(8%);
     }
 
+    .active-pilot-label {
+      position: absolute;
+      bottom: -22px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(10, 17, 42, 0.9);
+      border: 1.5px solid #ffd43b;
+      color: #fff;
+      font-size: 10.5px;
+      font-weight: 900;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
     .floating-chat-bubble {
       position: absolute;
-      top: -38px;
+      top: -40px;
       left: 50%;
       transform: translateX(-50%);
       max-width: 190px;
@@ -198,11 +213,10 @@
       50% { transform: translateY(-12px); }
     }
 
-    /* Own Astronaut Outside Spaceship ((AO) / IN) */
     .free-astronaut-actor {
       position: fixed;
-      width: 64px;
-      height: 76px;
+      width: 72px;
+      height: 86px;
       transform: translate(-50%, -50%);
       z-index: 32;
       display: none;
@@ -242,87 +256,6 @@
       50% { transform: translateY(-10px); }
     }
 
-    /* Remote Visitors Layer */
-    .remote-visitors-layer {
-      position: absolute;
-      inset: 0;
-      z-index: 22;
-      pointer-events: none;
-    }
-
-    .remote-entity-card {
-      position: absolute;
-      transform: translate(-50%, -50%);
-      pointer-events: auto;
-      cursor: pointer;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-    }
-
-    .remote-ship-box {
-      position: relative;
-      width: 122px;
-      height: 146px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      animation: airFloatLoop 2.6s ease-in-out infinite;
-    }
-
-    .remote-ship-box.remote-landed {
-      animation: none;
-    }
-
-    .remote-ship-box img.r-ship {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-
-    .remote-cockpit {
-      position: absolute;
-      top: 29%;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 31%;
-      height: 22%;
-      overflow: hidden;
-      border-radius: 48% 48% 26% 26%;
-    }
-
-    .remote-cockpit img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      object-position: 50% 10%;
-    }
-
-    .remote-free-astro {
-      position: relative;
-      width: 64px;
-      height: 76px;
-      animation: astroMidairFloat 2.2s ease-in-out infinite;
-    }
-
-    .remote-free-astro img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-
-    .remote-name-tag {
-      margin-top: 2px;
-      background: rgba(10, 17, 42, 0.88);
-      border: 1px solid #4cc9f0;
-      color: #fff;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 1px 8px;
-      border-radius: 999px;
-    }
-
-    /* Double-Tap Ship Action Bar: (AO), (O), (OO), (RECALL), IN */
     .ship-menu-popover {
       position: fixed;
       bottom: 112px;
@@ -345,7 +278,6 @@
       display: flex;
     }
 
-    /* Side (OO) Button When Landed Ship Is Single-Tapped to Unlock */
     .side-oo-btn {
       position: fixed;
       right: 14px;
@@ -514,27 +446,26 @@
       <button type="button" class="nav-btn" id="homeBtn">HOME</button>
     </div>
 
-    <div class="remote-visitors-layer" id="remoteVisitorsLayer"></div>
-
+    <!-- Single Active Logged-In User Spaceship -->
     <div class="ship-actor airborne-hover" id="shipActor">
       <div class="ship-inner">
         <div class="floating-chat-bubble" id="shipChatBubble"></div>
         <div class="ship-pilot-inside" id="shipPilotInside"></div>
-        <img class="ship-art" src="Empty_spaceship.png?v=21" alt="Spaceship" />
+        <img class="ship-art" src="Empty_spaceship.png?v=23" alt="Spaceship" />
+        <div class="active-pilot-label" id="activePilotLabel">Astronaut</div>
       </div>
     </div>
 
+    <!-- Outside Astronaut When Disembarked with (AO) -->
     <div class="free-astronaut-actor floating-midair" id="freeAstronautActor">
       <div class="free-astro-bob">
         <div class="floating-chat-bubble" id="freeAstroChatBubble"></div>
-        <img id="freeAstronautImg" src="astro_cyan.png?v=21" alt="Astronaut" />
+        <img id="freeAstronautImg" src="astro_cyan.png?v=23" alt="Astronaut" />
       </div>
     </div>
 
-    <!-- Side (OO) Button Shown When Landed Ship Is Single-Tapped to Unlock -->
     <button type="button" class="side-oo-btn" id="sideOoBtn">( OO )</button>
 
-    <!-- Double-Tap Ship Action Bar: (AO), (O), (OO), (RECALL), IN -->
     <div class="ship-menu-popover" id="shipMenuPopover">
       <button type="button" class="cmd-btn" id="cmdAO">( AO )</button>
       <button type="button" class="cmd-btn secondary-cmd" id="cmdO">( O )</button>
@@ -554,35 +485,21 @@
     <div class="modal-panel">
       <h3>Invite Friends to Planet</h3>
       <p style="font-size:11px; color:#cbd5e1; text-align:center;">
-        Green glow = Online (Planet name dikhega) • Red glow = Offline
+        Green glow = Online • Red glow = Offline
       </p>
       <div id="inviteFriendsContainer" style="display:flex; flex-direction:column; gap:7px; max-height:240px; overflow-y:auto;"></div>
       <button type="button" class="nav-btn" id="closeInviteModalBtn">Close</button>
     </div>
   </div>
 
-  <!-- Incoming "Come in" Invite Modal with YES / NO -->
+  <!-- Incoming "Come in" Invite Modal -->
   <div class="modal-overlay" id="incomingInviteModal">
     <div class="modal-panel" style="text-align:center;">
       <h3>🛸 Planet Invite</h3>
-      <p id="incomingInviteText" style="font-size:13px; font-weight:700; color:#f8fafc;">
-        Come in
-      </p>
+      <p id="incomingInviteText" style="font-size:13px; font-weight:700; color:#f8fafc;">Come in</p>
       <div style="display:flex; gap:10px; justify-content:center;">
         <button type="button" class="invite-action-mini" id="acceptInviteYesBtn" style="padding:8px 18px; font-size:13px;">YES</button>
         <button type="button" class="cmd-btn danger-cmd" id="declineInviteNoBtn" style="padding:8px 18px; font-size:13px;">NO</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Character Tap Profile Modal with Add Friend Button -->
-  <div class="modal-overlay" id="charProfileModal">
-    <div class="modal-panel">
-      <h3 id="charProfileTitle">Astronaut Profile</h3>
-      <div style="font-size:12px; color:#e2e8f0; background:#090e22; padding:10px; border-radius:12px; line-height:1.5;" id="charProfileDetails"></div>
-      <div style="display:flex; gap:8px;">
-        <button type="button" class="invite-action-mini" id="addFriendFromProfileBtn" style="flex:1; padding:8px;">+ Add Friend</button>
-        <button type="button" class="nav-btn" id="closeCharProfileBtn" style="flex:1;">Close</button>
       </div>
     </div>
   </div>
@@ -600,7 +517,15 @@
 
     const ACCOUNTS_KEY = "gs_gmail_accounts_db_v1";
     const ACTIVE_EMAIL_KEY = "gs_active_gmail_v1";
-    const API_KEYS_STORAGE = "gs_api_firebase_keys_v1";
+
+    const activeEmail = localStorage.getItem(ACTIVE_EMAIL_KEY) || "";
+    if (!activeEmail) {
+      window.location.replace("index.html");
+    }
+
+    const db = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+    const activeAccountRec = activeEmail ? db[activeEmail] : null;
+    const myUsername = (activeAccountRec && activeAccountRec.username) || (activeEmail ? activeEmail.split("@")[0] : "Astronaut");
 
     const params = new URLSearchParams(window.location.search);
     let activePlanetObj = null;
@@ -622,9 +547,9 @@
     const freeAstronautActor = document.getElementById("freeAstronautActor");
     const freeAstronautImg = document.getElementById("freeAstronautImg");
     const freeAstroChatBubble = document.getElementById("freeAstroChatBubble");
+    const activePilotLabel = document.getElementById("activePilotLabel");
     const shipMenuPopover = document.getElementById("shipMenuPopover");
     const sideOoBtn = document.getElementById("sideOoBtn");
-    const remoteVisitorsLayer = document.getElementById("remoteVisitorsLayer");
     const spaceBtn = document.getElementById("spaceBtn");
     const homeBtn = document.getElementById("homeBtn");
 
@@ -638,17 +563,19 @@
 
     applyPlanetSurface(planetKey);
 
-    const activeEmail = localStorage.getItem(ACTIVE_EMAIL_KEY) || "";
     let selectedPilot = null;
     try {
       selectedPilot = JSON.parse(localStorage.getItem("gs_selected_pilot") || "null");
     } catch {}
+    if (!selectedPilot && activeAccountRec && activeAccountRec.pilot) {
+      selectedPilot = activeAccountRec.pilot;
+    }
     if (!selectedPilot || !selectedPilot.file) {
       selectedPilot = { id: "astro_cyan", name: "Cyan Pilot", file: "astro_cyan.png" };
     }
 
-    const myUsername = activeEmail ? activeEmail.split("@")[0] : `Astro_${selectedPilot.id}`;
-    freeAstronautImg.src = `${selectedPilot.file}?v=21`;
+    activePilotLabel.textContent = myUsername;
+    freeAstronautImg.src = `${selectedPilot.file}?v=23`;
 
     let pilotInShip = true;
     let isShipLanded = false;
@@ -659,11 +586,10 @@
     let astronautSeatedAgainForNav = false;
     let shipOffsetX = 0;
     let shipOffsetY = 0;
-    let lastBubbleText = "";
 
     function syncCockpitVisual() {
       if (pilotInShip) {
-        shipPilotInside.innerHTML = `<img src="${selectedPilot.file}?v=21" alt="${selectedPilot.name}" />`;
+        shipPilotInside.innerHTML = `<img src="${selectedPilot.file}?v=23" alt="${myUsername}" />`;
         freeAstronautActor.classList.remove("visible");
       } else {
         shipPilotInside.innerHTML = "";
@@ -674,7 +600,6 @@
     syncCockpitVisual();
 
     function showFloatingChatAboveAstronaut(text) {
-      lastBubbleText = text;
       const targetBubble = pilotInShip ? shipChatBubble : freeAstroChatBubble;
       const otherBubble = pilotInShip ? freeAstroChatBubble : shipChatBubble;
       otherBubble.classList.remove("visible");
@@ -684,56 +609,6 @@
       targetBubble.classList.add("visible");
     }
 
-    function loadApiConfig() {
-      try {
-        return JSON.parse(localStorage.getItem(API_KEYS_STORAGE) || "{}");
-      } catch {
-        return {};
-      }
-    }
-
-    function fbBase() {
-      const cfg = loadApiConfig();
-      return {
-        url: (cfg.firebaseUrl || "").trim().replace(/\/$/, ""),
-        auth: cfg.firebaseKey ? `?auth=${encodeURIComponent(cfg.firebaseKey)}` : ""
-      };
-    }
-
-    function safeKey(str) {
-      return String(str || "").toLowerCase().replace(/[^a-z0-9_]/g, "_");
-    }
-
-    async function publishMyPresence() {
-      const statePayload = {
-        username: myUsername,
-        planet: planetKey,
-        pilotFile: selectedPilot.file,
-        pilotInShip,
-        isShipLanded,
-        isShipDeparted,
-        shipOffsetX,
-        shipOffsetY,
-        freeLeft: freeAstronautActor.style.left || "50%",
-        freeTop: freeAstronautActor.style.top || "55%",
-        lastBubble: lastBubbleText,
-        updatedAt: Date.now()
-      };
-
-      localStorage.setItem(`gs_presence_${safeKey(myUsername)}`, JSON.stringify(statePayload));
-
-      const { url, auth } = fbBase();
-      if (!url) return;
-      try {
-        await fetch(`${url}/presence/${safeKey(myUsername)}.json${auth}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(statePayload)
-        });
-      } catch {}
-    }
-
-    // Drag Own Spaceship While Airborne & Not Locked on Surface
     let shipDragging = false;
     let shipStartX = 0;
     let shipStartY = 0;
@@ -765,14 +640,12 @@
       if (shipDragging) {
         shipDragging = false;
         shipActor.classList.remove("no-transition");
-        publishMyPresence();
       }
     };
 
     shipActor.addEventListener("pointerup", stopShipDrag);
     shipActor.addEventListener("pointercancel", stopShipDrag);
 
-    // Execute Depart With (OO)
     function departLeavingAstronautOnPlanet() {
       pilotInShip = false;
       isShipDeparted = true;
@@ -787,12 +660,8 @@
 
       shipActor.classList.remove("airborne-hover", "landed-locked");
       shipActor.classList.add("departing-sky");
-      publishMyPresence();
     }
 
-    // Tap Handling:
-    // - If Landed & Locked on Surface: Single tap unlocks ship & reveals side (OO) button
-    // - If Airborne: Double tap toggles menu ((AO), (O), (OO), (RECALL), IN); second double tap hides it
     let lastTapTime = 0;
     shipActor.addEventListener("click", () => {
       if (isShipDeparted) return;
@@ -824,7 +693,6 @@
     const cmdRecall = document.getElementById("cmdRecall");
     const cmdIN = document.getElementById("cmdIN");
 
-    // (AO): Take astronaut out & drag anywhere (left, right, up, down) to float in midair
     cmdAO.addEventListener("click", () => {
       pilotInShip = false;
       aoDragModeActive = true;
@@ -837,7 +705,6 @@
       freeAstronautActor.style.left = `${r.left + r.width * 0.5}px`;
       freeAstronautActor.style.top = `${r.top + r.height * 0.5}px`;
       syncCockpitVisual();
-      publishMyPresence();
     });
 
     let astroDragging = false;
@@ -880,10 +747,8 @@
           syncCockpitVisual();
         }
       }
-      publishMyPresence();
     });
 
-    // (O): Ship descends downward and lands locked onto planet surface
     cmdO.addEventListener("click", () => {
       isShipLanded = true;
       isLandedUnlockedBySingleTap = false;
@@ -894,10 +759,8 @@
       shipActor.classList.add("landed-locked");
       shipOffsetY = Math.max(shipOffsetY + 125, 130);
       applyShipTransform();
-      publishMyPresence();
     });
 
-    // (OO) inside menu: Works after (O) landing -> ship flies away leaving astronaut on planet
     cmdOO.addEventListener("click", () => {
       if (!isShipLanded) {
         alert("Pehle (O) button se spaceship ko planet surface par land aur lock karein.");
@@ -906,7 +769,6 @@
       departLeavingAstronautOnPlanet();
     });
 
-    // (RECALL): Ship flies back down from above onto planet surface and floats airborne after
     cmdRecall.addEventListener("click", () => {
       isShipDeparted = false;
       isLandedUnlockedBySingleTap = false;
@@ -929,12 +791,10 @@
         if (!isShipDeparted) {
           isShipLanded = false;
           shipActor.classList.add("airborne-hover");
-          publishMyPresence();
         }
       }, 1400);
     });
 
-    // IN: Drag astronaut back into spaceship
     cmdIN.addEventListener("click", () => {
       if (pilotInShip) {
         alert("Astronaut pehle se spaceship ke andar hai. Pehle (AO) se bahar layein.");
@@ -951,66 +811,30 @@
       shipMenuPopover.classList.remove("open");
     });
 
-    // Chatbox Send -> Floats Bubble Above Astronaut
     const planetChatInput = document.getElementById("planetChatInput");
-    document.getElementById("planetChatSendBtn").addEventListener("click", async () => {
+    document.getElementById("planetChatSendBtn").addEventListener("click", () => {
       const msgText = planetChatInput.value.trim();
       if (!msgText) return;
       planetChatInput.value = "";
       showFloatingChatAboveAstronaut(msgText);
-      await publishMyPresence();
     });
 
-    // Friends & Invite System
-    function getMyFriendsList() {
-      if (activeEmail) {
-        try {
-          const db = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
-          if (db[activeEmail] && Array.isArray(db[activeEmail].friends)) {
-            return db[activeEmail].friends;
-          }
-        } catch {}
-      }
-      try {
-        const g = JSON.parse(localStorage.getItem("gs_guest_friends_v1") || "null");
-        if (Array.isArray(g)) return g;
-      } catch {}
-      return [{ username: "Mahak", online: true }];
-    }
-
-    function addFriendToMyList(username) {
-      const clean = (username || "").trim();
-      if (!clean) return;
-      const list = getMyFriendsList();
-      if (!list.some((f) => f.username.toLowerCase() === clean.toLowerCase())) {
-        list.push({ username: clean, online: true });
-      }
-      if (activeEmail) {
-        const db = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
-        if (!db[activeEmail]) db[activeEmail] = { email: activeEmail, friends: [] };
-        db[activeEmail].friends = list;
-        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(db));
-      } else {
-        localStorage.setItem("gs_guest_friends_v1", JSON.stringify(list));
-      }
-    }
-
+    // INVITE Modal Using Active Account Friends
     const inviteModal = document.getElementById("inviteModal");
     const inviteFriendsContainer = document.getElementById("inviteFriendsContainer");
-    let latestPresenceMap = {};
 
     function renderInviteFriendsModal() {
-      const friends = getMyFriendsList();
+      const friends = (activeAccountRec && activeAccountRec.friends) || [];
       inviteFriendsContainer.innerHTML = "";
       const pName = (PLANET_META[planetKey] || PLANET_META.moon).name;
 
-      friends.forEach((f) => {
-        const remote = latestPresenceMap[safeKey(f.username)];
-        const isOnline = Boolean(f.online || (remote && Date.now() - (remote.updatedAt || 0) < 25000));
-        const remotePlanetLabel = remote && remote.planet && PLANET_META[remote.planet]
-          ? ` • ${PLANET_META[remote.planet].name}`
-          : "";
+      if (friends.length === 0) {
+        inviteFriendsContainer.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">Aapki friend list abhi khali hai.</div>`;
+        return;
+      }
 
+      friends.forEach((f) => {
+        const isOnline = Boolean(f.online);
         const row = document.createElement("div");
         row.className = "invite-friend-row";
         row.innerHTML = `
@@ -1018,7 +842,7 @@
             <span class="glow-dot ${isOnline ? "glow-green" : "glow-red"}"></span>
             <div>
               <div style="font-size:12.5px; font-weight:800;">${f.username}</div>
-              <div style="font-size:10px; color:#94a3b8;">${isOnline ? `Online${remotePlanetLabel}` : "Offline"}</div>
+              <div style="font-size:10px; color:#94a3b8;">${isOnline ? `Online • ${pName}` : "Offline"}</div>
             </div>
           </div>
           ${isOnline ? `<button type="button" class="invite-action-mini">Invite</button>` : ""}
@@ -1026,25 +850,7 @@
 
         const invBtn = row.querySelector(".invite-action-mini");
         if (invBtn) {
-          invBtn.addEventListener("click", async () => {
-            const payload = {
-              from: myUsername,
-              to: f.username,
-              planet: planetKey,
-              message: `Come in ${pName}`,
-              ts: Date.now()
-            };
-            localStorage.setItem(`gs_invite_for_${safeKey(f.username)}`, JSON.stringify(payload));
-            const { url, auth } = fbBase();
-            if (url) {
-              try {
-                await fetch(`${url}/invites/${safeKey(f.username)}.json${auth}`, {
-                  method: "PUT",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify(payload)
-                });
-              } catch {}
-            }
+          invBtn.addEventListener("click", () => {
             alert(`Invite sent to ${f.username}: "Come in ${pName}"`);
           });
         }
@@ -1061,167 +867,13 @@
       inviteModal.classList.remove("open");
     });
 
-    const incomingInviteModal = document.getElementById("incomingInviteModal");
-    const incomingInviteText = document.getElementById("incomingInviteText");
-    let pendingInviteData = null;
-
-    async function checkIncomingInvites() {
-      const { url, auth } = fbBase();
-      let inv = null;
-      if (url) {
-        try {
-          const res = await fetch(`${url}/invites/${safeKey(myUsername)}.json${auth}`);
-          inv = await res.json();
-        } catch {}
-      }
-      if (!inv) {
-        try {
-          inv = JSON.parse(localStorage.getItem(`gs_invite_for_${safeKey(myUsername)}`) || "null");
-        } catch {}
-      }
-
-      if (inv && inv.ts && (!pendingInviteData || inv.ts > pendingInviteData.ts)) {
-        pendingInviteData = inv;
-        const pLabel = (PLANET_META[inv.planet] || PLANET_META.moon).name;
-        incomingInviteText.textContent = `${inv.from}: Come in ${pLabel}`;
-        incomingInviteModal.classList.add("open");
-      }
-    }
-
-    async function clearInviteRecord() {
-      localStorage.removeItem(`gs_invite_for_${safeKey(myUsername)}`);
-      const { url, auth } = fbBase();
-      if (url) {
-        try {
-          await fetch(`${url}/invites/${safeKey(myUsername)}.json${auth}`, { method: "DELETE" });
-        } catch {}
-      }
-    }
-
-    document.getElementById("acceptInviteYesBtn").addEventListener("click", async () => {
-      if (!pendingInviteData) return;
-      const destPlanet = pendingInviteData.planet || "moon";
-      incomingInviteModal.classList.remove("open");
-      await clearInviteRecord();
-      applyPlanetSurface(destPlanet);
-      await publishMyPresence();
+    document.getElementById("acceptInviteYesBtn").addEventListener("click", () => {
+      document.getElementById("incomingInviteModal").classList.remove("open");
     });
 
-    document.getElementById("declineInviteNoBtn").addEventListener("click", async () => {
-      incomingInviteModal.classList.remove("open");
-      pendingInviteData = null;
-      await clearInviteRecord();
+    document.getElementById("declineInviteNoBtn").addEventListener("click", () => {
+      document.getElementById("incomingInviteModal").classList.remove("open");
     });
-
-    const charProfileModal = document.getElementById("charProfileModal");
-    const charProfileTitle = document.getElementById("charProfileTitle");
-    const charProfileDetails = document.getElementById("charProfileDetails");
-    let inspectedUsername = "";
-
-    function openAstronautProfilePopup(userObj) {
-      inspectedUsername = userObj.username;
-      charProfileTitle.textContent = `${userObj.username}'s Profile`;
-      charProfileDetails.innerHTML = `
-        <b>Astronaut :</b> ${userObj.username}<br/>
-        <b>Planet :</b> ${(PLANET_META[userObj.planet] || PLANET_META.moon).name}<br/>
-        <b>Status :</b> ${userObj.pilotInShip ? "Inside Spaceship" : "Outside on Planet"}
-      `;
-      charProfileModal.classList.add("open");
-    }
-
-    document.getElementById("addFriendFromProfileBtn").addEventListener("click", () => {
-      if (!inspectedUsername) return;
-      addFriendToMyList(inspectedUsername);
-      alert(`${inspectedUsername} aapki friend list mein add ho gaya hai!`);
-      charProfileModal.classList.remove("open");
-    });
-
-    document.getElementById("closeCharProfileBtn").addEventListener("click", () => {
-      charProfileModal.classList.remove("open");
-    });
-
-    function renderRemotePlanetEntities(mapObj) {
-      remoteVisitorsLayer.innerHTML = "";
-      let slotIdx = 0;
-
-      Object.values(mapObj || {}).forEach((u) => {
-        if (!u || !u.username) return;
-        if (safeKey(u.username) === safeKey(myUsername)) return;
-        if (u.planet !== planetKey) return;
-
-        const card = document.createElement("div");
-        card.className = "remote-entity-card";
-        const leftPct = 24 + (slotIdx * 52) % 62;
-        const topPct = 36 + (slotIdx * 16) % 34;
-        slotIdx += 1;
-
-        card.style.left = `${leftPct}%`;
-        card.style.top = `${topPct}%`;
-
-        if (!u.isShipDeparted) {
-          const shipBox = document.createElement("div");
-          shipBox.className = "remote-ship-box" + (u.isShipLanded ? " remote-landed" : "");
-          shipBox.innerHTML = `
-            ${u.lastBubble ? `<div class="floating-chat-bubble visible">${u.lastBubble}</div>` : ""}
-            ${u.pilotInShip ? `<div class="remote-cockpit"><img src="${u.pilotFile || "astro_cyan.png"}" alt="${u.username}" /></div>` : ""}
-            <img class="r-ship" src="Empty_spaceship.png?v=21" alt="Remote Ship" />
-          `;
-          card.appendChild(shipBox);
-        }
-
-        if (!u.pilotInShip) {
-          const freeAstro = document.createElement("div");
-          freeAstro.className = "remote-free-astro";
-          freeAstro.innerHTML = `
-            ${u.lastBubble ? `<div class="floating-chat-bubble visible">${u.lastBubble}</div>` : ""}
-            <img src="${u.pilotFile || "astro_cyan.png"}" alt="${u.username}" />
-          `;
-          freeAstro.addEventListener("click", (ev) => {
-            ev.stopPropagation();
-            openAstronautProfilePopup(u);
-          });
-          card.appendChild(freeAstro);
-        }
-
-        const tag = document.createElement("span");
-        tag.className = "remote-name-tag";
-        tag.textContent = u.username;
-        card.appendChild(tag);
-
-        card.addEventListener("click", () => openAstronautProfilePopup(u));
-        remoteVisitorsLayer.appendChild(card);
-      });
-    }
-
-    async function pollPlanetSync() {
-      const combined = {};
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith("gs_presence_")) {
-          try {
-            const obj = JSON.parse(localStorage.getItem(k) || "null");
-            if (obj && obj.username) combined[safeKey(obj.username)] = obj;
-          } catch {}
-        }
-      }
-
-      const { url, auth } = fbBase();
-      if (url) {
-        try {
-          const res = await fetch(`${url}/presence.json${auth}`);
-          const remoteAll = await res.json();
-          if (remoteAll && typeof remoteAll === "object") {
-            Object.entries(remoteAll).forEach(([rk, rv]) => {
-              if (rv && rv.username) combined[rk] = rv;
-            });
-          }
-        } catch {}
-      }
-
-      latestPresenceMap = combined;
-      renderRemotePlanetEntities(combined);
-      await checkIncomingInvites();
-    }
 
     function flyShipWithAstronautTo(targetUrl) {
       if (!pilotInShip || !astronautSeatedAgainForNav) {
@@ -1237,13 +889,6 @@
 
     spaceBtn.addEventListener("click", () => flyShipWithAstronautTo("scene4.html"));
     homeBtn.addEventListener("click", () => flyShipWithAstronautTo("index.html"));
-
-    publishMyPresence();
-    pollPlanetSync();
-    setInterval(() => {
-      publishMyPresence();
-      pollPlanetSync();
-    }, 2500);
   </script>
 </body>
 </html>
