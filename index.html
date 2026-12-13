@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Galaxy Spaceship - Scene 1</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 32%, #1b2a5e 0%, #090e24 65%, #040611 100%);
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      color: #fff;
+    }
+
+    .app-stage {
+      position: relative;
+      width: 100vw;
+      height: 100vh;
+      max-width: 520px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 10px 18px;
+      overflow: hidden;
+    }
+
+    /* Animated Stars Background */
+    .stars {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(2px 2px at 14% 12%, #ffffff, transparent),
+        radial-gradient(1.5px 1.5px at 84% 16%, #ffffff, transparent),
+        radial-gradient(2px 2px at 72% 38%, #8be9fd, transparent),
+        radial-gradient(1.5px 1.5px at 20% 48%, #ffffff, transparent),
+        radial-gradient(2px 2px at 88% 66%, #ffd866, transparent),
+        radial-gradient(1.5px 1.5px at 35% 78%, #ffffff, transparent),
+        radial-gradient(1px 1px at 55% 22%, #ffffff, transparent);
+      opacity: 0.9;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* 1. Top Floating Logo (layer3.png) */
+    .logo-container {
+      position: relative;
+      z-index: 3;
+      width: 84%;
+      max-width: 360px;
+      margin-top: 2px;
+      animation: floatLogo 3.2s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    .logo-container img {
+      width: 100%;
+      height: auto;
+      display: block;
+      filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.6));
+    }
+
+    /* 2. Middle Rotating Earth (layer2.png) + Floating Empty Spaceship */
+    .center-orbit {
+      position: relative;
+      z-index: 2;
+      width: min(72vw, 310px);
+      aspect-ratio: 1 / 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: auto 0;
+    }
+
+    .earth-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      border-radius: 50%;
+      animation: rotateEarth 32s linear infinite;
+      filter: drop-shadow(0 0 26px rgba(64, 180, 255, 0.35));
+      pointer-events: none;
+    }
+
+    /* Spaceship Floating in Middle of Earth */
+    .spaceship-zone {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 58%;
+      aspect-ratio: 1 / 1.18;
+      transform: translate(-50%, -50%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: floatShip 2.8s ease-in-out infinite;
+      z-index: 4;
+      border-radius: 50%;
+      transition: filter 0.2s ease, transform 0.2s ease;
+    }
+
+    .spaceship-zone.drop-highlight {
+      filter: drop-shadow(0 0 18px #ffd43b) brightness(1.1);
+    }
+
+    .spaceship-img {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      z-index: 2;
+      pointer-events: none;
+      filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.55));
+    }
+
+    /* Pilot Seat Window Inside Cockpit */
+    .cockpit-pilot {
+      position: absolute;
+      top: 30%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 44%;
+      height: 36%;
+      z-index: 3;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+      border-radius: 42% 42% 28% 28%;
+      pointer-events: none;
+    }
+
+    .cockpit-pilot img {
+      width: 100%;
+      height: auto;
+      object-fit: contain;
+      transform: translateY(10%);
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.45));
+      animation: popInPilot 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .drop-hint {
+      position: absolute;
+      bottom: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      white-space: nowrap;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.6px;
+      color: #aee8ff;
+      background: rgba(8, 15, 38, 0.78);
+      border: 1px solid rgba(130, 210, 255, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* 3. Floating Line of Male & Female Astronauts */
+    .crew-section {
+      position: relative;
+      z-index: 5;
+      width: 100%;
+      margin-bottom: 8px;
+    }
+
+    .crew-strip {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      overflow-x: auto;
+      padding: 10px 8px 6px;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    .crew-strip::-webkit-scrollbar {
+      display: none;
+    }
+
+    .crew-card {
+      flex: 0 0 54px;
+      height: 68px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      cursor: grab;
+      touch-action: none;
+      animation: floatCrew 2.5s ease-in-out infinite;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+    }
+
+    .crew-card.selected-char {
+      filter: drop-shadow(0 0 8px #ffd43b);
+      transform: scale(1.06);
+    }
+
+    .crew-card img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      pointer-events: none;
+      filter: drop-shadow(0 5px 8px rgba(0, 0, 0, 0.55));
+    }
+
+    /* Floating Ghost Avatar While Dragging With Finger */
+    .drag-ghost {
+      position: fixed;
+      width: 72px;
+      height: 86px;
+      z-index: 9999;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(1.12);
+      filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.7));
+    }
+
+    .drag-ghost img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    /* 4. Bottom Controls: Left Gmail Box + Right Yellow "Start Journey" Button */
+    .bottom-bar {
+      position: relative;
+      z-index: 6;
+      width: 100%;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 0 4px;
+    }
+
+    /* Left Gmail Login Box */
+    .gmail-box {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.95);
+      color: #1f2328;
+      border: 2.5px solid #161b33;
+      border-radius: 16px;
+      padding: 10px 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #10152b;
+      transition: transform 0.1s ease;
+      min-width: 0;
+    }
+
+    .gmail-box:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #10152b;
+    }
+
+    .gmail-icon {
+      flex-shrink: 0;
+      width: 24px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .gmail-text {
+      display: flex;
+      flex-direction: column;
+      text-align: left;
+      overflow: hidden;
+    }
+
+    .gmail-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: #111;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gmail-sub {
+      font-size: 10px;
+      font-weight: 600;
+      color: #57606a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Right Yellow Start Journey Button */
+    .start-journey-btn {
+      flex: 1.15;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(180deg, #ffe259 0%, #ffa726 100%);
+      color: #161822;
+      border: 3px solid #161b33;
+      border-radius: 18px;
+      padding: 12px 14px;
+      font-size: 15px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 4px 0 #10152b, inset 0 2px 0 rgba(255, 255, 255, 0.65);
+      transition: transform 0.1s ease, filter 0.15s ease;
+    }
+
+    .start-journey-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #10152b;
+    }
+
+    .play-triangle {
+      width: 0;
+      height: 0;
+      border-top: 7px solid transparent;
+      border-bottom: 7px solid transparent;
+      border-left: 12px solid #161822;
+    }
+
+    /* Modal for Gmail Login & Alerts */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 18, 0.78);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: #131c3d;
+      border: 2px solid #4cc9f0;
+      border-radius: 20px;
+      padding: 18px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.65);
+      text-align: center;
+    }
+
+    .modal-card h3 {
+      font-size: 17px;
+      margin-bottom: 6px;
+      color: #ffd43b;
+    }
+
+    .modal-card p {
+      font-size: 12px;
+      color: #cbd5e1;
+      margin-bottom: 14px;
+    }
+
+    .modal-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1.5px solid #4cc9f0;
+      background: #0a1026;
+      color: #fff;
+      font-size: 14px;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .modal-btn {
+      flex: 1;
+      padding: 10px;
+      border-radius: 12px;
+      border: none;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+
+    .modal-btn.cancel {
+      background: #28345e;
+      color: #fff;
+    }
+
+    .modal-btn.confirm {
+      background: #ffd43b;
+      color: #111;
+    }
+
+    /* Animations */
+    @keyframes floatLogo {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+    }
+
+    @keyframes rotateEarth {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes floatShip {
+      0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
+      50% { transform: translate(-50%, -50%) translateY(-7px); }
+    }
+
+    @keyframes floatCrew {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes popInPilot {
+      0% { transform: translateY(25%) scale(0.7); opacity: 0; }
+      100% { transform: translateY(10%) scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-stage">
+    <div class="stars"></div>
+
+    <!-- Top Floating Logo -->
+    <div class="logo-container">
+      <img src="assets/layer3.png" alt="Galaxy Spaceship" />
+    </div>
+
+    <!-- Middle Rotating Earth + Floating Empty Spaceship -->
+    <div class="center-orbit">
+      <img class="earth-img" src="assets/layer2.png" alt="Earth" />
+
+      <div class="spaceship-zone" id="spaceshipZone">
+        <!-- Selected Pilot Appears Inside Window -->
+        <div class="cockpit-pilot" id="cockpitPilot"></div>
+        <!-- Empty Spaceship Overlay -->
+        <img class="spaceship-img" src="assets/Empty_spaceship.png" alt="Empty Spaceship" />
+        <div class="drop-hint" id="dropHint">Drag Pilot Into Spaceship</div>
+      </div>
+    </div>
+
+    <!-- Floating Line of All Male & Female Astronauts -->
+    <div class="crew-section">
+      <div class="crew-strip" id="crewStrip"></div>
+    </div>
+
+    <!-- Bottom Controls: Left Gmail Box + Right Yellow Start Journey Button -->
+    <div class="bottom-bar">
+      <button type="button" class="gmail-box" id="gmailLoginBtn">
+        <span class="gmail-icon">
+          <svg viewBox="0 0 24 24" width="22" height="22">
+            <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+            <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+            <path fill="#FBBC05" d="M5.3 14.8c-.2-.8-.4-1.6-.4-2.5s.2-1.7.4-2.5L1.6 7C.6 9 0 11.2 0 12.3s.6 3.3 1.6 5.3l3.7-2.8z"/>
+            <path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 21 7.4 24 12 24z"/>
+          </svg>
+        </span>
+        <span class="gmail-text">
+          <span class="gmail-title" id="gmailStatusTitle">Gmail Login</span>
+          <span class="gmail-sub" id="gmailStatusSub">Tap to connect account</span>
+        </span>
+      </button>
+
+      <button type="button" class="start-journey-btn" id="startJourneyBtn">
+        <span>Start Journey</span>
+        <span class="play-triangle"></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Gmail Login Modal -->
+  <div class="modal-backdrop" id="gmailModal">
+    <div class="modal-card">
+      <h3>Gmail Pilot Login</h3>
+      <p>Apna Gmail ID enter karein taaki aapka astronaut profile save rahe.</p>
+      <input type="email" class="modal-input" id="gmailInput" placeholder="pilot@gmail.com" />
+      <div class="modal-actions">
+        <button type="button" class="modal-btn cancel" id="closeModalBtn">Cancel</button>
+        <button type="button" class="modal-btn confirm" id="saveGmailBtn">Login</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const ASSET_PATH = "assets/";
+
+    const characters = [
+      // Male Astronauts
+      { id: "astro_cyan", name: "Cyan Pilot", file: "astro_cyan.png" },
+      { id: "astro_pink", name: "Pink Pilot", file: "astro_pink.png" },
+      { id: "astro_orange", name: "Orange Pilot", file: "astro_orange.png" },
+      { id: "astro_yellow", name: "Yellow Pilot", file: "astro_yellow.png" },
+      { id: "astro_purple", name: "Purple Pilot", file: "astro_purple.png" },
+      { id: "astro_white", name: "White Pilot", file: "astro_white.png" },
+      { id: "astro_green", name: "Green Pilot", file: "astro_green.png" },
+      { id: "astro_blue", name: "Blue Pilot", file: "astro_blue.png" },
+      { id: "astro_red", name: "Red Pilot", file: "astro_red.png" },
+      // Female Astronauts
+      { id: "astro_girl_cyan", name: "Cyan Girl", file: "astro_girl_cyan.png" },
+      { id: "astro_girl_pink", name: "Pink Girl", file: "astro_girl_pink.png" },
+      { id: "astro_girl_orange", name: "Orange Girl", file: "astro_girl_orange.png" },
+      { id: "astro_girl_yellow", name: "Yellow Girl", file: "astro_girl_yellow.png" },
+      { id: "astro_girl_purple", name: "Purple Girl", file: "astro_girl_purple.png" },
+      { id: "astro_girl_white", name: "White Girl", file: "astro_girl_white.png" },
+      { id: "astro_girl_green", name: "Green Girl", file: "astro_girl_green.png" },
+      { id: "astro_girl_blue", name: "Blue Girl", file: "astro_girl_blue.png" },
+      { id: "astro_girl_red", name: "Red Girl", file: "astro_girl_red.png" }
+    ];
+
+    const crewStrip = document.getElementById("crewStrip");
+    const spaceshipZone = document.getElementById("spaceshipZone");
+    const cockpitPilot = document.getElementById("cockpitPilot");
+    const dropHint = document.getElementById("dropHint");
+
+    let selectedPilot = null;
+    let userGmail = localStorage.getItem("gs_user_gmail") || "";
+
+    // Restore saved Gmail if already logged in
+    if (userGmail) {
+      document.getElementById("gmailStatusTitle").textContent = userGmail.split("@")[0];
+      document.getElementById("gmailStatusSub").textContent = userGmail;
+    }
+
+    function seatPilotInSpaceship(charObj, cardEl) {
+      selectedPilot = charObj;
+      localStorage.setItem("gs_selected_pilot", JSON.stringify(charObj));
+
+      cockpitPilot.innerHTML = `<img src="${ASSET_PATH}${charObj.file}" alt="${charObj.name}" />`;
+      dropHint.textContent = `Pilot Ready: ${charObj.name}`;
+      dropHint.style.color = "#ffd43b";
+
+      document.querySelectorAll(".crew-card").forEach(el => el.classList.remove("selected-char"));
+      if (cardEl) cardEl.classList.add("selected-char");
+    }
+
+    // Build Floating Astronaut Line & Touch/Mouse Drag-and-Drop
+    characters.forEach((charObj, index) => {
+      const card = document.createElement("div");
+      card.className = "crew-card";
+      card.style.animationDelay = `${(index % 6) * 0.25}s`;
+      card.innerHTML = `<img src="${ASSET_PATH}${charObj.file}" alt="${charObj.name}" />`;
+
+      let ghostEl = null;
+      let startX = 0;
+      let startY = 0;
+      let isDragging = false;
+
+      card.addEventListener("pointerdown", (e) => {
+        startX = e.clientX;
+        startY = e.clientY;
+        isDragging = false;
+        card.setPointerCapture(e.pointerId);
+      });
+
+      card.addEventListener("pointermove", (e) => {
+        if (!card.hasPointerCapture(e.pointerId)) return;
+        const dx = Math.abs(e.clientX - startX);
+        const dy = Math.abs(e.clientY - startY);
+
+        // Start dragging when moved upward or more than 10px
+        if (!isDragging && (dy > 10 || dx > 12)) {
+          isDragging = true;
+          ghostEl = document.createElement("div");
+          ghostEl.className = "drag-ghost";
+          ghostEl.innerHTML = `<img src="${ASSET_PATH}${charObj.file}" alt="${charObj.name}" />`;
+          document.body.appendChild(ghostEl);
+        }
+
+        if (isDragging && ghostEl) {
+          ghostEl.style.left = `${e.clientX}px`;
+          ghostEl.style.top = `${e.clientY}px`;
+
+          const shipRect = spaceshipZone.getBoundingClientRect();
+          const insideShip =
+            e.clientX >= shipRect.left &&
+            e.clientX <= shipRect.right &&
+            e.clientY >= shipRect.top &&
+            e.clientY <= shipRect.bottom;
+
+          spaceshipZone.classList.toggle("drop-highlight", insideShip);
+        }
+      });
+
+      const endDrag = (e) => {
+        if (card.hasPointerCapture(e.pointerId)) {
+          card.releasePointerCapture(e.pointerId);
+        }
+        spaceshipZone.classList.remove("drop-highlight");
+
+        if (isDragging && ghostEl) {
+          const shipRect = spaceshipZone.getBoundingClientRect();
+          const droppedInside =
+            e.clientX >= shipRect.left &&
+            e.clientX <= shipRect.right &&
+            e.clientY >= shipRect.top &&
+            e.clientY <= shipRect.bottom;
+
+          if (droppedInside) {
+            seatPilotInSpaceship(charObj, card);
+          }
+          ghostEl.remove();
+          ghostEl = null;
+        }
+        isDragging = false;
+      };
+
+      card.addEventListener("pointerup", endDrag);
+      card.addEventListener("pointercancel", endDrag);
+
+      crewStrip.appendChild(card);
+    });
+
+    // Gmail Login Box Handlers
+    const gmailModal = document.getElementById("gmailModal");
+    const gmailInput = document.getElementById("gmailInput");
+
+    document.getElementById("gmailLoginBtn").addEventListener("click", () => {
+      gmailInput.value = userGmail;
+      gmailModal.classList.add("open");
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      gmailModal.classList.remove("open");
+    });
+
+    document.getElementById("saveGmailBtn").addEventListener("click", () => {
+      const val = gmailInput.value.trim();
+      if (!val || !val.includes("@")) {
+        alert("Please enter a valid Gmail address.");
+        return;
+      }
+      userGmail = val;
+      localStorage.setItem("gs_user_gmail", userGmail);
+      document.getElementById("gmailStatusTitle").textContent = userGmail.split("@")[0];
+      document.getElementById("gmailStatusSub").textContent = userGmail;
+      gmailModal.classList.remove("open");
+    });
+
+    // Yellow "Start Journey" Button Handler
+    document.getElementById("startJourneyBtn").addEventListener("click", () => {
+      if (!selectedPilot) {
+        alert("Pehle kisi ek male ya female astronaut ko drag karke Empty Spaceship ke andar bithao!");
+        return;
+      }
+      if (!userGmail) {
+        gmailModal.classList.add("open");
+        return;
+      }
+      // Ready for Scene 2 (Launchpad / Countdown)
+      window.location.href = "scene2.html";
+    });
+  </script>
+</body>
+</html>
