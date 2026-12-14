@@ -936,7 +936,7 @@
 
   <script>
     const DEFAULT_FIREBASE_URL = "https://galaxyspaceship-b53e9-default-rtdb.asia-southeast1.firebasedatabase.app";
-    const ONLINE_WINDOW_MS = 18000;
+    const ONLINE_WINDOW_MS = 25000;
 
     const introVideoOverlay = document.getElementById("introVideoOverlay");
     const introVideoPlayer = document.getElementById("introVideoPlayer");
@@ -1015,19 +1015,21 @@
       }
     }
 
-    async function sendPresenceHeartbeat(isOnline) {
+    async function sendPresenceHeartbeat(isOnline, planetOverride) {
       if (!activeEmail) return;
       const rec = getCurrentAccountRecord();
       if (!rec || !rec.username) return;
       const uKey = safeKey(rec.username);
       const { url, auth } = getFirebaseConfig();
       const now = Date.now();
+      const pilotFile = (selectedPilot && selectedPilot.file) || (rec.pilot && rec.pilot.file) || "astro_cyan.png";
       const payload = {
         username: rec.username,
         email: rec.email,
-        planet: "moon",
-        pilotFile: rec.pilot ? rec.pilot.file : "astro_cyan.png",
-        pilotInShip: Boolean(rec.pilot),
+        planet: (planetOverride || "moon").toLowerCase(),
+        pilotFile,
+        pilotInShip: true,
+        isShipDeparted: false,
         isOnline: Boolean(isOnline),
         updatedAt: isOnline ? now : (now - ONLINE_WINDOW_MS - 5000)
       };
@@ -1136,13 +1138,14 @@
       clearActivePlanetPresence();
       if (!activeEmail) return;
       const rec = getCurrentAccountRecord();
-      if (rec && rec.pilot && rec.username) {
-        localStorage.setItem("gs_selected_pilot", JSON.stringify(rec.pilot));
+      const pilotObj = selectedPilot || (rec && rec.pilot) || { id: "astro_cyan", name: "Cyan Pilot", file: "astro_cyan.png" };
+      if (rec && rec.username) {
+        localStorage.setItem("gs_selected_pilot", JSON.stringify(pilotObj));
         localStorage.setItem(`gs_presence_${safeKey(rec.username)}`, JSON.stringify({
-          username: rec.username, email: rec.email, planet: "moon", pilotFile: rec.pilot.file, pilotInShip: true, isShipLanded: false, isShipDeparted: false, updatedAt: Date.now()
+          username: rec.username, email: rec.email, planet: "moon", pilotFile: pilotObj.file, pilotInShip: true, isShipLanded: false, isShipDeparted: false, updatedAt: Date.now()
         }));
       }
-      if (!document.hidden) sendPresenceHeartbeat(true);
+      if (!document.hidden) sendPresenceHeartbeat(true, "moon");
     }
 
     function applyPilotVisual(charObj) {
@@ -1414,6 +1417,9 @@
             await fetch(`${url}/accepted_friends/${safeKey(reqItem.fromUsername)}/${safeKey(meDb.username)}.json${auth}`, {
               method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: meDb.username, online: true })
             });
+            await fetch(`${url}/accepted_friends/${safeKey(meDb.username)}/${safeKey(reqItem.fromUsername)}.json${auth}`, {
+              method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: reqItem.fromUsername, online: true })
+            });
           } catch {}
           renderFrInbox();
         });
@@ -1435,23 +1441,45 @@
       if (!activeEmail) return;
       const me = getCurrentAccountRecord();
       const { url, auth } = getFirebaseConfig();
+      let changed = false;
+      const db = loadAccountsDb();
+      const myDb = db[activeEmail];
+      myDb.friends = myDb.friends || [];
+
       try {
         const res = await fetch(`${url}/accepted_friends/${safeKey(me.username)}.json${auth}`);
         if (res.ok) {
           const data = await res.json();
           if (data && typeof data === "object") {
-            const db = loadAccountsDb();
-            const myDb = db[activeEmail];
-            myDb.friends = myDb.friends || [];
             Object.values(data).forEach((f) => {
               if (f && f.username && !myDb.friends.some((x) => safeKey(x.username) === safeKey(f.username))) {
                 myDb.friends.push({ username: f.username, online: true });
+                changed = true;
               }
             });
-            saveAccountsDb(db);
           }
         }
       } catch {}
+
+      try {
+        const allAccRes = await fetch(`${url}/accepted_friends.json${auth}`);
+        if (allAccRes.ok) {
+          const allMap = await allAccRes.json();
+          if (allMap && typeof allMap === "object") {
+            Object.entries(allMap).forEach(([ownerKey, listObj]) => {
+              if (listObj && typeof listObj === "object" && listObj[safeKey(me.username)]) {
+                const candidateName = listObj[safeKey(me.username)].username || ownerKey;
+                if (candidateName && safeKey(candidateName) !== safeKey(me.username) && !myDb.friends.some((x) => safeKey(x.username) === safeKey(candidateName))) {
+                  myDb.friends.push({ username: candidateName, online: true });
+                  changed = true;
+                }
+              }
+            });
+          }
+        }
+      } catch {}
+
+      if (changed) saveAccountsDb(db);
     }
 
     async function fetchLivePresenceMap() {
@@ -1493,16 +1521,19 @@
         friendsListEl.appendChild(row);
       });
     }
-    document.getElementById("friendsBtn").addEventListener("click", () => { renderFriendsList(); friendsModal.classList.add("open"); });
+    document.getElementById("friendsBtn").addEventListener("click", async () => { friendsModal.classList.add("open"); await renderFriendsList(); });
     document.getElementById("closeFriendsModal").addEventListener("click", () => friendsModal.classList.remove("open"));
 
-    document.getElementById("startJourneyBtn").addEventListener("click", () => {
+    document.getElementById("startJourneyBtn").addEventListener("click", async () => {
       if (isTransitioningToScene3) return;
       if (!activeEmail) { alert("Pehle Gmail ID se login karein."); return; }
-      if (!selectedPilot) { dropHint.textContent = "Pehle kisi astronaut ko spaceship mein drag karein!"; dropHint.style.color = "#ff8787"; return; }
+      const rec = getCurrentAccountRecord();
+      const pilotToUse = selectedPilot || (rec && rec.pilot) || { id: "astro_cyan", name: "Cyan Pilot", file: "astro_cyan.png" };
+      selectedPilot = pilotToUse;
       isTransitioningToScene3 = true;
-      updateAccountInDb((rec) => { rec.pilot = selectedPilot; rec.progress.scene = 3; });
+      updateAccountInDb((r) => { r.pilot = pilotToUse; r.progress.scene = 3; });
       syncActivePresenceForCurrentUser();
+      await sendPresenceHeartbeat(true, "moon");
       exhaustFx.classList.add("active"); appStage.classList.add("launching-to-scene3"); spaceshipZone.classList.add("fly-into-earth");
       setTimeout(() => centerEarthBox.classList.add("earth-zoom-in"), 650);
       setTimeout(() => { window.location.href = "scene3.html"; }, 1750);
@@ -1511,21 +1542,21 @@
     document.addEventListener("visibilitychange", () => {
       if (!activeEmail) return;
       if (document.hidden) {
-        sendPresenceHeartbeat(false);
+        sendPresenceHeartbeat(false, "moon");
       } else {
-        sendPresenceHeartbeat(true);
+        sendPresenceHeartbeat(true, "moon");
         if (friendsModal.classList.contains("open")) renderFriendsList();
       }
     });
     window.addEventListener("pagehide", () => {
-      if (activeEmail) sendPresenceHeartbeat(false);
+      if (activeEmail) sendPresenceHeartbeat(false, "moon");
     });
 
     syncUiWithSession();
     refreshIncomingFriendRequests();
     syncAcceptedFriendsFromCloud();
     setInterval(() => {
-      if (activeEmail && !document.hidden) sendPresenceHeartbeat(true);
+      if (activeEmail && !document.hidden) sendPresenceHeartbeat(true, "moon");
       if (friendsModal.classList.contains("open")) renderFriendsList();
     }, 5000);
   </script>
