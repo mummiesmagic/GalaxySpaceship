@@ -60,6 +60,28 @@
       box-shadow: 0 4px 12px rgba(0, 0, 0, 0.6);
     }
 
+    .unmute-video-btn {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 320;
+      display: none;
+      background: linear-gradient(180deg, #ffe259 0%, #ffa726 100%);
+      color: #111827;
+      border: 2.5px solid #14182b;
+      border-radius: 999px;
+      padding: 9px 18px;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.65);
+    }
+
+    .unmute-video-btn.visible {
+      display: block;
+    }
+
     .app-stage {
       position: relative;
       width: 100vw;
@@ -802,9 +824,10 @@
   </style>
 </head>
 <body>
-  <!-- Auto-Start Intro Video Overlay Before Scene 1 Main Screen -->
+  <!-- Auto-Start Intro Video With Audio Enabled -->
   <div class="intro-video-overlay" id="introVideoOverlay">
-    <video id="introVideoPlayer" src="intro.mp4" autoplay playsinline muted></video>
+    <video id="introVideoPlayer" src="intro.mp4" autoplay playsinline></video>
+    <button type="button" class="unmute-video-btn" id="unmuteIntroBtn">Tap for Sound 🔊</button>
     <button type="button" class="skip-video-btn" id="skipIntroBtn">Skip ⏭</button>
   </div>
 
@@ -832,15 +855,15 @@
     </div>
 
     <div class="logo-container">
-      <img src="layer3.png?v=27" alt="Galaxy Spaceship" />
+      <img src="layer3.png?v=28" alt="Galaxy Spaceship" />
     </div>
 
     <div class="orbit-arena" id="orbitArena">
       <div class="center-earth-box" id="centerEarthBox">
-        <img class="earth-img" src="layer2.png?v=27" alt="Earth" />
+        <img class="earth-img" src="layer2.png?v=28" alt="Earth" />
         <div class="spaceship-zone" id="spaceshipZone">
           <div class="cockpit-pilot" id="cockpitPilot"></div>
-          <img class="spaceship-img" src="Empty_spaceship.png?v=27" alt="Empty Spaceship" />
+          <img class="spaceship-img" src="Empty_spaceship.png?v=28" alt="Empty Spaceship" />
 
           <div class="exhaust-fx" id="exhaustFx">
             <svg class="grey-smoke-svg" viewBox="0 0 180 60" fill="none">
@@ -986,19 +1009,46 @@
   </div>
 
   <script>
-    // Auto-start Intro Video Before Scene 1 Main Screen
     const introVideoOverlay = document.getElementById("introVideoOverlay");
     const introVideoPlayer = document.getElementById("introVideoPlayer");
+    const unmuteIntroBtn = document.getElementById("unmuteIntroBtn");
     const skipIntroBtn = document.getElementById("skipIntroBtn");
+
+    function attemptUnmutedIntroPlay() {
+      introVideoPlayer.muted = false;
+      introVideoPlayer.volume = 1.0;
+      const playPromise = introVideoPlayer.play();
+      if (playPromise && typeof playPromise.then === "function") {
+        playPromise
+          .then(() => {
+            unmuteIntroBtn.classList.remove("visible");
+          })
+          .catch(() => {
+            // Browser blocked unmuted autoplay until user tap
+            introVideoPlayer.muted = true;
+            introVideoPlayer.play().catch(() => {});
+            unmuteIntroBtn.classList.add("visible");
+          });
+      }
+    }
+
+    unmuteIntroBtn.addEventListener("click", () => {
+      introVideoPlayer.muted = false;
+      introVideoPlayer.volume = 1.0;
+      introVideoPlayer.play().catch(() => {});
+      unmuteIntroBtn.classList.remove("visible");
+    });
 
     function finishIntroVideo() {
       introVideoPlayer.pause();
       introVideoOverlay.classList.add("hidden");
+      unmuteIntroBtn.classList.remove("visible");
     }
 
     skipIntroBtn.addEventListener("click", finishIntroVideo);
     introVideoPlayer.addEventListener("ended", finishIntroVideo);
     introVideoPlayer.addEventListener("error", finishIntroVideo);
+    attemptUnmutedIntroPlay();
 
     const ASSET_PATH = "";
 
@@ -1170,7 +1220,7 @@
     function applyPilotVisual(charObj) {
       selectedPilot = charObj || null;
       if (charObj && charObj.file) {
-        cockpitPilot.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=27" alt="${charObj.name}" />`;
+        cockpitPilot.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=28" alt="${charObj.name}" />`;
         dropHint.textContent = `Tap Rocket for Fire (${charObj.name})`;
         dropHint.style.color = "#ffd43b";
         document.querySelectorAll(".orbit-astro").forEach((el) => {
@@ -1261,7 +1311,7 @@
 
       node.innerHTML = `
         <div class="astro-bob" style="animation-delay:${(index * 0.18).toFixed(2)}s">
-          <img src="${ASSET_PATH}${charObj.file}?v=27" alt="${charObj.name}" />
+          <img src="${ASSET_PATH}${charObj.file}?v=28" alt="${charObj.name}" />
         </div>
       `;
 
@@ -1287,7 +1337,7 @@
           isJustDragged = true;
           ghostEl = document.createElement("div");
           ghostEl.className = "drag-ghost";
-          ghostEl.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=27" alt="${charObj.name}" />`;
+          ghostEl.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=28" alt="${charObj.name}" />`;
           document.body.appendChild(ghostEl);
         }
 
