@@ -332,7 +332,7 @@
     .floating-chat-bubble {
       position: fixed;
       min-width: 78px;
-      max-width: 190px;
+      max-width: 210px;
       min-height: 46px;
       transform: translate(-50%, -100%);
       background: rgba(12, 19, 44, 0.96);
@@ -416,6 +416,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
+      transition: left 0.35s ease, top 0.35s ease;
     }
 
     .remote-peer-ship {
@@ -627,6 +628,7 @@
     }
 
     .cctv-modal-panel {
+      position: relative;
       max-width: 470px;
       height: 86dvh;
       max-height: 720px;
@@ -669,25 +671,76 @@
       background: rgba(6, 10, 23, 0.85);
       padding: 6px 10px;
       border-radius: 10px;
+      z-index: 3;
     }
 
     .cctv-live-occupants {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
       justify-content: center;
-      background: rgba(6, 10, 23, 0.72);
+      align-items: center;
+      background: rgba(6, 10, 23, 0.58);
       padding: 8px;
-      border-radius: 10px;
+      border-radius: 12px;
+      z-index: 3;
     }
 
-    .cctv-occupant-chip {
+    .cctv-peer-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1.5px solid #38bdf8;
+      border-radius: 12px;
+      padding: 6px 8px;
+      min-width: 96px;
+    }
+
+    .cctv-mini-ship {
+      position: relative;
+      width: 68px;
+      height: 82px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: airFloatLoop 2.4s ease-in-out infinite;
+    }
+
+    .cctv-mini-ship img.c-ship {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .cctv-mini-pilot {
+      position: absolute;
+      top: 29%;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 31%;
+      height: 22%;
+      overflow: hidden;
+      border-radius: 48% 48% 26% 26%;
+    }
+
+    .cctv-mini-pilot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 10%;
+    }
+
+    .cctv-peer-name {
       font-size: 11px;
-      font-weight: 800;
-      background: rgba(15, 23, 42, 0.92);
-      border: 1px solid #38bdf8;
-      padding: 4px 8px;
-      border-radius: 10px;
+      font-weight: 900;
+      color: #ffd43b;
+      margin-top: 2px;
+    }
+
+    .cctv-peer-pos {
+      font-size: 9.5px;
+      color: #bae6fd;
     }
 
     .cctv-chat-feed {
@@ -695,8 +748,9 @@
       border-radius: 10px;
       padding: 8px 10px;
       font-size: 12px;
-      max-height: 105px;
+      max-height: 100px;
       overflow-y: auto;
+      z-index: 3;
     }
 
     .cctv-chat-input-row {
@@ -709,10 +763,67 @@
     }
 
     .cctv-nav-controls {
+      position: relative;
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+    }
+
+    .red-circle-alert-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2.5px solid #fecaca;
+      background: radial-gradient(circle at 35% 30%, #ff5252 0%, #dc2626 65%, #7f1d1d 100%);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 14px rgba(239, 68, 68, 0.8);
+      flex-shrink: 0;
+    }
+
+    .cctv-preset-dropdown {
+      position: absolute;
+      bottom: 54px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(94vw, 390px);
+      max-height: 270px;
+      overflow-y: auto;
+      background: rgba(9, 15, 36, 0.98);
+      border: 2px solid #ef4444;
+      border-radius: 14px;
+      padding: 8px;
+      display: none;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 150;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
+    }
+
+    .cctv-preset-dropdown.open { display: flex; }
+
+    .cctv-preset-item {
+      width: 100%;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(248, 113, 113, 0.45);
+      background: #172244;
+      color: #ffffff;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .cctv-preset-item:hover {
+      background: #7f1d1d;
+      border-color: #ffd43b;
     }
 
     .invite-friend-row {
@@ -749,7 +860,7 @@
   </div>
 
   <canvas id="fxCanvas"></canvas>
-  <div class="alarm-flash-banner" id="alarmFlashBanner">🚨 EMERGENCY ALARM ACTIVE 🚨</div>
+  <div class="alarm-flash-banner" id="alarmFlashBanner">🚨 EMERGENCY ALERT ACTIVE 🚨</div>
 
   <div class="planet-surface-stage" id="planetSurfaceStage">
     <div class="planet-top-bar">
@@ -848,9 +959,11 @@
         <button type="button" class="chat-send-btn" id="cctvChatSendBtn">Send</button>
       </div>
 
+      <div class="cctv-preset-dropdown" id="cctvPresetDropdown"></div>
+
       <div class="cctv-nav-controls">
         <button type="button" class="nav-btn" id="cctvPrevBtn">⬅ Left</button>
-        <button type="button" class="walkie-mic-btn" id="cctvAnnounceMicBtn" style="width:46px; height:38px;">🎤</button>
+        <button type="button" class="red-circle-alert-btn" id="cctvRedAlertBtn" title="Emergency Alert & Voice Lines">🚨</button>
         <button type="button" class="nav-btn" id="cctvNextBtn">Right ➡</button>
       </div>
       <button type="button" class="nav-btn" id="closeCctvBtn">Close CCTV</button>
@@ -870,6 +983,21 @@
       { id: "gold", name: "Gold", surface: "07_planet_gold.png" }
     ];
     const PLANET_META = Object.fromEntries(PLANET_ORDER.map((p) => [p.id, p]));
+
+    const CCTV_ALERT_LINES = [
+      "Hello I'm Hacker , meet me in Gold planet",
+      "Hello I'm Dracula , meet me in Gold planet",
+      "Call me in Real life",
+      "Where are you? Type in chatbox",
+      "Wait there I'm Coming near you",
+      "Wait a minute , Network problem",
+      "Come online in Galaxy Chat and Play main id",
+      "Happy Birthday to you my dear",
+      "Merry Christmas",
+      "Happy new year",
+      "Chat peacefully and Don't break rules",
+      "Don't share your personal information"
+    ];
 
     const ACCOUNTS_KEY = "gs_gmail_accounts_db_v1";
     const ACTIVE_EMAIL_KEY = "gs_active_gmail_v1";
@@ -1271,32 +1399,52 @@
       });
     }
 
-    let currentVoicePlayer = null;
+    let audioCtx = null;
+    function playEmergencyAlertSound() {
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const pulses = [0, 0.28, 0.56, 0.84];
+        pulses.forEach((offset) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = "sawtooth";
+          osc.frequency.setValueAtTime(880, audioCtx.currentTime + offset);
+          osc.frequency.linearRampToValueAtTime(520, audioCtx.currentTime + offset + 0.22);
+          gain.gain.setValueAtTime(0.28, audioCtx.currentTime + offset);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(audioCtx.currentTime + offset);
+          osc.stop(audioCtx.currentTime + offset + 0.24);
+        });
+      } catch {}
+    }
+
+    const alarmFlashBanner = document.getElementById("alarmFlashBanner");
     function playVoicePayloadNow(item) {
       if (!item) return;
-      const displayLabel = `${item.sender || "Astronaut"}: ${item.text || "🎙️ Voice message"}`;
-      positionAndShowBubble(displayLabel);
+      const spokenMsg = item.text || `Alert from ${item.sender || "Admin"}`;
+      positionAndShowBubble(`🚨 ${spokenMsg}`);
       allPlanetChats[planetKey] = allPlanetChats[planetKey] || [];
-      allPlanetChats[planetKey].push(`🎙️ ${displayLabel}`);
+      allPlanetChats[planetKey].push(`🚨 ${spokenMsg}`);
 
-      if (item.audioData) {
-        try {
-          if (currentVoicePlayer) { currentVoicePlayer.pause(); }
-          currentVoicePlayer = new Audio(item.audioData);
-          currentVoicePlayer.volume = 1.0;
-          currentVoicePlayer.play().catch(() => {});
-        } catch {}
-      } else if (item.text) {
-        try {
-          if ("speechSynthesis" in window) {
-            window.speechSynthesis.cancel();
-            const utter = new SpeechSynthesisUtterance(item.text);
-            utter.lang = "en-IN";
-            utter.volume = 1.0;
-            window.speechSynthesis.speak(utter);
-          }
-        } catch {}
+      if (item.emergencyAlert) {
+        alarmFlashBanner.textContent = `🚨 ${spokenMsg}`;
+        alarmFlashBanner.classList.add("active");
+        playEmergencyAlertSound();
+        setTimeout(() => { alarmFlashBanner.classList.remove("active"); }, 3500);
       }
+
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(spokenMsg);
+          utter.lang = "en-US";
+          utter.volume = 1.0;
+          utter.rate = 1.0;
+          window.speechSynthesis.speak(utter);
+        }
+      } catch {}
+
       if (cctvModal.classList.contains("open")) renderCctvPlanetView();
     }
 
@@ -1425,13 +1573,34 @@
     const cctvLiveOccupants = document.getElementById("cctvLiveOccupants");
     const cctvChatFeed = document.getElementById("cctvChatFeed");
     const cctvPlanetMicBtn = document.getElementById("cctvPlanetMicBtn");
-    const cctvAnnounceMicBtn = document.getElementById("cctvAnnounceMicBtn");
+    const cctvRedAlertBtn = document.getElementById("cctvRedAlertBtn");
+    const cctvPresetDropdown = document.getElementById("cctvPresetDropdown");
 
     let cctvIndex = 0;
     const cctvPlanetMicState = Object.fromEntries(PLANET_ORDER.map((p) => [p.id, true]));
-    let cctvBottomMicOn = false;
-    let activeRecorder = null;
-    let recordedChunks = [];
+
+    function buildCctvPresetDropdown() {
+      cctvPresetDropdown.innerHTML = "";
+      CCTV_ALERT_LINES.forEach((lineText, idx) => {
+        const itemBtn = document.createElement("button");
+        itemBtn.type = "button";
+        itemBtn.className = "cctv-preset-item";
+        itemBtn.textContent = `${idx + 1}. ${lineText}`;
+        itemBtn.addEventListener("click", async () => {
+          cctvPresetDropdown.classList.remove("open");
+          const activeCctvPlanet = PLANET_ORDER[cctvIndex] ? PLANET_ORDER[cctvIndex].id : planetKey;
+          const targets = PLANET_ORDER.filter((p) => cctvPlanetMicState[p.id]).map((p) => p.id);
+          if (!targets.includes(activeCctvPlanet)) targets.push(activeCctvPlanet);
+          playEmergencyAlertSound();
+          await sendVoiceBroadcast(targets, lineText, true);
+          if (targets.includes(planetKey)) {
+            positionAndShowBubble(`🚨 ${lineText}`);
+          }
+        });
+        cctvPresetDropdown.appendChild(itemBtn);
+      });
+    }
+    buildCctvPresetDropdown();
 
     function renderCctvPlanetView() {
       const p = PLANET_ORDER[cctvIndex];
@@ -1444,8 +1613,22 @@
         (u) => u && String(u.planet || "").toLowerCase() === p.id && u.isOnline !== false && (!u.updatedAt || Date.now() - Number(u.updatedAt) < 120000)
       );
       cctvLiveOccupants.innerHTML = occupants.length
-        ? occupants.map((u) => `<span class="cctv-occupant-chip">🚀 ${u.username}${u.bubbleText ? ` • "${u.bubbleText}"` : ""}</span>`).join("")
-        : `<span class="cctv-occupant-chip">No active astronaut on ${p.name}</span>`;
+        ? occupants.map((u) => {
+            const avatarFile = u.pilotFile || "astro_cyan.png";
+            const ox = Math.round(Number(u.shipOffsetX || 0));
+            const oy = Math.round(Number(u.shipOffsetY || 0));
+            return `
+              <div class="cctv-peer-card" style="transform: translate(${Math.max(-28, Math.min(28, ox * 0.15))}px, ${Math.max(-18, Math.min(18, oy * 0.12))}px);">
+                <div class="cctv-mini-ship">
+                  <div class="cctv-mini-pilot"><img src="${avatarFile}?v=31" alt="${u.username}" /></div>
+                  <img class="c-ship" src="Empty_spaceship.png?v=31" alt="Ship" />
+                </div>
+                <span class="cctv-peer-name">${u.username}</span>
+                <span class="cctv-peer-pos">${u.bubbleText ? `"${u.bubbleText}"` : `X:${ox} Y:${oy}`}</span>
+              </div>
+            `;
+          }).join("")
+        : `<div class="cctv-peer-card"><span class="cctv-peer-name">No active astronaut on ${p.name}</span></div>`;
 
       const msgs = allPlanetChats[p.id] || [];
       cctvChatFeed.innerHTML = msgs.length
@@ -1453,19 +1636,21 @@
         : `<div style="color:#cbd5e1;">Live chat feed on ${p.name}...</div>`;
     }
 
-    document.getElementById("admCameraBtn").addEventListener("click", async () => {
-      await pollLivePlanetRoom();
+    document.getElementById("admCameraBtn").addEventListener("click", () => {
       cctvIndex = Math.max(0, PLANET_ORDER.findIndex((x) => x.id === planetKey));
       renderCctvPlanetView();
       cctvModal.classList.add("open");
+      pollLivePlanetRoom();
     });
 
     document.getElementById("cctvPrevBtn").addEventListener("click", () => {
+      cctvPresetDropdown.classList.remove("open");
       cctvIndex = (cctvIndex - 1 + PLANET_ORDER.length) % PLANET_ORDER.length;
       renderCctvPlanetView();
     });
 
     document.getElementById("cctvNextBtn").addEventListener("click", () => {
+      cctvPresetDropdown.classList.remove("open");
       cctvIndex = (cctvIndex + 1) % PLANET_ORDER.length;
       renderCctvPlanetView();
     });
@@ -1476,10 +1661,14 @@
       cctvPlanetMicBtn.classList.toggle("live-on", cctvPlanetMicState[p.id]);
     });
 
-    async function sendVoiceBroadcast(targets, spokenText, audioDataUrl) {
+    cctvRedAlertBtn.addEventListener("click", () => {
+      cctvPresetDropdown.classList.toggle("open");
+    });
+
+    async function sendVoiceBroadcast(targets, spokenText, emergencyAlert) {
       if (!targets || targets.length === 0) return;
       const { url, auth } = getFirebaseConfig();
-      const payload = { sender: myUsername, targets, text: spokenText || "", audioData: audioDataUrl || "", ts: Date.now() };
+      const payload = { sender: myUsername, targets, text: spokenText || "", emergencyAlert: Boolean(emergencyAlert), ts: Date.now() };
       if (bc) bc.postMessage({ type: "voice_announce", ...payload });
       try {
         await fetch(`${url}/voice_announcements.json${auth}`, {
@@ -1490,68 +1679,45 @@
       } catch {}
     }
 
-    function blobToBase64DataUrl(blob) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onloadend = () => resolve(String(reader.result || ""));
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-    }
-
-    async function toggleMicRecording(btnEl, targetsResolverFn, defaultLabel) {
-      const isCurrentlyRecording = Boolean(activeRecorder && activeRecorder.state === "recording");
-      if (!isCurrentlyRecording) {
-        try {
-          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-            alert("Is browser mein mic recording supported nahi hai.");
-            return;
-          }
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          recordedChunks = [];
-          const recorder = new MediaRecorder(stream);
-          recorder.ondataavailable = (ev) => {
-            if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
-          };
-          recorder.onstop = async () => {
+    const walkieMicBtn = document.getElementById("walkieMicBtn");
+    let walkieActive = false, walkieRec = null;
+    walkieMicBtn.addEventListener("click", async () => {
+      walkieActive = !walkieActive;
+      walkieMicBtn.classList.toggle("live-on", walkieActive);
+      const voiceTargets = Array.from(new Set([planetKey, "gold"]));
+      if (walkieActive) {
+        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
             stream.getTracks().forEach((t) => t.stop());
-            btnEl.classList.remove("live-on");
-            const targets = targetsResolverFn();
-            const mimeType = recorder.mimeType || "audio/webm";
-            const audioBlob = recordedChunks.length > 0 ? new Blob(recordedChunks, { type: mimeType }) : null;
-            const base64Audio = audioBlob ? await blobToBase64DataUrl(audioBlob) : "";
-            await sendVoiceBroadcast(targets, defaultLabel, base64Audio);
-            activeRecorder = null;
-            recordedChunks = [];
+          } catch {}
+        }
+        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+        if (SpeechRec) {
+          walkieRec = new SpeechRec();
+          walkieRec.lang = "en-US";
+          walkieRec.continuous = true;
+          walkieRec.interimResults = true;
+          let lastSpoken = "";
+          walkieRec.onresult = (ev) => {
+            const lastRes = ev.results[ev.results.length - 1];
+            const phrase = lastRes && lastRes[0] ? String(lastRes[0].transcript || "").trim() : "";
+            if (phrase && phrase !== lastSpoken) {
+              lastSpoken = phrase;
+              sendVoiceBroadcast(voiceTargets, `${myUsername}: ${phrase}`, false);
+            }
           };
-          recorder.start();
-          activeRecorder = recorder;
-          btnEl.classList.add("live-on");
-        } catch {
-          alert("Microphone permission allow karein taaki voice sunai de sake.");
-          btnEl.classList.remove("live-on");
+          try { walkieRec.start(); } catch {}
         }
       } else {
-        try { activeRecorder.stop(); } catch {}
+        if (walkieRec) { try { walkieRec.stop(); } catch {} walkieRec = null; }
       }
-    }
-
-    cctvAnnounceMicBtn.addEventListener("click", () => {
-      cctvBottomMicOn = !cctvBottomMicOn;
-      toggleMicRecording(cctvAnnounceMicBtn, () => {
-        const activeCctvPlanet = PLANET_ORDER[cctvIndex] ? PLANET_ORDER[cctvIndex].id : planetKey;
-        const targets = PLANET_ORDER.filter((p) => cctvPlanetMicState[p.id]).map((p) => p.id);
-        if (!targets.includes(activeCctvPlanet)) targets.push(activeCctvPlanet);
-        return targets;
-      }, `CCTV voice from ${myUsername}`);
     });
 
-    const walkieMicBtn = document.getElementById("walkieMicBtn");
-    walkieMicBtn.addEventListener("click", () => {
-      toggleMicRecording(walkieMicBtn, () => Array.from(new Set([planetKey, "gold"])), `Planet voice from ${myUsername}`);
+    document.getElementById("closeCctvBtn").addEventListener("click", () => {
+      cctvPresetDropdown.classList.remove("open");
+      cctvModal.classList.remove("open");
     });
-
-    document.getElementById("closeCctvBtn").addEventListener("click", () => cctvModal.classList.remove("open"));
 
     const planetLockBtn = document.getElementById("planetLockBtn");
     let planetLocked = false, lastLockTap = 0;
@@ -1609,25 +1775,14 @@
       }
     });
 
-    const admAlarmBtn = document.getElementById("admAlarmBtn"), alarmFlashBanner = document.getElementById("alarmFlashBanner");
-    let alarmOn = false, alarmInterval = null, audioCtx = null;
-    function playAlarmTone() {
-      try {
-        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
-        osc.type = "sawtooth";
-        osc.frequency.setValueAtTime(760, audioCtx.currentTime);
-        osc.frequency.linearRampToValueAtTime(440, audioCtx.currentTime + 0.28);
-        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-        osc.connect(gain); gain.connect(audioCtx.destination);
-        osc.start(); osc.stop(audioCtx.currentTime + 0.3);
-      } catch {}
-    }
+    const admAlarmBtn = document.getElementById("admAlarmBtn");
+    let alarmOn = false, alarmInterval = null;
     admAlarmBtn.addEventListener("click", () => {
       alarmOn = !alarmOn;
       admAlarmBtn.classList.toggle("active-toggle", alarmOn);
+      alarmFlashBanner.textContent = "🚨 EMERGENCY ALARM ACTIVE 🚨";
       alarmFlashBanner.classList.toggle("active", alarmOn);
-      if (alarmOn) { playAlarmTone(); alarmInterval = setInterval(playAlarmTone, 650); }
+      if (alarmOn) { playEmergencyAlertSound(); alarmInterval = setInterval(playEmergencyAlertSound, 1400); }
       else if (alarmInterval) { clearInterval(alarmInterval); alarmInterval = null; }
     });
 
