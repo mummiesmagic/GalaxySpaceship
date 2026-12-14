@@ -1564,7 +1564,7 @@
 
         const avatarFile = u.pilotFile || "astro_girl_red.png";
         const hasStar = starredUserKeys.has(uk);
-        const isOutside = u.pilotInShip === false;
+        const isOutside = Boolean(u.pilotInShip === false);
 
         const item = document.createElement("div");
         item.className = "remote-peer-item";
@@ -1589,8 +1589,8 @@
         if (isOutside) {
           const astroEl = document.createElement("div");
           astroEl.className = "remote-outside-astro";
-          const aLeft = typeof u.astroLeftPct === "number" ? u.astroLeftPct : baseLeft;
-          const aTop = typeof u.astroTopPct === "number" ? u.astroTopPct : (baseTop + 14);
+          const aLeft = typeof u.astroLeftPct === "number" ? u.astroLeftPct : 50;
+          const aTop = typeof u.astroTopPct === "number" ? u.astroTopPct : 66;
           astroEl.style.left = `${aLeft}%`;
           astroEl.style.top = `${aTop}%`;
           astroEl.innerHTML = `
