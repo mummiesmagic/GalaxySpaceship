@@ -902,7 +902,7 @@
   <div class="modal-backdrop" id="frInboxModal">
     <div class="modal-card">
       <h3>Friend Requests ( FR )</h3>
-      <p>Accept karne par friend list mein judega, Reject karne par request hat jayegi.</p>
+      <p>Accept karne par dono ke friend list mein judega, Reject karne par request hat jayegi.</p>
       <div class="friends-list" id="frInboxList"></div>
       <div class="modal-actions">
         <button type="button" class="modal-btn cancel" id="closeFrInboxModal">Close</button>
@@ -1376,17 +1376,18 @@
         const res = await fetch(`${url}/friend_requests/${safeKey(me.username)}.json${auth}`);
         if (res.ok) {
           const remoteMap = await res.json();
+          const db = loadAccountsDb();
+          const myDb = db[activeEmail];
+          const incomingArr = [];
           if (remoteMap && typeof remoteMap === "object") {
-            const db = loadAccountsDb();
-            const myDb = db[activeEmail];
-            myDb.friendRequests = myDb.friendRequests || [];
             Object.values(remoteMap).forEach((item) => {
-              if (item && item.fromUsername && !myDb.friendRequests.some((r) => safeKey(r.fromUsername) === safeKey(item.fromUsername))) {
-                myDb.friendRequests.push(item);
+              if (item && item.fromUsername && !incomingArr.some((r) => safeKey(r.fromUsername) === safeKey(item.fromUsername))) {
+                incomingArr.push(item);
               }
             });
-            saveAccountsDb(db);
           }
+          myDb.friendRequests = incomingArr;
+          saveAccountsDb(db);
         }
       } catch {}
       updateFrBadge();
@@ -1422,6 +1423,7 @@
             });
           } catch {}
           renderFrInbox();
+          if (friendsModal.classList.contains("open")) renderFriendsList();
         });
 
         rejectBtn.addEventListener("click", async () => {
@@ -1451,9 +1453,10 @@
         if (res.ok) {
           const data = await res.json();
           if (data && typeof data === "object") {
-            Object.values(data).forEach((f) => {
-              if (f && f.username && !myDb.friends.some((x) => safeKey(x.username) === safeKey(f.username))) {
-                myDb.friends.push({ username: f.username, online: true });
+            Object.entries(data).forEach(([fk, f]) => {
+              const fname = (f && f.username) || fk;
+              if (fname && safeKey(fname) !== safeKey(me.username) && !myDb.friends.some((x) => safeKey(x.username) === safeKey(fname))) {
+                myDb.friends.push({ username: fname, online: true });
                 changed = true;
               }
             });
@@ -1545,6 +1548,8 @@
         sendPresenceHeartbeat(false, "moon");
       } else {
         sendPresenceHeartbeat(true, "moon");
+        refreshIncomingFriendRequests();
+        syncAcceptedFriendsFromCloud();
         if (friendsModal.classList.contains("open")) renderFriendsList();
       }
     });
@@ -1556,9 +1561,14 @@
     refreshIncomingFriendRequests();
     syncAcceptedFriendsFromCloud();
     setInterval(() => {
-      if (activeEmail && !document.hidden) sendPresenceHeartbeat(true, "moon");
+      if (activeEmail && !document.hidden) {
+        sendPresenceHeartbeat(true, "moon");
+        refreshIncomingFriendRequests();
+        syncAcceptedFriendsFromCloud();
+      }
       if (friendsModal.classList.contains("open")) renderFriendsList();
-    }, 5000);
+      if (frInboxModal.classList.contains("open")) renderFrInbox();
+    }, 4000);
   </script>
 </body>
 </html>
