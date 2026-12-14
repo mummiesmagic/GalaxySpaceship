@@ -955,11 +955,12 @@
     function buildMyStateObj() {
       return {
         username: myUsername,
-        planet: planetKey,
+        planet: planetKey.toLowerCase(),
         pilotFile: selectedPilot.file,
-        pilotInShip,
+        pilotInShip: true,
         isShipLanded,
-        isShipDeparted,
+        isShipDeparted: false,
+        isOnline: true,
         shipOffsetX,
         shipOffsetY,
         bubbleText: myBubbleText,
@@ -1203,9 +1204,10 @@
       Object.values(allPlanetStates).forEach((u) => {
         if (!u || !u.username) return;
         if (safeKey(u.username) === safeKey(myUsername)) return;
-        if (u.planet !== planetKey) return;
-        if (u.isShipDeparted) return;
-        if (u.updatedAt && Date.now() - u.updatedAt > 60000) return;
+        const uPlanet = String(u.planet || "moon").toLowerCase();
+        if (uPlanet !== planetKey.toLowerCase()) return;
+        if (u.isOnline === false) return;
+        if (u.updatedAt && Date.now() - Number(u.updatedAt) > 120000) return;
 
         const item = document.createElement("div");
         item.className = "remote-peer-item";
@@ -1215,11 +1217,12 @@
 
         item.style.left = `calc(${baseLeft}% + ${(u.shipOffsetX || 0) * 0.45}px)`;
         item.style.top = `calc(${baseTop}% + ${(u.shipOffsetY || 0) * 0.45}px)`;
+        const avatarFile = u.pilotFile || "astro_cyan.png";
 
         item.innerHTML = `
           ${u.bubbleText ? `<div class="remote-peer-bubble">${u.bubbleText}</div>` : ""}
           <div class="remote-peer-ship">
-            ${u.pilotInShip ? `<div class="remote-peer-cockpit"><img src="${u.pilotFile || "astro_cyan.png"}" alt="${u.username}" /></div>` : ""}
+            <div class="remote-peer-cockpit"><img src="${avatarFile}?v=31" alt="${u.username}" /></div>
             <img class="rp-img" src="Empty_spaceship.png?v=31" alt="Peer Ship" />
           </div>
           <span class="remote-peer-label">${u.username}</span>
@@ -1229,6 +1232,19 @@
         });
         remotePeersLayer.appendChild(item);
       });
+    }
+
+    function speakAnnouncementNow(text) {
+      if (!text) return;
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(text);
+          utter.lang = "en-IN";
+          utter.volume = 1.0;
+          window.speechSynthesis.speak(utter);
+        }
+      } catch {}
     }
 
     async function pollLivePlanetRoom() {
@@ -1272,12 +1288,12 @@
           if (vData && typeof vData === "object") {
             const items = Object.values(vData).sort((a, b) => (a.ts || 0) - (b.ts || 0));
             const latest = items[items.length - 1];
-            if (latest && latest.ts > lastPlayedVoiceTs && Date.now() - latest.ts < 12000) {
-              lastPlayedVoiceTs = latest.ts;
-              if (Array.isArray(latest.targets) && latest.targets.includes(planetKey) && latest.sender !== myUsername) {
-                if ("speechSynthesis" in window && latest.text) {
-                  window.speechSynthesis.speak(new SpeechSynthesisUtterance(latest.text));
-                }
+            if (latest && Number(latest.ts) > lastPlayedVoiceTs && (Date.now() - Number(latest.ts)) < 20000) {
+              lastPlayedVoiceTs = Number(latest.ts);
+              const targetsLower = Array.isArray(latest.targets) ? latest.targets.map((t) => String(t).toLowerCase()) : [];
+              if (targetsLower.includes(planetKey.toLowerCase()) && safeKey(latest.sender) !== safeKey(myUsername)) {
+                speakAnnouncementNow(latest.text || `Voice message from ${latest.sender}`);
+                positionAndShowBubble(`🎙️ ${latest.text || "Voice message"}`);
               }
             }
           }
@@ -1312,10 +1328,8 @@
           if (cctvModal.classList.contains("open")) renderCctvPlanetView();
         } else if (d.type === "kick_to_scene1" && d.target === safeKey(myUsername)) {
           window.location.href = "index.html";
-        } else if (d.type === "voice_announce" && Array.isArray(d.targets) && d.targets.includes(planetKey)) {
-          if ("speechSynthesis" in window && d.text) {
-            window.speechSynthesis.speak(new SpeechSynthesisUtterance(d.text));
-          }
+        } else if (d.type === "voice_announce" && Array.isArray(d.targets) && d.targets.map((t) => String(t).toLowerCase()).includes(planetKey.toLowerCase())) {
+          if (safeKey(d.sender) !== safeKey(myUsername)) speakAnnouncementNow(d.text);
         }
       };
     }
@@ -1361,7 +1375,7 @@
       cctvPlanetMicBtn.classList.toggle("live-on", Boolean(cctvPlanetMicState[p.id]));
 
       const occupants = Object.values(allPlanetStates).filter(
-        (u) => u && u.planet === p.id && !u.isShipDeparted && (!u.updatedAt || Date.now() - u.updatedAt < 60000)
+        (u) => u && String(u.planet || "").toLowerCase() === p.id && u.isOnline !== false && (!u.updatedAt || Date.now() - Number(u.updatedAt) < 120000)
       );
       cctvLiveOccupants.innerHTML = occupants.length
         ? occupants.map((u) => `<span class="cctv-occupant-chip">🚀 ${u.username}${u.bubbleText ? ` • "${u.bubbleText}"` : ""}</span>`).join("")
@@ -1413,26 +1427,31 @@
     cctvAnnounceMicBtn.addEventListener("click", async () => {
       cctvBottomMicOn = !cctvBottomMicOn;
       cctvAnnounceMicBtn.classList.toggle("live-on", cctvBottomMicOn);
+      const activeCctvPlanet = PLANET_ORDER[cctvIndex] ? PLANET_ORDER[cctvIndex].id : planetKey;
       const targets = PLANET_ORDER.filter((p) => cctvPlanetMicState[p.id]).map((p) => p.id);
+      if (!targets.includes(activeCctvPlanet)) targets.push(activeCctvPlanet);
 
       if (cctvBottomMicOn) {
         if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && !cctvMicStream) {
           try { cctvMicStream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch {}
         }
+        await sendVoiceBroadcast(targets, `CCTV control live voice from ${myUsername}`);
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (SpeechRec) {
           cctvSpeechRec = new SpeechRec();
           cctvSpeechRec.lang = "en-IN";
           cctvSpeechRec.continuous = true;
+          cctvSpeechRec.interimResults = true;
+          let lastSentTranscript = "";
           cctvSpeechRec.onresult = (ev) => {
             const lastRes = ev.results[ev.results.length - 1];
-            if (lastRes && lastRes.isFinal) {
-              sendVoiceBroadcast(targets, lastRes[0].transcript);
+            const phrase = lastRes && lastRes[0] ? String(lastRes[0].transcript || "").trim() : "";
+            if (phrase && phrase !== lastSentTranscript) {
+              lastSentTranscript = phrase;
+              sendVoiceBroadcast(targets, phrase);
             }
           };
           try { cctvSpeechRec.start(); } catch {}
-        } else {
-          sendVoiceBroadcast(targets, `Admin live announcement from ${myUsername}`);
         }
       } else {
         if (cctvSpeechRec) { try { cctvSpeechRec.stop(); } catch {} cctvSpeechRec = null; }
@@ -1447,24 +1466,28 @@
     walkieMicBtn.addEventListener("click", async () => {
       walkieActive = !walkieActive;
       walkieMicBtn.classList.toggle("live-on", walkieActive);
+      const voiceTargets = Array.from(new Set([planetKey, "gold"]));
       if (walkieActive) {
         if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
           try { walkieStream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch {}
         }
+        await sendVoiceBroadcast(voiceTargets, `${myUsername} is speaking on planet mic`);
         const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
         if (SpeechRec) {
           walkieRec = new SpeechRec();
           walkieRec.lang = "en-IN";
           walkieRec.continuous = true;
+          walkieRec.interimResults = true;
+          let lastSpoken = "";
           walkieRec.onresult = (ev) => {
             const lastRes = ev.results[ev.results.length - 1];
-            if (lastRes && lastRes.isFinal) {
-              sendVoiceBroadcast(["gold"], `${myUsername} says: ${lastRes[0].transcript}`);
+            const phrase = lastRes && lastRes[0] ? String(lastRes[0].transcript || "").trim() : "";
+            if (phrase && phrase !== lastSpoken) {
+              lastSpoken = phrase;
+              sendVoiceBroadcast(voiceTargets, `${myUsername}: ${phrase}`);
             }
           };
           try { walkieRec.start(); } catch {}
-        } else {
-          sendVoiceBroadcast(["gold"], `Walkie talkie message from ${myUsername}`);
         }
       } else {
         if (walkieRec) { try { walkieRec.stop(); } catch {} walkieRec = null; }
@@ -1560,7 +1583,7 @@
       } else {
         friends.forEach((f) => {
           const peerState = allPlanetStates[safeKey(f.username)];
-          const isOnline = Boolean(f.online || (peerState && Date.now() - (peerState.updatedAt || 0) < 25000));
+          const isOnline = Boolean(peerState && peerState.isOnline !== false && Date.now() - Number(peerState.updatedAt || 0) < 25000);
           const row = document.createElement("div");
           row.className = "invite-friend-row";
           row.innerHTML = `
