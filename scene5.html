@@ -460,6 +460,27 @@
       pointer-events: none;
     }
 
+    .remote-outside-astro {
+      position: absolute;
+      width: 70px;
+      height: 84px;
+      transform: translate(-50%, -50%);
+      z-index: 30;
+      pointer-events: auto;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: left 0.12s linear, top 0.12s linear;
+    }
+
+    .remote-outside-astro img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      animation: astroMidairFloat 2.1s ease-in-out infinite;
+    }
+
     @keyframes astroMidairFloat {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-10px); }
@@ -480,7 +501,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      transition: left 0.2s ease, top 0.2s ease;
+      transition: left 0.14s linear, top 0.14s linear;
     }
 
     .remote-peer-ship {
@@ -1141,6 +1162,7 @@
     let starredUserKeys = new Set();
     let kickedUserKeys = new Set();
     let isPollingNow = false;
+    let lastDragBroadcastTs = 0;
     PLANET_ORDER.forEach((p) => { allPlanetChats[p.id] = []; });
 
     function applyPlanetSurface(key) {
@@ -1183,7 +1205,27 @@
     let astronautSeatedAgainForNav = false;
     let shipOffsetX = 0;
     let shipOffsetY = 0;
+    let astroLeftPct = 50;
+    let astroTopPct = 66;
     let myBubbleText = "";
+
+    function syncAstroPositionFromPct() {
+      const stageRect = planetSurfaceStage.getBoundingClientRect();
+      if (!stageRect.width || !stageRect.height) return;
+      freeAstronautActor.style.left = `${stageRect.left + (astroLeftPct / 100) * stageRect.width}px`;
+      freeAstronautActor.style.top = `${stageRect.top + (astroTopPct / 100) * stageRect.height}px`;
+    }
+
+    function updateAstroPctFromClientXY(clientX, clientY) {
+      const stageRect = planetSurfaceStage.getBoundingClientRect();
+      if (!stageRect.width || !stageRect.height) return;
+      const clampedX = Math.max(stageRect.left + 28, Math.min(stageRect.right - 28, clientX));
+      const clampedY = Math.max(stageRect.top + 70, Math.min(stageRect.bottom - 75, clientY));
+      astroLeftPct = ((clampedX - stageRect.left) / stageRect.width) * 100;
+      astroTopPct = ((clampedY - stageRect.top) / stageRect.height) * 100;
+      freeAstronautActor.style.left = `${clampedX}px`;
+      freeAstronautActor.style.top = `${clampedY}px`;
+    }
 
     const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(LIVE_ROOM_BUS) : null;
 
@@ -1224,12 +1266,14 @@
         username: myUsername,
         planet: planetKey.toLowerCase(),
         pilotFile: selectedPilot.file,
-        pilotInShip: true,
+        pilotInShip: Boolean(pilotInShip),
         isShipLanded,
         isShipDeparted: false,
         isOnline: true,
         shipOffsetX,
         shipOffsetY,
+        astroLeftPct,
+        astroTopPct,
         bubbleText: myBubbleText,
         updatedAt: Date.now()
       };
@@ -1257,6 +1301,7 @@
         freeAstronautActor.classList.remove("visible");
       } else {
         shipPilotInside.innerHTML = "";
+        syncAstroPositionFromPct();
         freeAstronautActor.classList.add("visible");
       }
     }
@@ -1345,6 +1390,10 @@
       if (!shipDragging || !shipActor.hasPointerCapture(e.pointerId)) return;
       shipOffsetX = e.clientX - shipStartX; shipOffsetY = e.clientY - shipStartY;
       applyShipTransform();
+      if (Date.now() - lastDragBroadcastTs > 110) {
+        lastDragBroadcastTs = Date.now();
+        broadcastMyState();
+      }
     });
     const stopShipDrag = (e) => {
       if (shipActor.hasPointerCapture(e.pointerId)) shipActor.releasePointerCapture(e.pointerId);
@@ -1357,8 +1406,7 @@
       pilotInShip = false; isShipDeparted = true; isLandedUnlockedBySingleTap = false;
       sideOoBtn.classList.remove("visible"); shipMenuPopover.classList.remove("open");
       const r = shipActor.getBoundingClientRect();
-      freeAstronautActor.style.left = `${r.left + r.width * 0.5}px`;
-      freeAstronautActor.style.top = `${Math.min(window.innerHeight - 110, r.top + r.height * 0.72)}px`;
+      updateAstroPctFromClientXY(r.left + r.width * 0.5, Math.min(window.innerHeight - 110, r.top + r.height * 0.72));
       syncCockpitVisual();
       shipActor.classList.remove("airborne-hover", "landed-locked");
       shipActor.classList.add("departing-sky");
@@ -1402,25 +1450,29 @@
       pilotInShip = false; aoDragModeActive = true; inBoardModeActive = false; astronautSeatedAgainForNav = false;
       cmdAO.classList.add("active-mode"); cmdIN.classList.remove("active-mode");
       const r = shipActor.getBoundingClientRect();
-      freeAstronautActor.style.left = `${r.left + r.width * 0.5}px`;
-      freeAstronautActor.style.top = `${r.top + r.height * 0.5}px`;
+      updateAstroPctFromClientXY(r.left + r.width * 0.5, r.top + r.height * 0.52);
       syncCockpitVisual(); broadcastMyState();
     });
 
     let astroDragging = false;
     shipMenuPopover.addEventListener("click", (e) => e.stopPropagation());
     freeAstronautActor.addEventListener("pointerdown", (e) => {
-      if (!aoDragModeActive && !inBoardModeActive) return;
-      astroDragging = true; freeAstronautActor.setPointerCapture(e.pointerId);
+      astroDragging = true;
+      freeAstronautActor.setPointerCapture(e.pointerId);
     });
     freeAstronautActor.addEventListener("pointermove", (e) => {
       if (!astroDragging || !freeAstronautActor.hasPointerCapture(e.pointerId)) return;
-      freeAstronautActor.style.left = `${e.clientX}px`; freeAstronautActor.style.top = `${e.clientY}px`;
+      updateAstroPctFromClientXY(e.clientX, e.clientY);
+      if (Date.now() - lastDragBroadcastTs > 95) {
+        lastDragBroadcastTs = Date.now();
+        broadcastMyState();
+      }
     });
     freeAstronautActor.addEventListener("pointerup", (e) => {
       if (freeAstronautActor.hasPointerCapture(e.pointerId)) freeAstronautActor.releasePointerCapture(e.pointerId);
       if (!astroDragging) return;
       astroDragging = false;
+      updateAstroPctFromClientXY(e.clientX, e.clientY);
       if (inBoardModeActive && !isShipDeparted) {
         const sr = shipActor.getBoundingClientRect();
         if (e.clientX >= sr.left - 28 && e.clientX <= sr.right + 28 && e.clientY >= sr.top - 28 && e.clientY <= sr.bottom + 28) {
@@ -1429,6 +1481,11 @@
           syncCockpitVisual();
         }
       }
+      broadcastMyState();
+    });
+    freeAstronautActor.addEventListener("pointercancel", (e) => {
+      if (freeAstronautActor.hasPointerCapture(e.pointerId)) freeAstronautActor.releasePointerCapture(e.pointerId);
+      astroDragging = false;
       broadcastMyState();
     });
 
@@ -1501,22 +1558,24 @@
         const uPlanet = String(u.planet || "moon").toLowerCase();
         if (uPlanet !== planetKey.toLowerCase()) return;
 
-        const item = document.createElement("div");
-        item.className = "remote-peer-item";
         const baseLeft = 24 + (idx * 50) % 54;
         const baseTop = 42 + (idx * 14) % 24;
         idx += 1;
 
-        item.style.left = `calc(${baseLeft}% + ${(u.shipOffsetX || 0) * 0.45}px)`;
-        item.style.top = `calc(${baseTop}% + ${(u.shipOffsetY || 0) * 0.45}px)`;
         const avatarFile = u.pilotFile || "astro_girl_red.png";
         const hasStar = starredUserKeys.has(uk);
+        const isOutside = u.pilotInShip === false;
+
+        const item = document.createElement("div");
+        item.className = "remote-peer-item";
+        item.style.left = `calc(${baseLeft}% + ${(u.shipOffsetX || 0) * 0.45}px)`;
+        item.style.top = `calc(${baseTop}% + ${(u.shipOffsetY || 0) * 0.45}px)`;
 
         item.innerHTML = `
-          ${hasStar ? `<div class="head-star-badge">⭐</div>` : ""}
-          ${u.bubbleText ? `<div class="remote-peer-bubble">${u.bubbleText}</div>` : ""}
+          ${hasStar && isOutside ? "" : (hasStar ? `<div class="head-star-badge">⭐</div>` : "")}
+          ${u.bubbleText && isOutside ? "" : (u.bubbleText ? `<div class="remote-peer-bubble">${u.bubbleText}</div>` : "")}
           <div class="remote-peer-ship">
-            <div class="remote-peer-cockpit"><img src="${avatarFile}?v=31" alt="${u.username}" /></div>
+            ${isOutside ? "" : `<div class="remote-peer-cockpit"><img src="${avatarFile}?v=31" alt="${u.username}" /></div>`}
             <img class="rp-img" src="Empty_spaceship.png?v=31" alt="Peer Ship" />
           </div>
           <span class="remote-peer-label">${u.username}</span>
@@ -1526,6 +1585,26 @@
           if (bombArmed) kickRemotePeerWithBombs(u, item);
         });
         remotePeersLayer.appendChild(item);
+
+        if (isOutside) {
+          const astroEl = document.createElement("div");
+          astroEl.className = "remote-outside-astro";
+          const aLeft = typeof u.astroLeftPct === "number" ? u.astroLeftPct : baseLeft;
+          const aTop = typeof u.astroTopPct === "number" ? u.astroTopPct : (baseTop + 14);
+          astroEl.style.left = `${aLeft}%`;
+          astroEl.style.top = `${aTop}%`;
+          astroEl.innerHTML = `
+            ${hasStar ? `<div class="head-star-badge">⭐</div>` : ""}
+            ${u.bubbleText ? `<div class="remote-peer-bubble">${u.bubbleText}</div>` : ""}
+            <img src="${avatarFile}?v=31" alt="${u.username}" />
+            <span class="remote-peer-label">${u.username}</span>
+          `;
+          astroEl.addEventListener("click", () => {
+            if (assignSupervisorStarToUser(u.username)) return;
+            if (bombArmed) kickRemotePeerWithBombs(u, astroEl);
+          });
+          remotePeersLayer.appendChild(astroEl);
+        }
       });
     }
 
