@@ -368,6 +368,61 @@
       justify-content: center;
     }
 
+    .planet-invite-banner {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(92vw, 370px);
+      z-index: 140;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(12, 20, 48, 0.98);
+      border: 2px solid #ffd43b;
+      border-radius: 16px;
+      padding: 12px 14px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
+    }
+
+    .planet-invite-banner.open { display: flex; }
+
+    .planet-invite-msg {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #fef08a;
+      text-align: center;
+    }
+
+    .planet-invite-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .inv-yes-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 10px;
+      border: 2px solid #14182b;
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      color: #052e16;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .inv-no-btn {
+      flex: 1;
+      padding: 8px;
+      border-radius: 10px;
+      border: 2px solid #14182b;
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
     @keyframes airFloatLoop {
       0%, 100% { transform: translateY(0px); }
       50% { transform: translateY(-12px); }
@@ -872,6 +927,14 @@
   <canvas id="fxCanvas"></canvas>
   <div class="alarm-flash-banner" id="alarmFlashBanner">🚨 EMERGENCY ALERT ACTIVE 🚨</div>
 
+  <div class="planet-invite-banner" id="planetInviteBanner">
+    <div class="planet-invite-msg" id="planetInviteMsg">Gold planet invitation</div>
+    <div class="planet-invite-actions">
+      <button type="button" class="inv-yes-btn" id="inviteYesBtn">YES</button>
+      <button type="button" class="inv-no-btn" id="inviteNoBtn">NO</button>
+    </div>
+  </div>
+
   <div class="planet-surface-stage" id="planetSurfaceStage">
     <div class="planet-top-bar">
       <button type="button" class="nav-btn" id="spaceBtn">SPACE</button>
@@ -1063,13 +1126,18 @@
     const spaceBtn = document.getElementById("spaceBtn");
     const homeBtn = document.getElementById("homeBtn");
     const myHeadStarBadge = document.getElementById("myHeadStarBadge");
+    const planetInviteBanner = document.getElementById("planetInviteBanner");
+    const planetInviteMsg = document.getElementById("planetInviteMsg");
 
     let allPlanetStates = {};
     let allPlanetChats = {};
     let seenPlanetChatKeys = new Set();
     let lastPlayedVoiceTs = Date.now() - 2000;
+    let lastHandledInviteTs = 0;
+    let pendingInviteObj = null;
     let supervisorAssignMode = false;
     let starredUserKeys = new Set();
+    let kickedUserKeys = new Set();
     let isPollingNow = false;
     PLANET_ORDER.forEach((p) => { allPlanetChats[p.id] = []; });
 
@@ -1221,6 +1289,12 @@
     });
 
     async function kickRemotePeerWithBombs(peerObj, targetEl) {
+      const targetKey = safeKey(peerObj.username);
+      kickedUserKeys.add(targetKey);
+      delete allPlanetStates[targetKey];
+      renderRemotePeersOnPlanet();
+      if (cctvModal.classList.contains("open")) renderCctvPlanetView();
+
       const rect = targetEl.getBoundingClientRect();
       const tx = rect.left + rect.width * 0.5;
       const ty = rect.top + rect.height * 0.5;
@@ -1238,19 +1312,22 @@
         }, i * 130);
       }
 
-      setTimeout(async () => {
-        bombArmed = false;
-        bombTriggerBtn.classList.remove("armed");
-        const kickMsg = { type: "kick_to_scene1", target: safeKey(peerObj.username), ts: Date.now() };
-        localStorage.setItem(`gs_kick_${safeKey(peerObj.username)}`, JSON.stringify(kickMsg));
-        if (bc) bc.postMessage(kickMsg);
-        const { url, auth } = getFirebaseConfig();
-        try {
-          await fetch(`${url}/kicks/${safeKey(peerObj.username)}.json${auth}`, {
+      bombArmed = false;
+      bombTriggerBtn.classList.remove("armed");
+      const kickMsg = { type: "kick_to_scene1", target: targetKey, ts: Date.now() };
+      localStorage.setItem(`gs_kick_${targetKey}`, JSON.stringify(kickMsg));
+      if (bc) bc.postMessage(kickMsg);
+      const { url, auth } = getFirebaseConfig();
+      try {
+        await Promise.all([
+          fetch(`${url}/kicks/${targetKey}.json${auth}`, {
             method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(kickMsg)
-          });
-        } catch {}
-      }, 1150);
+          }),
+          fetch(`${url}/planet_live_state/${targetKey}.json${auth}`, {
+            method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ isOnline: false, isShipDeparted: true, updatedAt: 0 })
+          })
+        ]);
+      } catch {}
     }
 
     let shipDragging = false, shipStartX = 0, shipStartY = 0;
@@ -1418,10 +1495,11 @@
       let idx = 0;
       Object.values(allPlanetStates).forEach((u) => {
         if (!u || !u.username) return;
-        if (safeKey(u.username) === safeKey(myUsername)) return;
+        const uk = safeKey(u.username);
+        if (uk === safeKey(myUsername) || kickedUserKeys.has(uk)) return;
         const uPlanet = String(u.planet || "moon").toLowerCase();
         if (uPlanet !== planetKey.toLowerCase()) return;
-        if (u.isOnline === false) return;
+        if (u.isOnline === false || u.isShipDeparted) return;
         if (u.updatedAt && Date.now() - Number(u.updatedAt) > 120000) return;
 
         const item = document.createElement("div");
@@ -1433,7 +1511,7 @@
         item.style.left = `calc(${baseLeft}% + ${(u.shipOffsetX || 0) * 0.45}px)`;
         item.style.top = `calc(${baseTop}% + ${(u.shipOffsetY || 0) * 0.45}px)`;
         const avatarFile = u.pilotFile || "astro_cyan.png";
-        const hasStar = starredUserKeys.has(safeKey(u.username));
+        const hasStar = starredUserKeys.has(uk);
 
         item.innerHTML = `
           ${hasStar ? `<div class="head-star-badge">⭐</div>` : ""}
@@ -1502,25 +1580,94 @@
       if (cctvModal.classList.contains("open")) renderCctvPlanetView();
     }
 
+    function showIncomingPlanetInvite(inv) {
+      if (!inv || !inv.fromUsername) return;
+      if (safeKey(inv.toUsername) !== safeKey(myUsername)) return;
+      if (Number(inv.ts || 0) <= lastHandledInviteTs) return;
+      lastHandledInviteTs = Number(inv.ts || Date.now());
+      pendingInviteObj = inv;
+      planetInviteMsg.textContent = `${inv.fromUsername} ne aapko ${inv.targetPlanetName || "Gold"} planet par invite kiya hai!`;
+      planetInviteBanner.classList.add("open");
+    }
+
+    document.getElementById("inviteYesBtn").addEventListener("click", async () => {
+      const targetP = (pendingInviteObj && pendingInviteObj.targetPlanet) || "gold";
+      planetInviteBanner.classList.remove("open");
+      pendingInviteObj = null;
+      const { url, auth } = getFirebaseConfig();
+      try { await fetch(`${url}/planet_invites/${safeKey(myUsername)}.json${auth}`, { method: "DELETE" }); } catch {}
+      localStorage.setItem("gs_active_planet", JSON.stringify({ id: targetP, ...(PLANET_META[targetP] || PLANET_META.gold) }));
+      window.location.href = `scene5.html?planet=${encodeURIComponent(targetP)}`;
+    });
+
+    document.getElementById("inviteNoBtn").addEventListener("click", async () => {
+      const inv = pendingInviteObj;
+      planetInviteBanner.classList.remove("open");
+      pendingInviteObj = null;
+      const { url, auth } = getFirebaseConfig();
+      try { await fetch(`${url}/planet_invites/${safeKey(myUsername)}.json${auth}`, { method: "DELETE" }); } catch {}
+      if (inv && inv.fromUsername) {
+        const rejectMsg = {
+          sender: myUsername,
+          targets: ["gold"],
+          text: "The user Reject your invitation",
+          emergencyAlert: false,
+          ts: Date.now()
+        };
+        if (bc) bc.postMessage({ type: "voice_announce", ...rejectMsg });
+        try {
+          await Promise.all([
+            fetch(`${url}/voice_announcements.json${auth}`, {
+              method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(rejectMsg)
+            }),
+            fetch(`${url}/planet_chats/gold.json${auth}`, {
+              method: "POST", headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ from: myUsername, text: "The user Reject your invitation", ts: Date.now() })
+            })
+          ]);
+        } catch {}
+      }
+    });
+
     async function pollLivePlanetRoom() {
       if (isPollingNow) return;
       isPollingNow = true;
       try {
-        const [stateRes, starRes, chatRes, voiceRes, kickRes] = await Promise.all([
+        const [stateRes, starRes, chatRes, voiceRes, kickRes, invRes] = await Promise.all([
           fetch(rtdbUrl("/planet_live_state")).catch(() => null),
           fetch(rtdbUrl("/supervisor_stars")).catch(() => null),
           fetch(rtdbUrl("/planet_chats")).catch(() => null),
           fetch(rtdbUrl("/voice_announcements")).catch(() => null),
-          fetch(rtdbUrl(`/kicks/${safeKey(myUsername)}`)).catch(() => null)
+          fetch(rtdbUrl(`/kicks/${safeKey(myUsername)}`)).catch(() => null),
+          fetch(rtdbUrl(`/planet_invites/${safeKey(myUsername)}`)).catch(() => null)
         ]);
+
+        if (kickRes && kickRes.ok) {
+          const kData = await kickRes.json();
+          if (kData && kData.target === safeKey(myUsername) && Date.now() - Number(kData.ts || 0) < 30000) {
+            const { url, auth } = getFirebaseConfig();
+            await fetch(`${url}/kicks/${safeKey(myUsername)}.json${auth}`, { method: "DELETE" });
+            window.location.href = "index.html";
+            return;
+          }
+        }
 
         if (stateRes && stateRes.ok) {
           const remoteStates = await stateRes.json();
           allPlanetStates = {};
           if (remoteStates && typeof remoteStates === "object") {
             Object.entries(remoteStates).forEach(([rk, rv]) => {
-              if (rv && rv.username) allPlanetStates[rk] = rv;
+              if (rv && rv.username && !kickedUserKeys.has(safeKey(rk)) && rv.isOnline !== false && !rv.isShipDeparted) {
+                allPlanetStates[rk] = rv;
+              }
             });
+          }
+        }
+
+        if (invRes && invRes.ok) {
+          const invData = await invRes.json();
+          if (invData && invData.fromUsername && Date.now() - Number(invData.ts || 0) < 45000) {
+            showIncomingPlanetInvite(invData);
           }
         }
 
@@ -1576,15 +1723,6 @@
           }
         }
 
-        if (kickRes && kickRes.ok) {
-          const kData = await kickRes.json();
-          if (kData && kData.target === safeKey(myUsername) && Date.now() - (kData.ts || 0) < 15000) {
-            const { url, auth } = getFirebaseConfig();
-            await fetch(`${url}/kicks/${safeKey(myUsername)}.json${auth}`, { method: "DELETE" });
-            window.location.href = "index.html";
-          }
-        }
-
         renderRemotePeersOnPlanet();
         if (cctvModal.classList.contains("open")) renderCctvPlanetView();
       } finally {
@@ -1606,6 +1744,8 @@
             positionAndShowBubble(d.line);
           }
           if (cctvModal.classList.contains("open")) renderCctvPlanetView();
+        } else if (d.type === "planet_invite") {
+          showIncomingPlanetInvite(d);
         } else if (d.type === "supervisor_star") {
           if (d.clearAll) starredUserKeys.clear();
           else if (d.target && d.active) starredUserKeys.add(safeKey(d.target));
@@ -1681,7 +1821,7 @@
       cctvChatInput.placeholder = `Message for ${p.name} (${myUsername})...`;
 
       const occupants = Object.values(allPlanetStates).filter(
-        (u) => u && String(u.planet || "").toLowerCase() === p.id && u.isOnline !== false && (!u.updatedAt || Date.now() - Number(u.updatedAt) < 120000)
+        (u) => u && !kickedUserKeys.has(safeKey(u.username)) && String(u.planet || "").toLowerCase() === p.id && u.isOnline !== false && !u.isShipDeparted && (!u.updatedAt || Date.now() - Number(u.updatedAt) < 120000)
       );
       cctvLiveOccupants.innerHTML = occupants.length
         ? occupants.map((u) => {
@@ -1868,6 +2008,30 @@
     });
 
     const inviteModal = document.getElementById("inviteModal"), inviteFriendsContainer = document.getElementById("inviteFriendsContainer");
+    let allowCrossPlanetInvite = false;
+
+    async function sendPlanetInviteToFriend(friendUsername) {
+      const targetPlanet = allowCrossPlanetInvite ? "gold" : planetKey;
+      const targetPlanetName = (PLANET_META[targetPlanet] || PLANET_META.gold).name;
+      const invPayload = {
+        fromUsername: myUsername,
+        toUsername: friendUsername,
+        targetPlanet,
+        targetPlanetName,
+        ts: Date.now()
+      };
+      if (bc) bc.postMessage({ type: "planet_invite", ...invPayload });
+      const { url, auth } = getFirebaseConfig();
+      try {
+        await fetch(`${url}/planet_invites/${safeKey(friendUsername)}.json${auth}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(invPayload)
+        });
+      } catch {}
+      alert(`Invite sent to ${friendUsername} for ${targetPlanetName} planet!`);
+    }
+
     function openInviteList() {
       const friends = (activeAccountRec && Array.isArray(activeAccountRec.friends)) ? activeAccountRec.friends : [];
       inviteFriendsContainer.innerHTML = "";
@@ -1877,7 +2041,10 @@
       } else {
         friends.forEach((f) => {
           const peerState = allPlanetStates[safeKey(f.username)];
-          const isOnline = Boolean(peerState && peerState.isOnline !== false && Date.now() - Number(peerState.updatedAt || 0) < 25000);
+          const isOnline = Boolean(peerState && peerState.isOnline !== false && !peerState.isShipDeparted && Date.now() - Number(peerState.updatedAt || 0) < 120000);
+          const peerPlanetName = peerState && PLANET_META[String(peerState.planet || "").toLowerCase()]
+            ? PLANET_META[String(peerState.planet || "").toLowerCase()].name
+            : pName;
           const row = document.createElement("div");
           row.className = "invite-friend-row";
           row.innerHTML = `
@@ -1885,20 +2052,27 @@
               <span class="glow-dot ${isOnline ? "glow-green" : "glow-red"}"></span>
               <div>
                 <div style="font-size:12.5px; font-weight:800;">${f.username}</div>
-                <div style="font-size:10px; color:#94a3b8;">${isOnline ? `Online • ${pName}` : "Offline"}</div>
+                <div style="font-size:10px; color:#94a3b8;">${isOnline ? `Online • ${peerPlanetName}` : "Offline"}</div>
               </div>
             </div>
             ${isOnline ? `<button type="button" class="invite-action-mini">Invite</button>` : ""}
           `;
           const invBtn = row.querySelector(".invite-action-mini");
-          if (invBtn) invBtn.addEventListener("click", () => alert(`Invite sent to ${f.username}: "Come in ${pName}"`));
+          if (invBtn) invBtn.addEventListener("click", () => sendPlanetInviteToFriend(f.username));
           inviteFriendsContainer.appendChild(row);
         });
       }
       inviteModal.classList.add("open");
     }
-    document.getElementById("inviteOpenBtn").addEventListener("click", openInviteList);
-    document.getElementById("admInviteBtn").addEventListener("click", openInviteList);
+
+    document.getElementById("inviteOpenBtn").addEventListener("click", () => {
+      allowCrossPlanetInvite = false;
+      openInviteList();
+    });
+    document.getElementById("admInviteBtn").addEventListener("click", () => {
+      allowCrossPlanetInvite = true;
+      openInviteList();
+    });
     document.getElementById("closeInviteModalBtn").addEventListener("click", () => inviteModal.classList.remove("open"));
 
     function flyShipWithAstronautTo(targetUrl) {
