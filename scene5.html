@@ -279,6 +279,14 @@
       justify-content: center;
     }
 
+    .head-star-badge {
+      font-size: 20px;
+      line-height: 1;
+      text-shadow: 0 0 10px rgba(255, 212, 59, 0.95);
+      margin-bottom: 2px;
+      pointer-events: none;
+    }
+
     .ship-inner img.ship-art {
       position: relative;
       width: 100%;
@@ -416,7 +424,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      transition: left 0.35s ease, top 0.35s ease;
+      transition: left 0.25s ease, top 0.25s ease;
     }
 
     .remote-peer-ship {
@@ -695,6 +703,7 @@
       border-radius: 12px;
       padding: 6px 8px;
       min-width: 96px;
+      cursor: pointer;
     }
 
     .cctv-mini-ship {
@@ -890,6 +899,7 @@
 
     <div class="ship-actor airborne-hover" id="shipActor">
       <div class="ship-inner">
+        <div class="head-star-badge" id="myHeadStarBadge" style="display:none;">⭐</div>
         <div class="ship-pilot-inside" id="shipPilotInside"></div>
         <img class="ship-art" src="Empty_spaceship.png?v=31" alt="Spaceship" />
         <div class="active-pilot-label" id="activePilotLabel">Astronaut</div>
@@ -1045,11 +1055,14 @@
     const sideRecallBtn = document.getElementById("sideRecallBtn");
     const spaceBtn = document.getElementById("spaceBtn");
     const homeBtn = document.getElementById("homeBtn");
+    const myHeadStarBadge = document.getElementById("myHeadStarBadge");
 
     let allPlanetStates = {};
     let allPlanetChats = {};
     let seenPlanetChatKeys = new Set();
     let lastPlayedVoiceTs = 0;
+    let supervisorAssignMode = false;
+    let starredUserKeys = new Set();
     PLANET_ORDER.forEach((p) => { allPlanetChats[p.id] = []; });
 
     function applyPlanetSurface(key) {
@@ -1096,6 +1109,38 @@
 
     const bc = typeof BroadcastChannel !== "undefined" ? new BroadcastChannel(LIVE_ROOM_BUS) : null;
 
+    function refreshSupervisorStarUI() {
+      myHeadStarBadge.style.display = starredUserKeys.has(safeKey(myUsername)) ? "block" : "none";
+      renderRemotePeersOnPlanet();
+      if (cctvModal.classList.contains("open")) renderCctvPlanetView();
+    }
+
+    function assignSupervisorStarToUser(targetUsername) {
+      if (!supervisorAssignMode) return false;
+      const tk = safeKey(targetUsername);
+      if (!tk) return false;
+      starredUserKeys.add(tk);
+      if (bc) bc.postMessage({ type: "supervisor_star", target: tk, active: true, ts: Date.now() });
+      const { url, auth } = getFirebaseConfig();
+      fetch(`${url}/supervisor_stars/${tk}.json${auth}`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ active: true, ts: Date.now() })
+      }).catch(() => {});
+      refreshSupervisorStarUI();
+      return true;
+    }
+
+    function clearAllSupervisorStars() {
+      supervisorAssignMode = false;
+      admSupervisorBtn.classList.remove("active-toggle");
+      starredUserKeys.clear();
+      if (bc) bc.postMessage({ type: "supervisor_star", clearAll: true, ts: Date.now() });
+      const { url, auth } = getFirebaseConfig();
+      fetch(`${url}/supervisor_stars.json${auth}`, { method: "DELETE" }).catch(() => {});
+      refreshSupervisorStarUI();
+    }
+
     function buildMyStateObj() {
       return {
         username: myUsername,
@@ -1127,7 +1172,6 @@
           body: JSON.stringify(st)
         });
       } catch {}
-      renderRemotePeersOnPlanet();
     }
 
     function syncCockpitVisual() {
@@ -1256,6 +1300,7 @@
 
     let lastTapTime = 0;
     shipActor.addEventListener("click", () => {
+      if (assignSupervisorStarToUser(myUsername)) return;
       if (isShipDeparted) { sideRecallBtn.classList.add("visible"); return; }
       if (isShipLanded) { isLandedUnlockedBySingleTap = true; sideOoBtn.classList.add("visible"); return; }
       const now = Date.now();
@@ -1332,6 +1377,7 @@
       if (pId === planetKey) {
         positionAndShowBubble(line);
       }
+      if (cctvModal.classList.contains("open")) renderCctvPlanetView();
 
       if (bc) bc.postMessage({ type: "chat", planet: pId, from: myUsername, text: msgText, line, ts: Date.now() });
       const { url, auth } = getFirebaseConfig();
@@ -1342,8 +1388,6 @@
           body: JSON.stringify({ from: myUsername, text: msgText, ts: Date.now() })
         });
       } catch {}
-      await broadcastMyState();
-      if (cctvModal.classList.contains("open")) renderCctvPlanetView();
     }
 
     const planetChatInput = document.getElementById("planetChatInput");
@@ -1383,8 +1427,10 @@
         item.style.left = `calc(${baseLeft}% + ${(u.shipOffsetX || 0) * 0.45}px)`;
         item.style.top = `calc(${baseTop}% + ${(u.shipOffsetY || 0) * 0.45}px)`;
         const avatarFile = u.pilotFile || "astro_cyan.png";
+        const hasStar = starredUserKeys.has(safeKey(u.username));
 
         item.innerHTML = `
+          ${hasStar ? `<div class="head-star-badge">⭐</div>` : ""}
           ${u.bubbleText ? `<div class="remote-peer-bubble">${u.bubbleText}</div>` : ""}
           <div class="remote-peer-ship">
             <div class="remote-peer-cockpit"><img src="${avatarFile}?v=31" alt="${u.username}" /></div>
@@ -1393,6 +1439,7 @@
           <span class="remote-peer-label">${u.username}</span>
         `;
         item.addEventListener("click", () => {
+          if (assignSupervisorStarToUser(u.username)) return;
           if (bombArmed) kickRemotePeerWithBombs(u, item);
         });
         remotePeersLayer.appendChild(item);
@@ -1403,18 +1450,18 @@
     function playEmergencyAlertSound() {
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const pulses = [0, 0.28, 0.56, 0.84];
+        const pulses = [0, 0.25, 0.5, 0.75];
         pulses.forEach((offset) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = "sawtooth";
-          osc.frequency.setValueAtTime(880, audioCtx.currentTime + offset);
-          osc.frequency.linearRampToValueAtTime(520, audioCtx.currentTime + offset + 0.22);
-          gain.gain.setValueAtTime(0.28, audioCtx.currentTime + offset);
+          osc.frequency.setValueAtTime(920, audioCtx.currentTime + offset);
+          osc.frequency.linearRampToValueAtTime(540, audioCtx.currentTime + offset + 0.2);
+          gain.gain.setValueAtTime(0.35, audioCtx.currentTime + offset);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
           osc.start(audioCtx.currentTime + offset);
-          osc.stop(audioCtx.currentTime + offset + 0.24);
+          osc.stop(audioCtx.currentTime + offset + 0.22);
         });
       } catch {}
     }
@@ -1440,7 +1487,7 @@
           const utter = new SpeechSynthesisUtterance(spokenMsg);
           utter.lang = "en-US";
           utter.volume = 1.0;
-          utter.rate = 1.0;
+          utter.rate = 1.05;
           window.speechSynthesis.speak(utter);
         }
       } catch {}
@@ -1464,6 +1511,20 @@
       } catch {}
 
       try {
+        const sRes = await fetch(`${url}/supervisor_stars.json${auth}`);
+        if (sRes.ok) {
+          const sData = await sRes.json();
+          starredUserKeys = new Set();
+          if (sData && typeof sData === "object") {
+            Object.entries(sData).forEach(([sk, sv]) => {
+              if (sv && sv.active) starredUserKeys.add(safeKey(sk));
+            });
+          }
+          myHeadStarBadge.style.display = starredUserKeys.has(safeKey(myUsername)) ? "block" : "none";
+        }
+      } catch {}
+
+      try {
         const cRes = await fetch(`${url}/planet_chats.json${auth}`);
         if (cRes.ok) {
           const allChatsData = await cRes.json();
@@ -1478,7 +1539,7 @@
                     const uniqueMsgId = `${p.id}_${mk}`;
                     if (!seenPlanetChatKeys.has(uniqueMsgId)) {
                       seenPlanetChatKeys.add(uniqueMsgId);
-                      if (m && m.text && safeKey(m.from) !== safeKey(myUsername) && Date.now() - Number(m.ts || 0) < 25000) {
+                      if (m && m.text && safeKey(m.from) !== safeKey(myUsername) && Date.now() - Number(m.ts || 0) < 35000) {
                         positionAndShowBubble(`${m.from}: ${m.text}`);
                       }
                     }
@@ -1499,7 +1560,7 @@
           if (vData && typeof vData === "object") {
             const items = Object.values(vData).sort((a, b) => (a.ts || 0) - (b.ts || 0));
             const latest = items[items.length - 1];
-            if (latest && Number(latest.ts) > lastPlayedVoiceTs && (Date.now() - Number(latest.ts)) < 35000) {
+            if (latest && Number(latest.ts) > lastPlayedVoiceTs && (Date.now() - Number(latest.ts)) < 45000) {
               lastPlayedVoiceTs = Number(latest.ts);
               const targetsLower = Array.isArray(latest.targets) ? latest.targets.map((t) => String(t).toLowerCase()) : [];
               if (targetsLower.includes(planetKey.toLowerCase()) && safeKey(latest.sender) !== safeKey(myUsername)) {
@@ -1539,6 +1600,10 @@
             positionAndShowBubble(d.line);
           }
           if (cctvModal.classList.contains("open")) renderCctvPlanetView();
+        } else if (d.type === "supervisor_star") {
+          if (d.clearAll) starredUserKeys.clear();
+          else if (d.target && d.active) starredUserKeys.add(safeKey(d.target));
+          refreshSupervisorStarUI();
         } else if (d.type === "kick_to_scene1" && d.target === safeKey(myUsername)) {
           window.location.href = "index.html";
         } else if (d.type === "voice_announce" && Array.isArray(d.targets) && d.targets.map((t) => String(t).toLowerCase()).includes(planetKey.toLowerCase())) {
@@ -1586,16 +1651,16 @@
         itemBtn.type = "button";
         itemBtn.className = "cctv-preset-item";
         itemBtn.textContent = `${idx + 1}. ${lineText}`;
-        itemBtn.addEventListener("click", async () => {
+        itemBtn.addEventListener("click", () => {
           cctvPresetDropdown.classList.remove("open");
           const activeCctvPlanet = PLANET_ORDER[cctvIndex] ? PLANET_ORDER[cctvIndex].id : planetKey;
           const targets = PLANET_ORDER.filter((p) => cctvPlanetMicState[p.id]).map((p) => p.id);
           if (!targets.includes(activeCctvPlanet)) targets.push(activeCctvPlanet);
           playEmergencyAlertSound();
-          await sendVoiceBroadcast(targets, lineText, true);
           if (targets.includes(planetKey)) {
             positionAndShowBubble(`🚨 ${lineText}`);
           }
+          sendVoiceBroadcast(targets, lineText, true);
         });
         cctvPresetDropdown.appendChild(itemBtn);
       });
@@ -1617,8 +1682,10 @@
             const avatarFile = u.pilotFile || "astro_cyan.png";
             const ox = Math.round(Number(u.shipOffsetX || 0));
             const oy = Math.round(Number(u.shipOffsetY || 0));
+            const hasStar = starredUserKeys.has(safeKey(u.username));
             return `
-              <div class="cctv-peer-card" style="transform: translate(${Math.max(-28, Math.min(28, ox * 0.15))}px, ${Math.max(-18, Math.min(18, oy * 0.12))}px);">
+              <div class="cctv-peer-card" data-peer-user="${u.username}" style="transform: translate(${Math.max(-28, Math.min(28, ox * 0.15))}px, ${Math.max(-18, Math.min(18, oy * 0.12))}px);">
+                ${hasStar ? `<div class="head-star-badge">⭐</div>` : ""}
                 <div class="cctv-mini-ship">
                   <div class="cctv-mini-pilot"><img src="${avatarFile}?v=31" alt="${u.username}" /></div>
                   <img class="c-ship" src="Empty_spaceship.png?v=31" alt="Ship" />
@@ -1629,6 +1696,12 @@
             `;
           }).join("")
         : `<div class="cctv-peer-card"><span class="cctv-peer-name">No active astronaut on ${p.name}</span></div>`;
+
+      cctvLiveOccupants.querySelectorAll(".cctv-peer-card[data-peer-user]").forEach((card) => {
+        card.addEventListener("click", () => {
+          assignSupervisorStarToUser(card.dataset.peerUser);
+        });
+      });
 
       const msgs = allPlanetChats[p.id] || [];
       cctvChatFeed.innerHTML = msgs.length
@@ -1736,9 +1809,13 @@
     admSupervisorBtn.addEventListener("click", () => {
       const now = Date.now();
       if (now - lastSupTap < 360) {
-        admSupervisorBtn.classList.toggle("active-toggle");
+        supervisorAssignMode = true;
+        admSupervisorBtn.classList.add("active-toggle");
         lastSupTap = 0;
-      } else { lastSupTap = now; }
+      } else {
+        lastSupTap = now;
+        clearAllSupervisorStars();
+      }
     });
 
     const fxCanvas = document.getElementById("fxCanvas"), fxCtx = fxCanvas.getContext("2d");
@@ -1835,9 +1912,11 @@
     broadcastMyState();
     pollLivePlanetRoom();
     setInterval(() => {
-      broadcastMyState();
       pollLivePlanetRoom();
-    }, 1500);
+    }, 500);
+    setInterval(() => {
+      broadcastMyState();
+    }, 2000);
   </script>
 </body>
 </html>
