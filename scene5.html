@@ -275,6 +275,7 @@
       width: 100%;
       height: 100%;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
     }
@@ -424,7 +425,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      transition: left 0.25s ease, top 0.25s ease;
+      transition: left 0.2s ease, top 0.2s ease;
     }
 
     .remote-peer-ship {
@@ -1029,6 +1030,12 @@
       }
     }
 
+    function rtdbUrl(path) {
+      const { url, auth } = getFirebaseConfig();
+      const sep = auth ? "&" : "?";
+      return `${url}${path}.json${auth}${sep}t=${Date.now()}`;
+    }
+
     let db = {};
     try { db = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}"); } catch { db = {}; }
     const activeEmail = localStorage.getItem(ACTIVE_EMAIL_KEY) || "";
@@ -1060,9 +1067,10 @@
     let allPlanetStates = {};
     let allPlanetChats = {};
     let seenPlanetChatKeys = new Set();
-    let lastPlayedVoiceTs = 0;
+    let lastPlayedVoiceTs = Date.now() - 2000;
     let supervisorAssignMode = false;
     let starredUserKeys = new Set();
+    let isPollingNow = false;
     PLANET_ORDER.forEach((p) => { allPlanetChats[p.id] = []; });
 
     function applyPlanetSurface(key) {
@@ -1381,30 +1389,28 @@
 
       if (bc) bc.postMessage({ type: "chat", planet: pId, from: myUsername, text: msgText, line, ts: Date.now() });
       const { url, auth } = getFirebaseConfig();
-      try {
-        await fetch(`${url}/planet_chats/${pId}.json${auth}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ from: myUsername, text: msgText, ts: Date.now() })
-        });
-      } catch {}
+      fetch(`${url}/planet_chats/${pId}.json${auth}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ from: myUsername, text: msgText, ts: Date.now() })
+      }).then(() => pollLivePlanetRoom()).catch(() => {});
     }
 
     const planetChatInput = document.getElementById("planetChatInput");
-    document.getElementById("planetChatSendBtn").addEventListener("click", async () => {
+    document.getElementById("planetChatSendBtn").addEventListener("click", () => {
       const txt = planetChatInput.value.trim();
       if (!txt) return;
       planetChatInput.value = "";
-      await sendMessageToPlanet(planetKey, txt);
+      sendMessageToPlanet(planetKey, txt);
     });
 
     const cctvChatInput = document.getElementById("cctvChatInput");
-    document.getElementById("cctvChatSendBtn").addEventListener("click", async () => {
+    document.getElementById("cctvChatSendBtn").addEventListener("click", () => {
       const txt = cctvChatInput.value.trim();
       if (!txt) return;
       cctvChatInput.value = "";
       const selectedCctvPlanet = (PLANET_ORDER[cctvIndex] && PLANET_ORDER[cctvIndex].id) || planetKey;
-      await sendMessageToPlanet(selectedCctvPlanet, txt);
+      sendMessageToPlanet(selectedCctvPlanet, txt);
     });
 
     function renderRemotePeersOnPlanet() {
@@ -1450,18 +1456,19 @@
     function playEmergencyAlertSound() {
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const pulses = [0, 0.25, 0.5, 0.75];
+        if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+        const pulses = [0, 0.22, 0.44, 0.66];
         pulses.forEach((offset) => {
           const osc = audioCtx.createOscillator();
           const gain = audioCtx.createGain();
           osc.type = "sawtooth";
           osc.frequency.setValueAtTime(920, audioCtx.currentTime + offset);
-          osc.frequency.linearRampToValueAtTime(540, audioCtx.currentTime + offset + 0.2);
+          osc.frequency.linearRampToValueAtTime(540, audioCtx.currentTime + offset + 0.18);
           gain.gain.setValueAtTime(0.35, audioCtx.currentTime + offset);
           osc.connect(gain);
           gain.connect(audioCtx.destination);
           osc.start(audioCtx.currentTime + offset);
-          osc.stop(audioCtx.currentTime + offset + 0.22);
+          osc.stop(audioCtx.currentTime + offset + 0.2);
         });
       } catch {}
     }
@@ -1487,7 +1494,7 @@
           const utter = new SpeechSynthesisUtterance(spokenMsg);
           utter.lang = "en-US";
           utter.volume = 1.0;
-          utter.rate = 1.05;
+          utter.rate = 1.08;
           window.speechSynthesis.speak(utter);
         }
       } catch {}
@@ -1496,11 +1503,19 @@
     }
 
     async function pollLivePlanetRoom() {
-      const { url, auth } = getFirebaseConfig();
+      if (isPollingNow) return;
+      isPollingNow = true;
       try {
-        const res = await fetch(`${url}/planet_live_state.json${auth}`);
-        if (res.ok) {
-          const remoteStates = await res.json();
+        const [stateRes, starRes, chatRes, voiceRes, kickRes] = await Promise.all([
+          fetch(rtdbUrl("/planet_live_state")).catch(() => null),
+          fetch(rtdbUrl("/supervisor_stars")).catch(() => null),
+          fetch(rtdbUrl("/planet_chats")).catch(() => null),
+          fetch(rtdbUrl("/voice_announcements")).catch(() => null),
+          fetch(rtdbUrl(`/kicks/${safeKey(myUsername)}`)).catch(() => null)
+        ]);
+
+        if (stateRes && stateRes.ok) {
+          const remoteStates = await stateRes.json();
           allPlanetStates = {};
           if (remoteStates && typeof remoteStates === "object") {
             Object.entries(remoteStates).forEach(([rk, rv]) => {
@@ -1508,12 +1523,9 @@
             });
           }
         }
-      } catch {}
 
-      try {
-        const sRes = await fetch(`${url}/supervisor_stars.json${auth}`);
-        if (sRes.ok) {
-          const sData = await sRes.json();
+        if (starRes && starRes.ok) {
+          const sData = await starRes.json();
           starredUserKeys = new Set();
           if (sData && typeof sData === "object") {
             Object.entries(sData).forEach(([sk, sv]) => {
@@ -1522,12 +1534,9 @@
           }
           myHeadStarBadge.style.display = starredUserKeys.has(safeKey(myUsername)) ? "block" : "none";
         }
-      } catch {}
 
-      try {
-        const cRes = await fetch(`${url}/planet_chats.json${auth}`);
-        if (cRes.ok) {
-          const allChatsData = await cRes.json();
+        if (chatRes && chatRes.ok) {
+          const allChatsData = await chatRes.json();
           if (allChatsData && typeof allChatsData === "object") {
             PLANET_ORDER.forEach((p) => {
               const pObj = allChatsData[p.id];
@@ -1539,7 +1548,7 @@
                     const uniqueMsgId = `${p.id}_${mk}`;
                     if (!seenPlanetChatKeys.has(uniqueMsgId)) {
                       seenPlanetChatKeys.add(uniqueMsgId);
-                      if (m && m.text && safeKey(m.from) !== safeKey(myUsername) && Date.now() - Number(m.ts || 0) < 35000) {
+                      if (m && m.text && safeKey(m.from) !== safeKey(myUsername) && Date.now() - Number(m.ts || 0) < 60000) {
                         positionAndShowBubble(`${m.from}: ${m.text}`);
                       }
                     }
@@ -1551,16 +1560,13 @@
             });
           }
         }
-      } catch {}
 
-      try {
-        const vRes = await fetch(`${url}/voice_announcements.json${auth}`);
-        if (vRes.ok) {
-          const vData = await vRes.json();
+        if (voiceRes && voiceRes.ok) {
+          const vData = await voiceRes.json();
           if (vData && typeof vData === "object") {
             const items = Object.values(vData).sort((a, b) => (a.ts || 0) - (b.ts || 0));
             const latest = items[items.length - 1];
-            if (latest && Number(latest.ts) > lastPlayedVoiceTs && (Date.now() - Number(latest.ts)) < 45000) {
+            if (latest && Number(latest.ts) > lastPlayedVoiceTs && (Date.now() - Number(latest.ts)) < 60000) {
               lastPlayedVoiceTs = Number(latest.ts);
               const targetsLower = Array.isArray(latest.targets) ? latest.targets.map((t) => String(t).toLowerCase()) : [];
               if (targetsLower.includes(planetKey.toLowerCase()) && safeKey(latest.sender) !== safeKey(myUsername)) {
@@ -1569,21 +1575,21 @@
             }
           }
         }
-      } catch {}
 
-      try {
-        const kRes = await fetch(`${url}/kicks/${safeKey(myUsername)}.json${auth}`);
-        if (kRes.ok) {
-          const kData = await kRes.json();
+        if (kickRes && kickRes.ok) {
+          const kData = await kickRes.json();
           if (kData && kData.target === safeKey(myUsername) && Date.now() - (kData.ts || 0) < 15000) {
+            const { url, auth } = getFirebaseConfig();
             await fetch(`${url}/kicks/${safeKey(myUsername)}.json${auth}`, { method: "DELETE" });
             window.location.href = "index.html";
           }
         }
-      } catch {}
 
-      renderRemotePeersOnPlanet();
-      if (cctvModal.classList.contains("open")) renderCctvPlanetView();
+        renderRemotePeersOnPlanet();
+        if (cctvModal.classList.contains("open")) renderCctvPlanetView();
+      } finally {
+        isPollingNow = false;
+      }
     }
 
     if (bc) {
@@ -1743,13 +1749,11 @@
       const { url, auth } = getFirebaseConfig();
       const payload = { sender: myUsername, targets, text: spokenText || "", emergencyAlert: Boolean(emergencyAlert), ts: Date.now() };
       if (bc) bc.postMessage({ type: "voice_announce", ...payload });
-      try {
-        await fetch(`${url}/voice_announcements.json${auth}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        });
-      } catch {}
+      fetch(`${url}/voice_announcements.json${auth}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).then(() => pollLivePlanetRoom()).catch(() => {});
     }
 
     const walkieMicBtn = document.getElementById("walkieMicBtn");
@@ -1913,7 +1917,7 @@
     pollLivePlanetRoom();
     setInterval(() => {
       pollLivePlanetRoom();
-    }, 500);
+    }, 350);
     setInterval(() => {
       broadcastMyState();
     }, 2000);
