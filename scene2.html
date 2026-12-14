@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Galaxy Spaceship - Profile & Direct Messages</title>
+  <title>Galaxy Spaceship - Astronaut Profile</title>
   <style>
     * {
       box-sizing: border-box;
@@ -15,1329 +15,748 @@
     html, body {
       width: 100%;
       min-height: 100dvh;
-      background: #060914;
+      background: #060b1c;
       font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
       color: #fff;
       overflow-x: hidden;
     }
 
-    .profile-canvas {
+    .profile-stage {
       position: relative;
-      width: 100vw;
-      max-width: 500px;
+      width: 100%;
+      max-width: 540px;
       min-height: 100dvh;
       margin: 0 auto;
-      background-color: #0b1229;
-      background-size: 100% 100%;
+      padding: 12px 14px 30px;
+      background-color: #0b132b;
+      background-size: cover;
       background-position: center top;
       background-repeat: no-repeat;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 10px 14px 28px;
     }
 
-    .top-control-strip {
+    .profile-stage::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      max-width: 540px;
+      margin: 0 auto;
+      background: linear-gradient(180deg, rgba(5, 9, 24, 0.72) 0%, rgba(7, 13, 33, 0.88) 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .profile-content {
       position: relative;
-      z-index: 20;
-      width: 100%;
+      z-index: 2;
       display: flex;
-      flex-wrap: wrap;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-bar {
+      display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
-      margin-bottom: 6px;
+      gap: 8px;
     }
 
-    .top-pill {
-      border: 2px solid #14182b;
-      border-radius: 999px;
-      padding: 6px 11px;
-      font-size: 11px;
+    .back-btn {
+      background: linear-gradient(180deg, #ffe259 0%, #ffa726 100%);
+      color: #161822;
+      border: 2.5px solid #161b33;
+      border-radius: 12px;
+      padding: 7px 13px;
+      font-size: 12.5px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 3px 0 #10152b;
     }
 
-    .top-pill:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 0 #10152b;
+    .theme-pill {
+      background: rgba(13, 21, 48, 0.9);
+      border: 1.5px solid #ffd43b;
+      color: #ffd43b;
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 11.5px;
+      font-weight: 800;
     }
 
-    .pill-api { background: #facc15; color: #111827; }
-    .pill-dm { background: #2563eb; color: #fff; }
-    .pill-sound { background: #a855f7; color: #fff; }
-    .pill-sound.playing { background: #16a34a; color: #fff; }
-    .pill-close { background: #ef4444; color: #fff; }
-
-    .avatar-hotspot-wrap {
-      position: relative;
-      z-index: 15;
-      margin-top: 102px;
-      margin-bottom: 14px;
+    .hero-card {
+      background: rgba(14, 23, 52, 0.9);
+      border: 2px solid rgba(76, 201, 240, 0.45);
+      border-radius: 20px;
+      padding: 14px;
       display: flex;
-      flex-direction: column;
       align-items: center;
+      gap: 14px;
     }
 
-    .avatar-slot {
-      width: 114px;
-      height: 114px;
-      border-radius: 6px;
-      background: rgba(255, 248, 231, 0.94);
-      border: 2px dashed #b45309;
+    .avatar-frame {
+      position: relative;
+      width: 92px;
+      height: 106px;
+      border-radius: 18px;
+      border: 2.5px solid #ffd43b;
+      background: #091026;
+      overflow: hidden;
+      flex-shrink: 0;
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
-      cursor: pointer;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
-      position: relative;
     }
 
-    .avatar-slot.has-photo {
-      border-style: solid;
-      border-color: #facc15;
-      background: #0f172a;
-    }
-
-    .avatar-slot img {
+    .avatar-frame img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: none;
+      object-position: 50% 10%;
     }
 
-    .avatar-slot.has-photo img {
-      display: block;
-    }
-
-    .avatar-plus {
-      font-size: 32px;
-      font-weight: 500;
-      color: #92400e;
-      line-height: 1;
-    }
-
-    .avatar-slot.has-photo .avatar-plus {
-      display: none;
-    }
-
-    .avatar-sub-tag {
-      margin-top: 6px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(250, 204, 21, 0.55);
-      color: #fef08a;
-      font-size: 10px;
-      font-weight: 800;
-      padding: 2px 10px;
-      border-radius: 999px;
-    }
-
-    .visitor-bar {
-      display: none;
-      width: 88%;
-      gap: 10px;
-      margin-bottom: 10px;
-      z-index: 15;
-    }
-
-    .visitor-bar.visible {
-      display: flex;
-    }
-
-    .visit-action-btn {
+    .hero-info {
       flex: 1;
-      padding: 8px 10px;
-      border-radius: 12px;
-      border: 2px solid #14182b;
-      font-size: 12px;
-      font-weight: 900;
-      cursor: pointer;
-      background: rgba(15, 23, 42, 0.92);
-      color: #fff;
+      min-width: 0;
       display: flex;
-      align-items: center;
-      justify-content: center;
+      flex-direction: column;
       gap: 6px;
     }
 
-    .visit-action-btn.fav-active {
-      border-color: #f43f5e;
-      color: #fda4af;
+    .hero-name {
+      font-size: 18px;
+      font-weight: 900;
+      color: #ffd43b;
+      word-break: break-word;
     }
 
-    .visit-action-btn.block-active {
-      background: #dc2626;
-      color: #fff;
+    .hero-sub {
+      font-size: 12px;
+      color: #cbd5e1;
+      font-weight: 600;
     }
 
-    .locked-shield {
-      display: none;
-      width: 88%;
-      background: rgba(15, 23, 42, 0.94);
-      border: 2px solid #f87171;
-      border-radius: 16px;
-      padding: 22px 14px;
-      text-align: center;
-      margin-top: 12px;
-      z-index: 15;
+    .dm-trigger-btn {
+      align-self: flex-start;
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      color: #052e16;
+      border: 2px solid #14182b;
+      border-radius: 11px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 900;
+      cursor: pointer;
     }
 
-    .locked-shield.visible {
-      display: block;
-    }
-
-    .fields-stack {
-      position: relative;
-      z-index: 15;
-      width: 88%;
+    .form-card {
+      background: rgba(14, 23, 52, 0.9);
+      border: 1.5px solid rgba(130, 210, 255, 0.32);
+      border-radius: 18px;
+      padding: 14px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 10px;
     }
 
-    .field-block label {
-      display: block;
+    .field-label {
       font-size: 11.5px;
-      font-weight: 900;
-      color: #fef08a;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.92);
-      margin-bottom: 3px;
+      font-weight: 800;
+      color: #7dd3fc;
+      margin-bottom: 4px;
+      display: block;
     }
 
-    .astro-input, .astro-select, .astro-textarea {
+    .field-input, .field-select, .field-textarea {
       width: 100%;
-      padding: 8px 11px;
-      border-radius: 10px;
-      border: 1.5px solid rgba(250, 204, 21, 0.72);
-      background: rgba(10, 16, 36, 0.92);
+      padding: 9px 11px;
+      border-radius: 11px;
+      border: 1.5px solid rgba(76, 201, 240, 0.45);
+      background: #080e22;
       color: #fff;
       font-size: 13px;
-      font-weight: 700;
       outline: none;
     }
 
-    .astro-textarea {
-      min-height: 54px;
-      resize: none;
+    .field-textarea {
+      min-height: 70px;
+      resize: vertical;
     }
 
-    .astro-input:disabled, .astro-select:disabled, .astro-textarea:disabled {
-      opacity: 0.94;
-      border-color: rgba(255, 255, 255, 0.3);
-      background: rgba(9, 14, 32, 0.88);
-    }
-
-    .save-lock-row {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      margin-top: 4px;
-    }
-
-    .primary-state-btn {
-      flex: 1.3;
-      padding: 9px 12px;
-      border-radius: 999px;
-      border: 2px solid #14182b;
-      background: #facc15;
-      color: #111827;
-      font-size: 12.5px;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 3px 0 #10152b;
-    }
-
-    .primary-state-btn.is-saved {
-      background: #22c55e;
-      color: #052e16;
-    }
-
-    .pencil-edit-btn {
-      display: none;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 2px solid #14182b;
-      background: #38bdf8;
-      color: #082f49;
-      font-size: 15px;
-      font-weight: 900;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      box-shadow: 0 3px 0 #10152b;
-    }
-
-    .pencil-edit-btn.visible {
-      display: flex;
-    }
-
-    .lock-toggle-btn {
-      flex: 1;
-      padding: 9px 10px;
-      border-radius: 999px;
-      border: 2px solid #14182b;
-      background: #2563eb;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 900;
-      cursor: pointer;
-      box-shadow: 0 3px 0 #10152b;
-    }
-
-    .lock-toggle-btn.is-locked {
-      background: #dc2626;
-    }
-
-    .extra-privacy-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 4px;
-      background: rgba(8, 13, 30, 0.9);
-      padding: 10px;
+    .save-profile-btn {
+      width: 100%;
+      padding: 11px;
       border-radius: 14px;
-      border: 1px solid rgba(250, 204, 21, 0.38);
+      border: 2.5px solid #14182b;
+      background: linear-gradient(180deg, #ffe259 0%, #ffa726 100%);
+      color: #111827;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
     }
 
-    .toast-line {
-      font-size: 11px;
-      font-weight: 800;
-      color: #4ade80;
-      text-align: center;
-      min-height: 15px;
-    }
-
-    .overlay-screen {
+    .dm-modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(5, 8, 20, 0.94);
-      z-index: 200;
+      background: rgba(4, 7, 18, 0.88);
+      z-index: 120;
       display: none;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: 14px;
     }
 
-    .overlay-screen.open {
-      display: flex;
-    }
+    .dm-modal-backdrop.open { display: flex; }
 
-    .window-card {
+    .dm-modal-card {
       width: 100%;
-      max-width: 420px;
-      background: #111936;
-      border: 2px solid #facc15;
+      max-width: 400px;
+      background: #121c3e;
+      border: 2px solid #ffd43b;
       border-radius: 20px;
-      padding: 16px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.8);
+      padding: 14px;
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 90dvh;
+      max-height: 86dvh;
     }
 
-    .window-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
-      padding-bottom: 8px;
-    }
-
-    .window-header h3 {
-      font-size: 15px;
-      color: #facc15;
-    }
-
-    .dm-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .dm-top-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
     }
 
-    .dm-tool-btn {
-      flex: 1;
+    .dm-tab-btn {
       padding: 8px 10px;
       border-radius: 11px;
-      border: 1.5px solid #4cc9f0;
-      background: #0a1026;
+      border: 2px solid #38bdf8;
+      background: #091026;
       color: #fff;
-      font-size: 12px;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .dm-notify-btn {
-      flex: 1;
-      padding: 8px 10px;
-      border-radius: 11px;
-      border: 1.5px solid #f87171;
-      background: #450a0a;
-      color: #fecaca;
       font-size: 12px;
       font-weight: 900;
       cursor: pointer;
     }
 
-    .dm-notify-btn.notify-on {
-      border-color: #4ade80;
-      background: #052e16;
-      color: #86efac;
-      box-shadow: 0 0 12px rgba(74, 222, 128, 0.4);
+    .dm-tab-btn.active-tab {
+      background: linear-gradient(180deg, #ffe259 0%, #ffa726 100%);
+      color: #111827;
+      border-color: #14182b;
     }
 
-    .dm-friends-drawer {
-      display: none;
-      flex-wrap: wrap;
-      gap: 6px;
-      background: #090e21;
-      padding: 8px;
-      border-radius: 12px;
-      border: 1px solid rgba(76, 201, 240, 0.3);
-    }
-
-    .dm-friends-drawer.open {
+    .dm-list-box {
       display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 140px;
+      overflow-y: auto;
     }
 
-    .dm-friend-chip {
-      padding: 5px 10px;
-      border-radius: 999px;
-      background: #1e293b;
-      color: #fef08a;
-      font-size: 11.5px;
+    .dm-friend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #080e22;
+      border: 1px solid rgba(130, 210, 255, 0.35);
+      border-radius: 11px;
+      padding: 8px 11px;
+      font-size: 12.5px;
       font-weight: 800;
-      border: 1px solid rgba(250, 204, 21, 0.4);
       cursor: pointer;
     }
 
-    .dm-friend-chip.active-peer {
-      background: #facc15;
-      color: #111827;
-    }
-
-    .chat-history-box {
+    .dm-messages-box {
       flex: 1;
-      min-height: 220px;
-      max-height: 320px;
+      min-height: 150px;
+      max-height: 220px;
       overflow-y: auto;
-      background: #070b19;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 14px;
+      background: #070c1c;
+      border: 1px solid rgba(130, 210, 255, 0.25);
+      border-radius: 12px;
       padding: 10px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
     }
 
-    .chat-bubble {
+    .dm-bubble {
       max-width: 82%;
-      padding: 8px 11px;
-      border-radius: 14px;
+      padding: 7px 10px;
+      border-radius: 12px;
       font-size: 12.5px;
+      font-weight: 700;
       line-height: 1.35;
       word-break: break-word;
     }
 
-    .chat-bubble.me {
+    .dm-bubble.mine {
       align-self: flex-end;
       background: #2563eb;
       color: #fff;
-      border-bottom-right-radius: 4px;
     }
 
-    .chat-bubble.them {
+    .dm-bubble.theirs {
       align-self: flex-start;
       background: #1e293b;
-      color: #f8fafc;
-      border-bottom-left-radius: 4px;
+      color: #fef08a;
+      border: 1px solid rgba(255, 212, 59, 0.45);
     }
 
-    .chat-meta {
-      font-size: 9.5px;
-      opacity: 0.72;
-      margin-top: 3px;
-    }
-
-    .chat-send-row {
+    .dm-input-row {
       display: flex;
       gap: 6px;
     }
   </style>
 </head>
 <body>
-  <div class="profile-canvas" id="profileCanvas">
-    <div class="top-control-strip">
-      <button type="button" class="top-pill pill-api" id="openApiBtn">API</button>
-      <button type="button" class="top-pill pill-dm" id="openDmBtn">✉ Send Direct Message</button>
-      <button type="button" class="top-pill pill-sound" id="soundBtn">🎵 Sound</button>
-      <button type="button" class="top-pill pill-close" id="closePageBtn">✕ Close</button>
-    </div>
-    <input type="file" id="profileSongInput" accept="audio/*" style="display:none;" />
-
-    <div class="avatar-hotspot-wrap">
-      <div class="avatar-slot" id="avatarSlot" title="Tap to add or delete profile pic">
-        <span class="avatar-plus">+</span>
-        <img id="profilePicImg" src="" alt="Profile Picture" />
-      </div>
-      <div class="avatar-sub-tag" id="avatarSubTag">Tap + to add photo</div>
-      <input type="file" id="galleryPicInput" accept="image/*" style="display:none;" />
-    </div>
-
-    <div class="visitor-bar" id="visitorBar">
-      <button type="button" class="visit-action-btn" id="favToggleBtn">
-        <span id="favHeartIcon">🤍</span>
-        <span id="favText">Favourite</span>
-      </button>
-      <button type="button" class="visit-action-btn" id="blockToggleBtn">🚫 Block</button>
-    </div>
-
-    <div class="locked-shield" id="lockedShield">
-      <h3 style="color:#f87171; margin-bottom:6px;">🔒 Profile is Locked</h3>
-      <p style="font-size:12px; color:#cbd5e1;">Is astronaut ne apna profile privacy ke liye lock rakha hai.</p>
-    </div>
-
-    <div class="fields-stack" id="fieldsStack">
-      <div class="field-block">
-        <label for="fName">Astronaut Name :</label>
-        <input class="astro-input" id="fName" type="text" placeholder="Enter Astronaut Name" />
+  <div class="profile-stage" id="profileStage">
+    <div class="profile-content">
+      <div class="top-bar">
+        <button type="button" class="back-btn" id="backToScene1Btn">⬅ Back</button>
+        <span class="theme-pill" id="themeBadge">✨ Theme</span>
       </div>
 
-      <div class="field-block">
-        <label for="fAge">Astronaut Age :</label>
-        <input class="astro-input" id="fAge" type="number" placeholder="Enter Astronaut Age" />
+      <div class="hero-card">
+        <div class="avatar-frame">
+          <img id="profileAvatarImg" src="astro_cyan.png?v=31" alt="Astronaut Avatar" />
+        </div>
+        <div class="hero-info">
+          <div class="hero-name" id="displayProfileName">Astronaut</div>
+          <div class="hero-sub" id="displayProfileMeta">Space Explorer</div>
+          <button type="button" class="dm-trigger-btn" id="openDmModalBtn">✉️ Send Direct Message</button>
+        </div>
       </div>
 
-      <div class="field-block">
-        <label for="fGender">Astronaut Gender :</label>
-        <input class="astro-input" id="fGender" type="text" placeholder="Enter Astronaut Gender" />
-      </div>
-
-      <div class="field-block">
-        <label for="fCity">Astronaut City :</label>
-        <input class="astro-input" id="fCity" type="text" placeholder="Enter Astronaut City" />
-      </div>
-
-      <div class="field-block">
-        <label for="fBio">Astronaut Bio :</label>
-        <textarea class="astro-textarea" id="fBio" placeholder="Write your Astronaut Bio..."></textarea>
-      </div>
-
-      <div class="save-lock-row" id="ownerEditControls">
-        <button type="button" class="primary-state-btn" id="profileStateBtn">Edit Profile</button>
-        <button type="button" class="pencil-edit-btn" id="pencilEditBtn" title="Edit Profile">✏️</button>
-        <button type="button" class="lock-toggle-btn" id="lockToggleBtn">🔓 Unlocked</button>
-      </div>
-
-      <div class="extra-privacy-stack">
-        <div class="field-block">
-          <label for="fMarriage">Engagement / Married Status :</label>
-          <select class="astro-select" id="fMarriage">
-            <option value="None">None (Blank)</option>
+      <div class="form-card">
+        <div>
+          <label class="field-label" for="inpFullName">Name</label>
+          <input type="text" class="field-input" id="inpFullName" placeholder="Enter name..." />
+        </div>
+        <div>
+          <label class="field-label" for="inpAge">Age</label>
+          <input type="text" class="field-input" id="inpAge" placeholder="Enter age..." />
+        </div>
+        <div>
+          <label class="field-label" for="inpRelation">Relationship Status</label>
+          <select class="field-select" id="inpRelation">
+            <option value="">Select status...</option>
             <option value="Single">Single</option>
-            <option value="Engaged">Engaged</option>
+            <option value="In a relationship">In a relationship</option>
             <option value="Married">Married</option>
+            <option value="Space Explorer">Space Explorer</option>
           </select>
         </div>
-
-        <div class="field-block">
-          <label for="fFriendsView">Who can view my friends :</label>
-          <select class="astro-select" id="fFriendsView">
-            <option value="Only friends">Only friends</option>
-            <option value="Everyone">Everyone</option>
-            <option value="Only me">Only me</option>
-          </select>
+        <div>
+          <label class="field-label" for="inpBio">About / Bio</label>
+          <textarea class="field-textarea" id="inpBio" placeholder="Write bio..."></textarea>
         </div>
+        <button type="button" class="save-profile-btn" id="saveProfileBtn">Save Profile</button>
       </div>
-
-      <div class="toast-line" id="statusToast"></div>
     </div>
   </div>
 
-  <div class="overlay-screen" id="deletePicModal">
-    <div class="window-card" style="max-width:320px; text-align:center;">
-      <h3 style="color:#facc15;">Profile Picture</h3>
-      <p style="font-size:12.5px; color:#cbd5e1;">Kya aap apni profile pic delete karna chahte hain ya nayi photo lagana chahte hain?</p>
-      <div style="display:flex; gap:8px;">
-        <button type="button" class="primary-state-btn" id="changePicBtn">Change Pic</button>
-        <button type="button" class="lock-toggle-btn is-locked" id="deletePicConfirmBtn">Delete Pic</button>
-      </div>
-      <button type="button" class="dm-tool-btn" id="cancelDeletePicBtn">Cancel</button>
-    </div>
-  </div>
-
-  <div class="overlay-screen" id="apiPageModal">
-    <div class="window-card">
-      <div class="window-header">
-        <h3>🔑 API &amp; Firebase Settings</h3>
-        <button type="button" class="top-pill pill-close" id="closeApiPageBtn">✕</button>
-      </div>
-      <p style="font-size:11.5px; color:#cbd5e1;">
-        Firebase Realtime Database URL, Firebase API Key, aur Groq API Key daal kar save karein taaki online direct messages, voice alerts, aur profile music live sync ho sake.
-      </p>
-
-      <div class="field-block">
-        <label>Firebase Realtime Database URL :</label>
-        <input class="astro-input" id="apiFirebaseUrl" type="text" placeholder="https://your-project-default-rtdb.firebaseio.com" />
+  <div class="dm-modal-backdrop" id="dmModalBackdrop">
+    <div class="dm-modal-card">
+      <div style="display:flex; align-items:center; justify-content:space-between;">
+        <h3 id="dmModalTitle" style="color:#ffd43b; font-size:15px;">Direct Message</h3>
+        <button type="button" class="back-btn" id="closeDmModalBtn" style="padding:4px 10px; font-size:11px;">✕</button>
       </div>
 
-      <div class="field-block">
-        <label>Firebase Account / Web API Key :</label>
-        <input class="astro-input" id="apiFirebaseKey" type="password" placeholder="AIzaSy..." />
+      <div class="dm-top-tabs">
+        <button type="button" class="dm-tab-btn active-tab" id="dmTabFriendsBtn">👥 Friends</button>
+        <button type="button" class="dm-tab-btn" id="dmTabInboxBtn">📥 Inbox (<span id="dmInboxCount">0</span>)</button>
       </div>
 
-      <div class="field-block">
-        <label>Groq API Key :</label>
-        <input class="astro-input" id="apiGroqKey" type="password" placeholder="gsk_..." />
-      </div>
+      <div class="dm-list-box" id="dmListBox"></div>
+      <div class="dm-messages-box" id="dmMessagesBox"></div>
 
-      <div class="field-block">
-        <label>Extra / Custom API Key (Optional) :</label>
-        <input class="astro-input" id="apiCustomKey" type="password" placeholder="Optional secondary key" />
-      </div>
-
-      <button type="button" class="primary-state-btn" id="saveApiKeysBtn">Save API &amp; Firebase Keys</button>
-      <div class="toast-line" id="apiSaveToast"></div>
-    </div>
-  </div>
-
-  <div class="overlay-screen" id="dmPageModal">
-    <div class="window-card">
-      <div class="window-header">
-        <h3 id="dmChatTitle">💬 Direct Message</h3>
-        <button type="button" class="top-pill pill-close" id="closeDmPageBtn">✕</button>
-      </div>
-
-      <div class="dm-toolbar">
-        <button type="button" class="dm-tool-btn" id="dmFriendsToggleBtn">👥 Friends</button>
-        <button type="button" class="dm-notify-btn" id="dmNotifyToggleBtn">🔔 NOTIFY: OFF</button>
-      </div>
-
-      <div class="dm-friends-drawer" id="dmFriendsDrawer"></div>
-
-      <div class="chat-history-box" id="chatHistoryBox">
-        <div style="font-size:12px; color:#94a3b8; text-align:center; margin:auto;">
-          Upar <b>Friends</b> par click karke friend ka username chunein.
-        </div>
-      </div>
-
-      <div class="chat-send-row">
-        <input class="astro-input" id="dmMessageInput" type="text" placeholder="Type direct message..." />
-        <button type="button" class="primary-state-btn" id="dmSendBtn" style="flex:0 0 auto; padding:0 16px;">Send</button>
+      <div class="dm-input-row">
+        <input type="text" class="field-input" id="dmMessageInput" placeholder="Type direct message..." />
+        <button type="button" class="back-btn" id="dmSendBtn">Send</button>
       </div>
     </div>
   </div>
 
   <script>
-    const THEME_BACKGROUNDS = {
-      christmas: "ProfChrist.png",
-      halloween: "ProfHallow.png",
-      easter: "ProfEaster.png",
-      newyear: "ProfNewyear.png",
-      diwali: "Prof Diwali.png"
-    };
-
+    const DEFAULT_FIREBASE_URL = "https://galaxyspaceship-b53e9-default-rtdb.asia-southeast1.firebasedatabase.app";
     const ACCOUNTS_KEY = "gs_gmail_accounts_db_v1";
     const ACTIVE_EMAIL_KEY = "gs_active_gmail_v1";
     const API_KEYS_STORAGE = "gs_api_firebase_keys_v1";
-    const NOTIFY_STATE_KEY = "gs_dm_notify_enabled_v1";
+
+    const THEME_BG_MAP = {
+      christmas: { label: "🎄 Christmas", bg: "ProfChrist.png" },
+      halloween: { label: "🎃 Halloween", bg: "ProfHallow.png" },
+      easter: { label: "🐰 Easter", bg: "ProfEaster.png" },
+      newyear: { label: "🎆 New Year", bg: "ProfNewyear.png" },
+      diwali: { label: "🪔 Diwali", bg: "ProfDiwali.png" }
+    };
+
+    function safeKey(str) {
+      return String(str || "").toLowerCase().replace(/[^a-z0-9_]/g, "_");
+    }
+
+    function getFirebaseConfig() {
+      try {
+        const cfg = JSON.parse(localStorage.getItem(API_KEYS_STORAGE) || "{}");
+        const url = (cfg.firebaseUrl || DEFAULT_FIREBASE_URL).trim().replace(/\/$/, "");
+        const auth = cfg.firebaseKey ? `?auth=${encodeURIComponent(cfg.firebaseKey)}` : "";
+        return { url, auth };
+      } catch {
+        return { url: DEFAULT_FIREBASE_URL, auth: "" };
+      }
+    }
+
+    let db = {};
+    try { db = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}"); } catch { db = {}; }
+    const activeEmail = localStorage.getItem(ACTIVE_EMAIL_KEY) || "";
+    const meRec = activeEmail && db[activeEmail] ? db[activeEmail] : null;
+    const myUsername = (meRec && meRec.username) || localStorage.getItem("gs_active_username") || "Hacker";
 
     const params = new URLSearchParams(window.location.search);
-    const activeEmail = localStorage.getItem(ACTIVE_EMAIL_KEY) || "";
-    const visitUsername = params.get("visit") || localStorage.getItem("gs_visit_username") || "";
-    const isVisitingOther = Boolean(visitUsername);
+    const visitParam = (params.get("visit") || localStorage.getItem("gs_visit_username") || "").trim();
+    const isVisitingOther = Boolean(visitParam && safeKey(visitParam) !== safeKey(myUsername));
+    const targetProfileUsername = isVisitingOther ? visitParam : myUsername;
 
-    const chosenTheme = (
-      params.get("theme") ||
-      localStorage.getItem("gs_profile_theme") ||
-      "christmas"
-    ).toLowerCase();
+    const themeKey = (params.get("theme") || localStorage.getItem("gs_profile_theme") || "christmas").toLowerCase();
+    const themeObj = THEME_BG_MAP[themeKey] || THEME_BG_MAP.christmas;
+    document.getElementById("themeBadge").textContent = themeObj.label;
+    document.getElementById("profileStage").style.backgroundImage = `url("${themeObj.bg}?v=31")`;
 
-    const profileCanvas = document.getElementById("profileCanvas");
-    const bgFile = THEME_BACKGROUNDS[chosenTheme] || THEME_BACKGROUNDS.christmas;
-    profileCanvas.style.backgroundImage = `url("${encodeURI(bgFile)}")`;
+    const inpFullName = document.getElementById("inpFullName");
+    const inpAge = document.getElementById("inpAge");
+    const inpRelation = document.getElementById("inpRelation");
+    const inpBio = document.getElementById("inpBio");
+    const displayProfileName = document.getElementById("displayProfileName");
+    const displayProfileMeta = document.getElementById("displayProfileMeta");
+    const profileAvatarImg = document.getElementById("profileAvatarImg");
 
-    function loadAccountsDb() {
+    function renderProfileFields(data) {
+      const p = data || {};
+      const shownName = p.fullName || p.username || targetProfileUsername;
+      displayProfileName.textContent = shownName;
+      displayProfileMeta.textContent = `${p.age ? `Age: ${p.age} • ` : ""}${p.relation || "Space Explorer"}${p.bio ? ` • ${p.bio}` : ""}`;
+      inpFullName.value = p.fullName || "";
+      inpAge.value = p.age || "";
+      inpRelation.value = p.relation || "";
+      inpBio.value = p.bio || "";
+      if (p.pilotFile) profileAvatarImg.src = `${p.pilotFile}?v=31`;
+      if (isVisitingOther) {
+        inpFullName.disabled = true;
+        inpAge.disabled = true;
+        inpRelation.disabled = true;
+        inpBio.disabled = true;
+        document.getElementById("saveProfileBtn").style.display = "none";
+      }
+    }
+
+    function getLocalProfileObj(uname) {
       try {
-        return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+        const allP = JSON.parse(localStorage.getItem("gs_profiles_map_v1") || "{}");
+        return allP[safeKey(uname)] || null;
       } catch {
-        return {};
+        return null;
       }
     }
 
-    function saveAccountsDb(db) {
-      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(db));
-    }
-
-    function getBlankProfile() {
-      return {
-        theme: chosenTheme,
-        photoDataUrl: "",
-        songDataUrl: "",
-        songName: "",
-        name: "",
-        age: "",
-        gender: "",
-        city: "",
-        bio: "",
-        marriageStatus: "None",
-        friendsView: "Only friends",
-        locked: false,
-        editState: "initial"
-      };
-    }
-
-    function loadMyProfile() {
-      if (!activeEmail) {
-        return getBlankProfile();
-      }
-      const db = loadAccountsDb();
-      if (db[activeEmail] && db[activeEmail].profileV2) {
-        return { ...getBlankProfile(), ...db[activeEmail].profileV2 };
-      }
-      return getBlankProfile();
-    }
-
-    function saveMyProfile(obj) {
-      if (!activeEmail) return;
-      const db = loadAccountsDb();
-      if (!db[activeEmail]) {
-        db[activeEmail] = { email: activeEmail, friends: [], msgs: {}, blockedUsers: [], favorites: [] };
-      }
-      db[activeEmail].profileV2 = obj;
-      saveAccountsDb(db);
-      syncProfileToFirebaseIfConfigured(obj);
-    }
-
-    function loadApiConfig() {
+    function saveLocalProfileObj(uname, obj) {
       try {
-        return JSON.parse(localStorage.getItem(API_KEYS_STORAGE) || "{}");
-      } catch {
-        return {};
-      }
-    }
-
-    function saveApiConfig(cfg) {
-      localStorage.setItem(API_KEYS_STORAGE, JSON.stringify(cfg));
-    }
-
-    async function syncProfileToFirebaseIfConfigured(profileObj) {
-      const cfg = loadApiConfig();
-      const baseUrl = (cfg.firebaseUrl || "").trim().replace(/\/$/, "");
-      if (!baseUrl || !activeEmail) return;
-      const userKey = (profileObj.name || activeEmail).replace(/[.#$/[\]]/g, "_");
-      const authQuery = cfg.firebaseKey ? `?auth=${encodeURIComponent(cfg.firebaseKey)}` : "";
-      try {
-        await fetch(`${baseUrl}/profiles/${encodeURIComponent(userKey)}.json${authQuery}`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            ...profileObj,
-            updatedAt: Date.now()
-          })
-        });
+        const allP = JSON.parse(localStorage.getItem("gs_profiles_map_v1") || "{}");
+        allP[safeKey(uname)] = obj;
+        localStorage.setItem("gs_profiles_map_v1", JSON.stringify(allP));
       } catch {}
     }
 
-    const avatarSlot = document.getElementById("avatarSlot");
-    const profilePicImg = document.getElementById("profilePicImg");
-    const avatarSubTag = document.getElementById("avatarSubTag");
-    const galleryPicInput = document.getElementById("galleryPicInput");
+    async function loadProfileFromCloudAndLocal() {
+      const localData = getLocalProfileObj(targetProfileUsername);
+      if (localData) renderProfileFields(localData);
+      else displayProfileName.textContent = targetProfileUsername;
 
-    const fName = document.getElementById("fName");
-    const fAge = document.getElementById("fAge");
-    const fGender = document.getElementById("fGender");
-    const fCity = document.getElementById("fCity");
-    const fBio = document.getElementById("fBio");
-    const fMarriage = document.getElementById("fMarriage");
-    const fFriendsView = document.getElementById("fFriendsView");
-
-    const profileStateBtn = document.getElementById("profileStateBtn");
-    const pencilEditBtn = document.getElementById("pencilEditBtn");
-    const lockToggleBtn = document.getElementById("lockToggleBtn");
-    const statusToast = document.getElementById("statusToast");
-
-    let myProfile = loadMyProfile();
-    myProfile.theme = chosenTheme;
-
-    function showToast(msg) {
-      statusToast.textContent = msg;
-      setTimeout(() => {
-        if (statusToast.textContent === msg) statusToast.textContent = "";
-      }, 2400);
-    }
-
-    function renderAvatar(photoUrl) {
-      if (photoUrl) {
-        profilePicImg.src = photoUrl;
-        avatarSlot.classList.add("has-photo");
-        avatarSubTag.textContent = isVisitingOther ? visitUsername : "Tap photo to delete/change";
-      } else {
-        profilePicImg.src = "";
-        avatarSlot.classList.remove("has-photo");
-        avatarSubTag.textContent = isVisitingOther ? visitUsername : "Tap + to add photo";
-      }
-    }
-
-    function setFieldsDisabled(disabled) {
-      [fName, fAge, fGender, fCity, fBio, fMarriage, fFriendsView].forEach((el) => {
-        el.disabled = disabled;
-      });
-    }
-
-    function applyEditButtonCycle() {
-      if (myProfile.editState === "initial") {
-        profileStateBtn.textContent = "Edit Profile";
-        profileStateBtn.classList.remove("is-saved");
-        pencilEditBtn.classList.remove("visible");
-        setFieldsDisabled(false);
-      } else if (myProfile.editState === "editing") {
-        profileStateBtn.textContent = "Save Profile";
-        profileStateBtn.classList.remove("is-saved");
-        pencilEditBtn.classList.remove("visible");
-        setFieldsDisabled(false);
-      } else {
-        profileStateBtn.textContent = "Profile Saved";
-        profileStateBtn.classList.add("is-saved");
-        pencilEditBtn.classList.add("visible");
-        setFieldsDisabled(true);
-      }
-    }
-
-    function applyLockButtonVisual() {
-      lockToggleBtn.textContent = myProfile.locked ? "🔒 Locked" : "🔓 Unlocked";
-      lockToggleBtn.classList.toggle("is-locked", myProfile.locked);
-    }
-
-    function loadFormValues(data) {
-      fName.value = data.name || "";
-      fAge.value = data.age || "";
-      fGender.value = data.gender || "";
-      fCity.value = data.city || "";
-      fBio.value = data.bio || "";
-      fMarriage.value = data.marriageStatus || "None";
-      fFriendsView.value = data.friendsView || "Only friends";
-      renderAvatar(data.photoDataUrl || "");
-    }
-
-    const profileAudio = new Audio();
-    const soundBtn = document.getElementById("soundBtn");
-    const profileSongInput = document.getElementById("profileSongInput");
-
-    function playProfileSongIfPresent(songUrl) {
-      if (!songUrl) return;
-      profileAudio.src = songUrl;
-      profileAudio.loop = true;
-      profileAudio.play().then(() => {
-        soundBtn.classList.add("playing");
-        soundBtn.textContent = "🔊 Playing";
-      }).catch(() => {});
-    }
-
-    soundBtn.addEventListener("click", () => {
-      if (!activeEmail && !isVisitingOther) {
-        alert("Pehle Gmail ID se login karein.");
-        return;
-      }
-      if (isVisitingOther) {
-        if (profileAudio.src) {
-          if (profileAudio.paused) {
-            profileAudio.play().catch(() => {});
-            soundBtn.classList.add("playing");
-            soundBtn.textContent = "🔊 Playing";
-          } else {
-            profileAudio.pause();
-            soundBtn.classList.remove("playing");
-            soundBtn.textContent = "🎵 Sound";
+      const { url, auth } = getFirebaseConfig();
+      try {
+        const res = await fetch(`${url}/profiles/${safeKey(targetProfileUsername)}.json${auth}?t=${Date.now()}`);
+        if (res.ok) {
+          const remoteProf = await res.json();
+          if (remoteProf && typeof remoteProf === "object") {
+            saveLocalProfileObj(targetProfileUsername, remoteProf);
+            renderProfileFields(remoteProf);
+            return;
           }
-        } else {
-          showToast("Is user ne koi profile song add nahi kiya hai.");
         }
-        return;
-      }
-      profileSongInput.click();
-    });
+      } catch {}
 
-    profileSongInput.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        myProfile.songDataUrl = reader.result;
-        myProfile.songName = file.name;
-        saveMyProfile(myProfile);
-        playProfileSongIfPresent(myProfile.songDataUrl);
-        showToast(`Profile song added: ${file.name}`);
-      };
-      reader.readAsDataURL(file);
-    });
+      try {
+        const uRes = await fetch(`${url}/users_directory/${safeKey(targetProfileUsername)}.json${auth}?t=${Date.now()}`);
+        if (uRes.ok) {
+          const dirData = await uRes.json();
+          if (dirData && dirData.profile) {
+            saveLocalProfileObj(targetProfileUsername, dirData.profile);
+            renderProfileFields(dirData.profile);
+          }
+        }
+      } catch {}
+    }
 
-    const deletePicModal = document.getElementById("deletePicModal");
-
-    avatarSlot.addEventListener("click", () => {
+    document.getElementById("saveProfileBtn").addEventListener("click", async () => {
       if (isVisitingOther) return;
-      if (!activeEmail) {
-        alert("Profile pic lagane ke liye pehle Gmail ID se login karein.");
-        return;
-      }
-      if (myProfile.photoDataUrl) {
-        deletePicModal.classList.add("open");
-      } else {
-        galleryPicInput.click();
-      }
-    });
-
-    document.getElementById("changePicBtn").addEventListener("click", () => {
-      deletePicModal.classList.remove("open");
-      galleryPicInput.click();
-    });
-
-    document.getElementById("deletePicConfirmBtn").addEventListener("click", () => {
-      myProfile.photoDataUrl = "";
-      renderAvatar("");
-      saveMyProfile(myProfile);
-      deletePicModal.classList.remove("open");
-      showToast("Profile picture deleted.");
-    });
-
-    document.getElementById("cancelDeletePicBtn").addEventListener("click", () => {
-      deletePicModal.classList.remove("open");
-    });
-
-    galleryPicInput.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        myProfile.photoDataUrl = reader.result;
-        renderAvatar(myProfile.photoDataUrl);
-        saveMyProfile(myProfile);
-        showToast("Profile picture updated!");
+      let pilotFile = "astro_cyan.png";
+      try {
+        const sp = JSON.parse(localStorage.getItem("gs_selected_pilot") || "null");
+        if (sp && sp.file) pilotFile = sp.file;
+      } catch {}
+      const profObj = {
+        username: myUsername,
+        fullName: inpFullName.value.trim(),
+        age: inpAge.value.trim(),
+        relation: inpRelation.value.trim(),
+        bio: inpBio.value.trim(),
+        pilotFile,
+        updatedAt: Date.now()
       };
-      reader.readAsDataURL(file);
+      saveLocalProfileObj(myUsername, profObj);
+      renderProfileFields(profObj);
+
+      const { url, auth } = getFirebaseConfig();
+      try {
+        await fetch(`${url}/profiles/${safeKey(myUsername)}.json${auth}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(profObj)
+        });
+      } catch {}
+      alert("Profile saved!");
     });
 
-    profileStateBtn.addEventListener("click", () => {
-      if (!activeEmail) {
-        alert("Profile save karne ke liye pehle Gmail ID se login karein.");
-        return;
-      }
-      if (myProfile.editState === "initial") {
-        myProfile.editState = "editing";
-        applyEditButtonCycle();
-        fName.focus();
-        return;
-      }
+    const dmModalBackdrop = document.getElementById("dmModalBackdrop");
+    const dmTabFriendsBtn = document.getElementById("dmTabFriendsBtn");
+    const dmTabInboxBtn = document.getElementById("dmTabInboxBtn");
+    const dmListBox = document.getElementById("dmListBox");
+    const dmMessagesBox = document.getElementById("dmMessagesBox");
+    const dmMessageInput = document.getElementById("dmMessageInput");
+    const dmInboxCount = document.getElementById("dmInboxCount");
 
-      if (myProfile.editState === "editing") {
-        myProfile.name = fName.value.trim();
-        myProfile.age = fAge.value.trim();
-        myProfile.gender = fGender.value.trim();
-        myProfile.city = fCity.value.trim();
-        myProfile.bio = fBio.value.trim();
-        myProfile.marriageStatus = fMarriage.value;
-        myProfile.friendsView = fFriendsView.value;
-        myProfile.editState = "saved";
-        saveMyProfile(myProfile);
-        applyEditButtonCycle();
-        showToast("Profile Saved!");
-      }
-    });
+    let activeDmTab = "friends";
+    let selectedChatPeer = isVisitingOther ? visitParam : "";
+    let allDirectMessages = {};
+    let seenDmKeys = new Set();
+    let friendsCache = (meRec && Array.isArray(meRec.friends)) ? meRec.friends.map((f) => f.username) : [];
 
-    pencilEditBtn.addEventListener("click", () => {
-      if (!activeEmail) return;
-      myProfile.editState = "editing";
-      applyEditButtonCycle();
-      fName.focus();
-    });
-
-    lockToggleBtn.addEventListener("click", () => {
-      if (!activeEmail) return;
-      myProfile.locked = !myProfile.locked;
-      saveMyProfile(myProfile);
-      applyLockButtonVisual();
-      showToast(myProfile.locked ? "Profile is now LOCKED." : "Profile is now UNLOCKED.");
-    });
-
-    const visitorBar = document.getElementById("visitorBar");
-    const lockedShield = document.getElementById("lockedShield");
-    const fieldsStack = document.getElementById("fieldsStack");
-    const ownerEditControls = document.getElementById("ownerEditControls");
-    const favToggleBtn = document.getElementById("favToggleBtn");
-    const favHeartIcon = document.getElementById("favHeartIcon");
-    const blockToggleBtn = document.getElementById("blockToggleBtn");
-
-    function getSocialLists() {
-      if (activeEmail) {
-        const db = loadAccountsDb();
-        const rec = db[activeEmail] || {};
-        return {
-          favorites: Array.isArray(rec.favorites) ? rec.favorites : [],
-          blockedUsers: Array.isArray(rec.blockedUsers) ? rec.blockedUsers : []
-        };
-      }
-      return { favorites: [], blockedUsers: [] };
+    function pairThreadKey(u1, u2) {
+      return [safeKey(u1), safeKey(u2)].sort().join("__");
     }
 
-    function saveSocialLists(favs, blocks) {
-      if (!activeEmail) return;
-      const db = loadAccountsDb();
-      if (!db[activeEmail]) db[activeEmail] = { email: activeEmail, friends: [], msgs: {} };
-      db[activeEmail].favorites = favs;
-      db[activeEmail].blockedUsers = blocks;
-      saveAccountsDb(db);
-    }
-
-    function updateVisitorButtons() {
-      const { favorites, blockedUsers } = getSocialLists();
-      const isFav = favorites.includes(visitUsername);
-      const isBlocked = blockedUsers.includes(visitUsername);
-
-      favHeartIcon.textContent = isFav ? "❤️" : "🤍";
-      favToggleBtn.classList.toggle("fav-active", isFav);
-
-      blockToggleBtn.textContent = isBlocked ? "🚫 Blocked (Unblock)" : "🚫 Block";
-      blockToggleBtn.classList.toggle("block-active", isBlocked);
-    }
-
-    if (isVisitingOther) {
-      visitorBar.classList.add("visible");
-      ownerEditControls.style.display = "none";
-      setFieldsDisabled(true);
-      updateVisitorButtons();
-
-      const visitedData = {
-        name: visitUsername,
-        age: "",
-        gender: "",
-        city: "",
-        bio: "",
-        marriageStatus: "None",
-        friendsView: "Only friends",
-        photoDataUrl: "",
-        locked: false
-      };
-
-      loadFormValues(visitedData);
-      if (visitedData.locked) {
-        fieldsStack.style.display = "none";
-        lockedShield.classList.add("visible");
-      }
-
-      favToggleBtn.addEventListener("click", () => {
-        const { favorites, blockedUsers } = getSocialLists();
-        const idx = favorites.indexOf(visitUsername);
-        if (idx >= 0) favorites.splice(idx, 1);
-        else favorites.push(visitUsername);
-        saveSocialLists(favorites, blockedUsers);
-        updateVisitorButtons();
-      });
-
-      blockToggleBtn.addEventListener("click", () => {
-        const { favorites, blockedUsers } = getSocialLists();
-        const idx = blockedUsers.indexOf(visitUsername);
-        if (idx >= 0) {
-          blockedUsers.splice(idx, 1);
-          showToast(`${visitUsername} unblocked.`);
-        } else {
-          blockedUsers.push(visitUsername);
-          showToast(`${visitUsername} blocked from DMs & planet chatroom follow.`);
+    function speakIncomingDmNotification(senderName) {
+      const cleanSender = String(senderName || "Astronaut").trim();
+      const phrase = cleanSender.toLowerCase() === "hacker"
+        ? "Hello Astronaut you have a new msg from hacker in GalaxySpaceship"
+        : `Hello Astronaut you have a new message from ${cleanSender} in GalaxySpaceship`;
+      try {
+        if ("speechSynthesis" in window) {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(phrase);
+          utter.lang = "en-US";
+          utter.volume = 1.0;
+          window.speechSynthesis.speak(utter);
         }
-        saveSocialLists(favorites, blockedUsers);
-        updateVisitorButtons();
+      } catch {}
+    }
+
+    async function syncFriendsListFromCloud() {
+      const { url, auth } = getFirebaseConfig();
+      const setNames = new Set(friendsCache.map((x) => safeKey(x)));
+      const displayMap = {};
+      friendsCache.forEach((x) => { displayMap[safeKey(x)] = x; });
+
+      try {
+        const res = await fetch(`${url}/accepted_friends/${safeKey(myUsername)}.json${auth}?t=${Date.now()}`);
+        if (res.ok) {
+          const d = await res.json();
+          if (d && typeof d === "object") {
+            Object.entries(d).forEach(([k, v]) => {
+              const nm = (v && v.username) || k;
+              if (nm && safeKey(nm) !== safeKey(myUsername)) {
+                setNames.add(safeKey(nm));
+                displayMap[safeKey(nm)] = nm;
+              }
+            });
+          }
+        }
+      } catch {}
+
+      try {
+        const resAll = await fetch(`${url}/accepted_friends.json${auth}?t=${Date.now()}`);
+        if (resAll.ok) {
+          const allObj = await resAll.json();
+          if (allObj && typeof allObj === "object") {
+            Object.entries(allObj).forEach(([ownerKey, mapObj]) => {
+              if (mapObj && typeof mapObj === "object" && mapObj[safeKey(myUsername)]) {
+                const nm = (mapObj[safeKey(myUsername)] && mapObj[safeKey(myUsername)].username) || ownerKey;
+                if (nm && safeKey(nm) !== safeKey(myUsername)) {
+                  setNames.add(safeKey(nm));
+                  displayMap[safeKey(nm)] = nm;
+                }
+              }
+            });
+          }
+        }
+      } catch {}
+
+      friendsCache = Array.from(setNames).map((k) => displayMap[k] || k);
+    }
+
+    function renderDmListAndThread() {
+      dmListBox.innerHTML = "";
+      dmMessagesBox.innerHTML = "";
+
+      const inboxSenders = new Set();
+      Object.values(allDirectMessages).forEach((threadArr) => {
+        (threadArr || []).forEach((m) => {
+          if (m && safeKey(m.to) === safeKey(myUsername) && safeKey(m.from) !== safeKey(myUsername)) {
+            inboxSenders.add(m.from);
+          }
+        });
       });
-    } else {
-      loadFormValues(myProfile);
-      applyEditButtonCycle();
-      applyLockButtonVisual();
-      if (activeEmail && myProfile.songDataUrl) {
-        playProfileSongIfPresent(myProfile.songDataUrl);
+      dmInboxCount.textContent = String(inboxSenders.size);
+
+      const listToShow = activeDmTab === "friends" ? friendsCache : Array.from(inboxSenders);
+      if (listToShow.length === 0) {
+        dmListBox.innerHTML = `<div style="font-size:11.5px; color:#94a3b8; text-align:center;">${activeDmTab === "friends" ? "Koi friend nahi mila." : "Inbox mein abhi koi message nahi hai."}</div>`;
+      } else {
+        listToShow.forEach((uname) => {
+          const row = document.createElement("div");
+          row.className = "dm-friend-item";
+          if (safeKey(selectedChatPeer) === safeKey(uname)) {
+            row.style.borderColor = "#ffd43b";
+          }
+          row.innerHTML = `<span>${uname}</span><span style="color:#4ade80; font-size:11px;">Open Chat →</span>`;
+          row.addEventListener("click", () => {
+            selectedChatPeer = uname;
+            renderDmListAndThread();
+          });
+          dmListBox.appendChild(row);
+        });
+      }
+
+      if (!selectedChatPeer && listToShow.length > 0) {
+        selectedChatPeer = listToShow[0];
+      }
+
+      if (!selectedChatPeer) {
+        dmMessagesBox.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">Kisi friend par tap karke chat kholein.</div>`;
+        return;
+      }
+
+      const pKey = pairThreadKey(myUsername, selectedChatPeer);
+      const msgs = allDirectMessages[pKey] || [];
+      if (msgs.length === 0) {
+        dmMessagesBox.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">${selectedChatPeer} ke saath koi message nahi hai.</div>`;
+      } else {
+        msgs.forEach((m) => {
+          const mine = safeKey(m.from) === safeKey(myUsername);
+          const b = document.createElement("div");
+          b.className = `dm-bubble ${mine ? "mine" : "theirs"}`;
+          b.textContent = `${m.from}: ${m.text}`;
+          dmMessagesBox.appendChild(b);
+        });
+        dmMessagesBox.scrollTop = dmMessagesBox.scrollHeight;
       }
     }
 
-    document.getElementById("closePageBtn").addEventListener("click", () => {
+    async function pollDirectMessages() {
+      const { url, auth } = getFirebaseConfig();
+      try {
+        const res = await fetch(`${url}/direct_messages.json${auth}?t=${Date.now()}`);
+        if (!res.ok) return;
+        const raw = await res.json();
+        const nextMap = {};
+        if (raw && typeof raw === "object") {
+          Object.entries(raw).forEach(([tKey, msgMap]) => {
+            if (!tKey.includes(safeKey(myUsername))) return;
+            if (msgMap && typeof msgMap === "object") {
+              const sorted = Object.entries(msgMap)
+                .map(([mk, mv]) => ({ mk, ...mv }))
+                .sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0));
+              nextMap[tKey] = sorted;
+
+              sorted.forEach((m) => {
+                const uniqueId = `${tKey}_${m.mk}`;
+                if (!seenDmKeys.has(uniqueId)) {
+                  seenDmKeys.add(uniqueId);
+                  if (safeKey(m.to) === safeKey(myUsername) && safeKey(m.from) !== safeKey(myUsername) && Date.now() - Number(m.ts || 0) < 45000) {
+                    speakIncomingDmNotification(m.from);
+                  }
+                }
+              });
+            }
+          });
+        }
+        allDirectMessages = nextMap;
+        if (dmModalBackdrop.classList.contains("open")) renderDmListAndThread();
+      } catch {}
+    }
+
+    document.getElementById("openDmModalBtn").addEventListener("click", async () => {
+      activeDmTab = isVisitingOther ? "friends" : "inbox";
+      dmTabFriendsBtn.classList.toggle("active-tab", activeDmTab === "friends");
+      dmTabInboxBtn.classList.toggle("active-tab", activeDmTab === "inbox");
+      if (isVisitingOther) selectedChatPeer = visitParam;
+      dmModalBackdrop.classList.add("open");
+      await syncFriendsListFromCloud();
+      await pollDirectMessages();
+      renderDmListAndThread();
+    });
+
+    dmTabFriendsBtn.addEventListener("click", async () => {
+      activeDmTab = "friends";
+      dmTabFriendsBtn.classList.add("active-tab");
+      dmTabInboxBtn.classList.remove("active-tab");
+      await syncFriendsListFromCloud();
+      renderDmListAndThread();
+    });
+
+    dmTabInboxBtn.addEventListener("click", async () => {
+      activeDmTab = "inbox";
+      dmTabInboxBtn.classList.add("active-tab");
+      dmTabFriendsBtn.classList.remove("active-tab");
+      await pollDirectMessages();
+      renderDmListAndThread();
+    });
+
+    document.getElementById("closeDmModalBtn").addEventListener("click", () => {
+      dmModalBackdrop.classList.remove("open");
+    });
+
+    document.getElementById("dmSendBtn").addEventListener("click", async () => {
+      const text = dmMessageInput.value.trim();
+      if (!text) return;
+      if (!selectedChatPeer) {
+        alert("Pehle kisi friend ko select karein.");
+        return;
+      }
+      dmMessageInput.value = "";
+      const pKey = pairThreadKey(myUsername, selectedChatPeer);
+      const msgObj = { from: myUsername, to: selectedChatPeer, text, ts: Date.now() };
+      allDirectMessages[pKey] = allDirectMessages[pKey] || [];
+      allDirectMessages[pKey].push(msgObj);
+      renderDmListAndThread();
+
+      const { url, auth } = getFirebaseConfig();
+      try {
+        await fetch(`${url}/direct_messages/${pKey}.json${auth}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(msgObj)
+        });
+      } catch {}
+    });
+
+    document.getElementById("backToScene1Btn").addEventListener("click", () => {
       localStorage.removeItem("gs_visit_username");
       window.location.href = "index.html";
     });
 
-    const apiPageModal = document.getElementById("apiPageModal");
-    const apiFirebaseUrl = document.getElementById("apiFirebaseUrl");
-    const apiFirebaseKey = document.getElementById("apiFirebaseKey");
-    const apiGroqKey = document.getElementById("apiGroqKey");
-    const apiCustomKey = document.getElementById("apiCustomKey");
-    const apiSaveToast = document.getElementById("apiSaveToast");
-
-    document.getElementById("openApiBtn").addEventListener("click", () => {
-      const cfg = loadApiConfig();
-      apiFirebaseUrl.value = cfg.firebaseUrl || "";
-      apiFirebaseKey.value = cfg.firebaseKey || "";
-      apiGroqKey.value = cfg.groqKey || "";
-      apiCustomKey.value = cfg.customKey || "";
-      apiPageModal.classList.add("open");
-    });
-
-    document.getElementById("closeApiPageBtn").addEventListener("click", () => {
-      apiPageModal.classList.remove("open");
-    });
-
-    document.getElementById("saveApiKeysBtn").addEventListener("click", () => {
-      saveApiConfig({
-        firebaseUrl: apiFirebaseUrl.value.trim(),
-        firebaseKey: apiFirebaseKey.value.trim(),
-        groqKey: apiGroqKey.value.trim(),
-        customKey: apiCustomKey.value.trim()
-      });
-      apiSaveToast.textContent = "API & Firebase keys saved! Live messaging ready.";
-      setTimeout(() => { apiSaveToast.textContent = ""; }, 2500);
-    });
-
-    const dmPageModal = document.getElementById("dmPageModal");
-    const dmFriendsToggleBtn = document.getElementById("dmFriendsToggleBtn");
-    const dmFriendsDrawer = document.getElementById("dmFriendsDrawer");
-    const dmNotifyToggleBtn = document.getElementById("dmNotifyToggleBtn");
-    const chatHistoryBox = document.getElementById("chatHistoryBox");
-    const dmMessageInput = document.getElementById("dmMessageInput");
-    const dmChatTitle = document.getElementById("dmChatTitle");
-
-    let activeChatPeer = visitUsername || "";
-    let notifyEnabled = localStorage.getItem(NOTIFY_STATE_KEY) === "true";
-    let micStreamRef = null;
-    let firebasePollTimer = null;
-    let lastKnownMsgCount = 0;
-
-    function announceNewMessageAlert() {
-      if ("speechSynthesis" in window) {
-        const utter = new SpeechSynthesisUtterance("Hello Astronaut you have a new message");
-        utter.rate = 1;
-        window.speechSynthesis.speak(utter);
-      }
-      if ("Notification" in window && Notification.permission === "granted") {
-        new Notification("Galaxy Spaceship", {
-          body: "Hello Astronaut you have a new message",
-          icon: "layer3.png"
-        });
-      }
-    }
-
-    async function applyNotifyState(enable) {
-      notifyEnabled = enable;
-      localStorage.setItem(NOTIFY_STATE_KEY, String(enable));
-      dmNotifyToggleBtn.textContent = enable ? "🔔 NOTIFY: ON" : "🔔 NOTIFY: OFF";
-      dmNotifyToggleBtn.classList.toggle("notify-on", enable);
-
-      if (enable) {
-        if ("Notification" in window && Notification.permission !== "granted") {
-          try { await Notification.requestPermission(); } catch {}
-        }
-        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && !micStreamRef) {
-          try {
-            micStreamRef = await navigator.mediaDevices.getUserMedia({ audio: true });
-          } catch {}
-        }
-      } else if (micStreamRef) {
-        micStreamRef.getTracks().forEach((t) => t.stop());
-        micStreamRef = null;
-      }
-    }
-
-    dmNotifyToggleBtn.addEventListener("click", () => {
-      applyNotifyState(!notifyEnabled);
-    });
-
-    function getFriendListForDm() {
-      if (activeEmail) {
-        const db = loadAccountsDb();
-        if (db[activeEmail] && Array.isArray(db[activeEmail].friends)) {
-          return db[activeEmail].friends.map((f) => f.username);
-        }
-      }
-      return [];
-    }
-
-    function getStoredChats() {
-      if (!activeEmail) return {};
-      const key = `gs_dm_threads_${activeEmail}`;
-      try {
-        return JSON.parse(localStorage.getItem(key) || "{}");
-      } catch {
-        return {};
-      }
-    }
-
-    function saveStoredChats(allThreads) {
-      if (!activeEmail) return;
-      const key = `gs_dm_threads_${activeEmail}`;
-      localStorage.setItem(key, JSON.stringify(allThreads));
-    }
-
-    function renderChatMessages() {
-      if (!activeChatPeer) {
-        dmChatTitle.textContent = "💬 Direct Message";
-        chatHistoryBox.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center; margin:auto;">Upar <b>Friends</b> par click karke friend ka username chunein.</div>`;
-        return;
-      }
-      dmChatTitle.textContent = `💬 Chat with ${activeChatPeer}`;
-      const threads = getStoredChats();
-      const list = threads[activeChatPeer] || [];
-      chatHistoryBox.innerHTML = "";
-
-      if (list.length === 0) {
-        chatHistoryBox.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center; margin:auto;">${activeChatPeer} ke saath koi message nahi hai. Neeche message likh kar Send karein!</div>`;
-        return;
-      }
-
-      list.forEach((m) => {
-        const b = document.createElement("div");
-        b.className = `chat-bubble ${m.sender === "me" ? "me" : "them"}`;
-        b.innerHTML = `<div>${m.text}</div><div class="chat-meta">${m.time}</div>`;
-        chatHistoryBox.appendChild(b);
-      });
-      chatHistoryBox.scrollTop = chatHistoryBox.scrollHeight;
-    }
-
-    function renderDmFriendsDrawer() {
-      const names = getFriendListForDm();
-      dmFriendsDrawer.innerHTML = "";
-      names.forEach((uname) => {
-        const chip = document.createElement("button");
-        chip.type = "button";
-        chip.className = "dm-friend-chip" + (uname === activeChatPeer ? " active-peer" : "");
-        chip.textContent = uname;
-        chip.addEventListener("click", () => {
-          activeChatPeer = uname;
-          dmFriendsDrawer.classList.remove("open");
-          renderDmFriendsDrawer();
-          renderChatMessages();
-          startFirebaseChatPolling();
-        });
-        dmFriendsDrawer.appendChild(chip);
-      });
-    }
-
-    function getRoomId(userA, userB) {
-      return [userA.toLowerCase(), userB.toLowerCase()].sort().join("__").replace(/[.#$/[\]]/g, "_");
-    }
-
-    async function pushMessageToFirebase(peer, msgObj) {
-      const cfg = loadApiConfig();
-      const baseUrl = (cfg.firebaseUrl || "").trim().replace(/\/$/, "");
-      if (!baseUrl) return;
-      const myName = (myProfile.name || activeEmail || "astronaut").trim();
-      const room = getRoomId(myName, peer);
-      const authQuery = cfg.firebaseKey ? `?auth=${encodeURIComponent(cfg.firebaseKey)}` : "";
-      try {
-        await fetch(`${baseUrl}/direct_messages/${room}.json${authQuery}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            from: myName,
-            to: peer,
-            text: msgObj.text,
-            time: msgObj.time,
-            ts: Date.now()
-          })
-        });
-      } catch {}
-    }
-
-    function startFirebaseChatPolling() {
-      if (firebasePollTimer) clearInterval(firebasePollTimer);
-      const cfg = loadApiConfig();
-      const baseUrl = (cfg.firebaseUrl || "").trim().replace(/\/$/, "");
-      if (!baseUrl || !activeChatPeer) return;
-
-      const myName = (myProfile.name || activeEmail || "astronaut").trim();
-      const room = getRoomId(myName, activeChatPeer);
-      const authQuery = cfg.firebaseKey ? `?auth=${encodeURIComponent(cfg.firebaseKey)}` : "";
-
-      firebasePollTimer = setInterval(async () => {
-        try {
-          const res = await fetch(`${baseUrl}/direct_messages/${room}.json${authQuery}`);
-          const data = await res.json();
-          if (!data || typeof data !== "object") return;
-          const entries = Object.values(data).sort((a, b) => (a.ts || 0) - (b.ts || 0));
-          const threads = getStoredChats();
-          const prevLen = (threads[activeChatPeer] || []).length;
-
-          threads[activeChatPeer] = entries.map((item) => ({
-            sender: (item.from || "").toLowerCase() === myName.toLowerCase() ? "me" : "them",
-            text: item.text || "",
-            time: item.time || ""
-          }));
-          saveStoredChats(threads);
-
-          if (entries.length > prevLen && entries.length !== lastKnownMsgCount) {
-            lastKnownMsgCount = entries.length;
-            renderChatMessages();
-            const newest = entries[entries.length - 1];
-            if (notifyEnabled && (newest.from || "").toLowerCase() !== myName.toLowerCase()) {
-              announceNewMessageAlert();
-            }
-          }
-        } catch {}
-      }, 2500);
-    }
-
-    dmFriendsToggleBtn.addEventListener("click", () => {
-      renderDmFriendsDrawer();
-      dmFriendsDrawer.classList.toggle("open");
-    });
-
-    document.getElementById("openDmBtn").addEventListener("click", () => {
-      if (!activeEmail) {
-        alert("Direct message ke liye pehle Gmail ID se login karein.");
-        return;
-      }
-      renderDmFriendsDrawer();
-      renderChatMessages();
-      dmPageModal.classList.add("open");
-      if (activeChatPeer) startFirebaseChatPolling();
-    });
-
-    document.getElementById("closeDmPageBtn").addEventListener("click", () => {
-      dmPageModal.classList.remove("open");
-    });
-
-    document.getElementById("dmSendBtn").addEventListener("click", async () => {
-      if (!activeChatPeer) {
-        alert("Pehle upar Friends button par click karke friend ka username chunein!");
-        return;
-      }
-      const { blockedUsers } = getSocialLists();
-      if (blockedUsers.includes(activeChatPeer)) {
-        alert(`${activeChatPeer} blocked hai. Pehle unblock karein.`);
-        return;
-      }
-      const text = dmMessageInput.value.trim();
-      if (!text) return;
-
-      const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-      const msgObj = { sender: "me", text, time: timeStr };
-
-      const threads = getStoredChats();
-      if (!threads[activeChatPeer]) threads[activeChatPeer] = [];
-      threads[activeChatPeer].push(msgObj);
-      saveStoredChats(threads);
-
-      dmMessageInput.value = "";
-      renderChatMessages();
-
-      if (notifyEnabled) {
-        announceNewMessageAlert();
-      }
-      await pushMessageToFirebase(activeChatPeer, msgObj);
-    });
-
-    if (notifyEnabled) {
-      dmNotifyToggleBtn.textContent = "🔔 NOTIFY: ON";
-      dmNotifyToggleBtn.classList.add("notify-on");
-    }
+    loadProfileFromCloudAndLocal();
+    syncFriendsListFromCloud();
+    pollDirectMessages();
+    setInterval(() => {
+      pollDirectMessages();
+      syncFriendsListFromCloud();
+    }, 1000);
   </script>
 </body>
 </html>
