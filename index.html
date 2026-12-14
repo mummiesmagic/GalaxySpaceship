@@ -805,7 +805,7 @@
       <div class="left-stack-btns">
         <div class="profile-version-row">
           <button type="button" class="profile-mini-btn" id="profileBtn">Profile</button>
-          <span class="version-tag-pill" id="appVersionBadge">v1.0.1</span>
+          <span class="version-tag-pill" id="appVersionBadge">v1.0.2</span>
         </div>
         <button type="button" class="fr-btn" id="frInboxBtn">( FR ) <span id="frCountBadge">0</span></button>
       </div>
@@ -955,9 +955,10 @@
   </div>
 
   <script>
-    const APP_VERSION = "v1.0.1";
+    const APP_VERSION = "v1.0.2";
     const DEFAULT_FIREBASE_URL = "https://galaxyspaceship-b53e9-default-rtdb.asia-southeast1.firebasedatabase.app";
     const ONLINE_WINDOW_MS = 25000;
+    const INTRO_SESSION_KEY = "gs_intro_played_session_v1";
 
     document.getElementById("appVersionBadge").textContent = APP_VERSION;
 
@@ -966,7 +967,21 @@
     const unmuteIntroBtn = document.getElementById("unmuteIntroBtn");
     const skipIntroBtn = document.getElementById("skipIntroBtn");
 
+    function finishIntroVideo() {
+      introVideoPlayer.pause();
+      introVideoOverlay.classList.add("hidden");
+      unmuteIntroBtn.classList.remove("visible");
+      try { sessionStorage.setItem(INTRO_SESSION_KEY, "1"); } catch {}
+    }
+
     function attemptUnmutedIntroPlay() {
+      let alreadyPlayed = false;
+      try { alreadyPlayed = sessionStorage.getItem(INTRO_SESSION_KEY) === "1"; } catch {}
+      if (alreadyPlayed) {
+        finishIntroVideo();
+        return;
+      }
+      try { sessionStorage.setItem(INTRO_SESSION_KEY, "1"); } catch {}
       introVideoPlayer.muted = false;
       introVideoPlayer.volume = 1.0;
       const p = introVideoPlayer.play();
@@ -984,9 +999,6 @@
       introVideoPlayer.play().catch(() => {});
       unmuteIntroBtn.classList.remove("visible");
     });
-    function finishIntroVideo() {
-      introVideoPlayer.pause(); introVideoOverlay.classList.add("hidden"); unmuteIntroBtn.classList.remove("visible");
-    }
     skipIntroBtn.addEventListener("click", finishIntroVideo);
     introVideoPlayer.addEventListener("ended", finishIntroVideo);
     introVideoPlayer.addEventListener("error", finishIntroVideo);
@@ -1164,6 +1176,7 @@
       const pilotObj = selectedPilot || (rec && rec.pilot) || { id: "astro_cyan", name: "Cyan Pilot", file: "astro_cyan.png" };
       if (rec && rec.username) {
         localStorage.setItem("gs_selected_pilot", JSON.stringify(pilotObj));
+        localStorage.setItem("gs_active_username", rec.username);
         localStorage.setItem(`gs_presence_${safeKey(rec.username)}`, JSON.stringify({
           username: rec.username, email: rec.email, planet: "moon", pilotFile: pilotObj.file, pilotInShip: true, isShipLanded: false, isShipDeparted: false, updatedAt: Date.now()
         }));
@@ -1174,6 +1187,7 @@
     function applyPilotVisual(charObj) {
       selectedPilot = charObj || null;
       if (charObj && charObj.file) {
+        localStorage.setItem("gs_selected_pilot", JSON.stringify(charObj));
         cockpitPilot.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=31" alt="${charObj.name}" />`;
         dropHint.textContent = `Tap Rocket for Fire (${charObj.name})`; dropHint.style.color = "#ffd43b";
         document.querySelectorAll(".orbit-astro").forEach((el) => el.classList.toggle("selected-char", el.dataset.charId === charObj.id));
@@ -1197,6 +1211,7 @@
         const rec = getCurrentAccountRecord();
         titleEl.textContent = rec.username || activeEmail.split("@")[0];
         subEl.textContent = "Online";
+        localStorage.setItem("gs_active_username", rec.username || activeEmail.split("@")[0]);
         applyPilotVisual(rec.pilot);
         syncActivePresenceForCurrentUser();
         syncUserToDirectory(rec.email, rec.username, rec.friends, rec.friendRequests);
@@ -1272,7 +1287,10 @@
     musicStopBtn.addEventListener("click", () => { playerAudio.pause(); playerAudio.currentTime = 0; musicPickBtn.classList.remove("active-music"); musicBadge.textContent = ""; musicBadge.classList.remove("visible"); });
 
     const profileThemeModal = document.getElementById("profileThemeModal");
-    document.getElementById("profileBtn").addEventListener("click", () => profileThemeModal.classList.add("open"));
+    document.getElementById("profileBtn").addEventListener("click", () => {
+      localStorage.removeItem("gs_visit_username");
+      window.location.href = "scene2.html";
+    });
     document.getElementById("closeThemeModal").addEventListener("click", () => profileThemeModal.classList.remove("open"));
     document.querySelectorAll(".theme-choice-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
