@@ -27,7 +27,7 @@
       max-width: 540px;
       min-height: 100dvh;
       margin: 0 auto;
-      padding: 12px 14px 30px;
+      padding: 12px 14px 34px;
       background-color: #0b132b;
       background-size: cover;
       background-position: center top;
@@ -40,7 +40,7 @@
       inset: 0;
       max-width: 540px;
       margin: 0 auto;
-      background: linear-gradient(180deg, rgba(5, 9, 24, 0.72) 0%, rgba(7, 13, 33, 0.88) 100%);
+      background: linear-gradient(180deg, rgba(5, 9, 24, 0.68) 0%, rgba(7, 13, 33, 0.86) 100%);
       pointer-events: none;
       z-index: 0;
     }
@@ -50,7 +50,7 @@
       z-index: 2;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 11px;
     }
 
     .top-bar {
@@ -65,14 +65,14 @@
       color: #161822;
       border: 2.5px solid #161b33;
       border-radius: 12px;
-      padding: 7px 13px;
-      font-size: 12.5px;
+      padding: 7px 12px;
+      font-size: 12px;
       font-weight: 900;
       cursor: pointer;
     }
 
     .theme-pill {
-      background: rgba(13, 21, 48, 0.9);
+      background: rgba(13, 21, 48, 0.92);
       border: 1.5px solid #ffd43b;
       color: #ffd43b;
       border-radius: 999px;
@@ -81,20 +81,57 @@
       font-weight: 800;
     }
 
+    .six-actions-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 7px;
+      background: rgba(11, 19, 44, 0.92);
+      border: 1.5px solid rgba(255, 212, 59, 0.55);
+      border-radius: 16px;
+      padding: 9px;
+    }
+
+    .six-btn {
+      padding: 8px 6px;
+      border-radius: 11px;
+      border: 2px solid #14182b;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
+      color: #fef08a;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .six-btn.dm-highlight {
+      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
+      color: #052e16;
+    }
+
+    .six-btn.close-highlight {
+      background: linear-gradient(180deg, #f87171 0%, #dc2626 100%);
+      color: #fff;
+    }
+
+    .six-btn.active-flag {
+      border-color: #4ade80;
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.55);
+    }
+
     .hero-card {
-      background: rgba(14, 23, 52, 0.9);
+      background: rgba(14, 23, 52, 0.92);
       border: 2px solid rgba(76, 201, 240, 0.45);
       border-radius: 20px;
-      padding: 14px;
+      padding: 13px;
       display: flex;
       align-items: center;
-      gap: 14px;
+      gap: 13px;
     }
 
     .avatar-frame {
       position: relative;
-      width: 92px;
-      height: 106px;
+      width: 88px;
+      height: 102px;
       border-radius: 18px;
       border: 2.5px solid #ffd43b;
       background: #091026;
@@ -131,22 +168,46 @@
       font-size: 12px;
       color: #cbd5e1;
       font-weight: 600;
+      line-height: 1.35;
     }
 
-    .dm-trigger-btn {
-      align-self: flex-start;
-      background: linear-gradient(180deg, #4ade80 0%, #16a34a 100%);
-      color: #052e16;
-      border: 2px solid #14182b;
-      border-radius: 11px;
-      padding: 6px 12px;
-      font-size: 12px;
+    .hero-controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .lock-profile-btn {
+      background: rgba(24, 36, 74, 0.95);
+      color: #7dd3fc;
+      border: 1.5px solid #38bdf8;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .lock-profile-btn.is-locked {
+      background: rgba(127, 29, 29, 0.95);
+      color: #fecaca;
+      border-color: #ef4444;
+    }
+
+    .sound-play-mini {
+      background: rgba(20, 83, 45, 0.92);
+      color: #86efac;
+      border: 1.5px solid #4ade80;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-size: 11px;
       font-weight: 900;
       cursor: pointer;
     }
 
     .form-card {
-      background: rgba(14, 23, 52, 0.9);
+      background: rgba(14, 23, 52, 0.92);
       border: 1.5px solid rgba(130, 210, 255, 0.32);
       border-radius: 18px;
       padding: 14px;
@@ -174,6 +235,11 @@
       outline: none;
     }
 
+    .field-input:disabled, .field-select:disabled, .field-textarea:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
     .field-textarea {
       min-height: 70px;
       resize: vertical;
@@ -191,7 +257,7 @@
       cursor: pointer;
     }
 
-    .dm-modal-backdrop {
+    .modal-backdrop {
       position: fixed;
       inset: 0;
       background: rgba(4, 7, 18, 0.88);
@@ -199,12 +265,12 @@
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 12px;
     }
 
-    .dm-modal-backdrop.open { display: flex; }
+    .modal-backdrop.open { display: flex; }
 
-    .dm-modal-card {
+    .modal-card {
       width: 100%;
       max-width: 400px;
       background: #121c3e;
@@ -214,60 +280,46 @@
       display: flex;
       flex-direction: column;
       gap: 10px;
-      max-height: 86dvh;
+      max-height: 88dvh;
     }
 
-    .dm-top-tabs {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
+    .modal-card.expanded-chat {
+      max-width: 510px;
+      height: 84dvh;
     }
 
-    .dm-tab-btn {
-      padding: 8px 10px;
-      border-radius: 11px;
-      border: 2px solid #38bdf8;
-      background: #091026;
-      color: #fff;
-      font-size: 12px;
-      font-weight: 900;
-      cursor: pointer;
-    }
-
-    .dm-tab-btn.active-tab {
-      background: linear-gradient(180deg, #ffe259 0%, #ffa726 100%);
-      color: #111827;
-      border-color: #14182b;
-    }
-
-    .dm-list-box {
+    .friend-pick-list {
       display: flex;
       flex-direction: column;
       gap: 7px;
-      max-height: 140px;
+      max-height: 165px;
       overflow-y: auto;
     }
 
-    .dm-friend-item {
+    .friend-pick-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       background: #080e22;
-      border: 1px solid rgba(130, 210, 255, 0.35);
+      border: 1.5px solid rgba(130, 210, 255, 0.35);
       border-radius: 11px;
-      padding: 8px 11px;
-      font-size: 12.5px;
+      padding: 9px 11px;
+      font-size: 13px;
       font-weight: 800;
       cursor: pointer;
     }
 
-    .dm-messages-box {
+    .friend-pick-row.selected-peer {
+      border-color: #ffd43b;
+      background: #16234a;
+    }
+
+    .chat-thread-box {
       flex: 1;
-      min-height: 150px;
-      max-height: 220px;
+      min-height: 170px;
       overflow-y: auto;
       background: #070c1c;
-      border: 1px solid rgba(130, 210, 255, 0.25);
+      border: 1px solid rgba(130, 210, 255, 0.28);
       border-radius: 12px;
       padding: 10px;
       display: flex;
@@ -275,9 +327,9 @@
       gap: 7px;
     }
 
-    .dm-bubble {
+    .msg-bubble {
       max-width: 82%;
-      padding: 7px 10px;
+      padding: 8px 11px;
       border-radius: 12px;
       font-size: 12.5px;
       font-weight: 700;
@@ -285,32 +337,64 @@
       word-break: break-word;
     }
 
-    .dm-bubble.mine {
+    .msg-bubble.mine {
       align-self: flex-end;
       background: #2563eb;
       color: #fff;
     }
 
-    .dm-bubble.theirs {
+    .msg-bubble.theirs {
       align-self: flex-start;
       background: #1e293b;
       color: #fef08a;
       border: 1px solid rgba(255, 212, 59, 0.45);
     }
 
-    .dm-input-row {
+    .layer-choice-list {
       display: flex;
-      gap: 6px;
+      flex-direction: column;
+      gap: 8px;
     }
+
+    .layer-choice-btn {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 12px;
+      border: 2px solid rgba(255, 255, 255, 0.35);
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .lc-christmas { background: linear-gradient(90deg, #b91c1c, #15803d); }
+    .lc-halloween { background: linear-gradient(90deg, #581c87, #c2410c); }
+    .lc-easter { background: linear-gradient(90deg, #db2777, #0284c7); }
+    .lc-newyear { background: linear-gradient(90deg, #1d4ed8, #b45309); }
+    .lc-diwali { background: linear-gradient(90deg, #9f1239, #ca8a04); }
   </style>
 </head>
 <body>
   <div class="profile-stage" id="profileStage">
     <div class="profile-content">
       <div class="top-bar">
-        <button type="button" class="back-btn" id="backToScene1Btn">⬅ Back</button>
-        <span class="theme-pill" id="themeBadge">✨ Theme</span>
+        <button type="button" class="back-btn" id="backTopBtn">⬅ Back</button>
+        <span class="theme-pill" id="themeBadge">🎄 Christmas</span>
       </div>
+
+      <div class="six-actions-grid" id="sixActionsGrid">
+        <button type="button" class="six-btn dm-highlight" id="btnSendDirectMsg">Send Direct Message</button>
+        <button type="button" class="six-btn" id="btnLayers">Layers</button>
+        <button type="button" class="six-btn" id="btnInbox">Inbox (<span id="inboxBadgeNum">0</span>)</button>
+        <button type="button" class="six-btn" id="btnNotify">Notify</button>
+        <button type="button" class="six-btn" id="btnSound">Sound</button>
+        <button type="button" class="six-btn close-highlight" id="btnCloseProfile">Close</button>
+      </div>
+
+      <input type="file" id="profileSoundInput" accept="audio/*" style="display:none;" />
 
       <div class="hero-card">
         <div class="avatar-frame">
@@ -319,7 +403,10 @@
         <div class="hero-info">
           <div class="hero-name" id="displayProfileName">Astronaut</div>
           <div class="hero-sub" id="displayProfileMeta">Space Explorer</div>
-          <button type="button" class="dm-trigger-btn" id="openDmModalBtn">✉️ Send Direct Message</button>
+          <div class="hero-controls-row">
+            <button type="button" class="lock-profile-btn" id="lockProfileBtn">🔓 Unlock</button>
+            <button type="button" class="sound-play-mini" id="playProfileSongBtn" style="display:none;">🎵 Play Profile Song</button>
+          </div>
         </div>
       </div>
 
@@ -351,25 +438,36 @@
     </div>
   </div>
 
-  <div class="dm-modal-backdrop" id="dmModalBackdrop">
-    <div class="dm-modal-card">
+  <!-- Direct Message / Inbox Expanded Chat Modal -->
+  <div class="modal-backdrop" id="dmChatModal">
+    <div class="modal-card expanded-chat" id="dmChatCard">
       <div style="display:flex; align-items:center; justify-content:space-between;">
-        <h3 id="dmModalTitle" style="color:#ffd43b; font-size:15px;">Direct Message</h3>
-        <button type="button" class="back-btn" id="closeDmModalBtn" style="padding:4px 10px; font-size:11px;">✕</button>
+        <h3 id="dmModalHeading" style="color:#ffd43b; font-size:15px;">Direct Message</h3>
+        <button type="button" class="back-btn" id="closeDmChatModalBtn" style="padding:4px 10px; font-size:11px;">✕</button>
       </div>
 
-      <div class="dm-top-tabs">
-        <button type="button" class="dm-tab-btn active-tab" id="dmTabFriendsBtn">👥 Friends</button>
-        <button type="button" class="dm-tab-btn" id="dmTabInboxBtn">📥 Inbox (<span id="dmInboxCount">0</span>)</button>
-      </div>
+      <div class="friend-pick-list" id="dmFriendPickList"></div>
+      <div class="chat-thread-box" id="dmThreadBox"></div>
 
-      <div class="dm-list-box" id="dmListBox"></div>
-      <div class="dm-messages-box" id="dmMessagesBox"></div>
-
-      <div class="dm-input-row">
-        <input type="text" class="field-input" id="dmMessageInput" placeholder="Type direct message..." />
-        <button type="button" class="back-btn" id="dmSendBtn">Send</button>
+      <div style="display:flex; gap:6px;">
+        <input type="text" class="field-input" id="dmInputBox" placeholder="Type message..." />
+        <button type="button" class="back-btn" id="dmSendMsgBtn">Send</button>
       </div>
+    </div>
+  </div>
+
+  <!-- 5 Profile Layers Picker Modal -->
+  <div class="modal-backdrop" id="layersModal">
+    <div class="modal-card">
+      <h3 style="color:#ffd43b; font-size:15px; text-align:center;">Choose Profile Layer</h3>
+      <div class="layer-choice-list">
+        <button type="button" class="layer-choice-btn lc-christmas" data-layer="christmas"><span>🎄 Christmas</span><span>Select →</span></button>
+        <button type="button" class="layer-choice-btn lc-halloween" data-layer="halloween"><span>🎃 Halloween</span><span>Select →</span></button>
+        <button type="button" class="layer-choice-btn lc-easter" data-layer="easter"><span>🐰 Easter</span><span>Select →</span></button>
+        <button type="button" class="layer-choice-btn lc-newyear" data-layer="newyear"><span>🎆 New Year</span><span>Select →</span></button>
+        <button type="button" class="layer-choice-btn lc-diwali" data-layer="diwali"><span>🪔 Diwali</span><span>Select →</span></button>
+      </div>
+      <button type="button" class="back-btn" id="closeLayersModalBtn">Close</button>
     </div>
   </div>
 
@@ -379,7 +477,7 @@
     const ACTIVE_EMAIL_KEY = "gs_active_gmail_v1";
     const API_KEYS_STORAGE = "gs_api_firebase_keys_v1";
 
-    const THEME_BG_MAP = {
+    const LAYER_META = {
       christmas: { label: "🎄 Christmas", bg: "ProfChrist.png" },
       halloween: { label: "🎃 Halloween", bg: "ProfHallow.png" },
       easter: { label: "🐰 Easter", bg: "ProfEaster.png" },
@@ -407,17 +505,25 @@
     const activeEmail = localStorage.getItem(ACTIVE_EMAIL_KEY) || "";
     const meRec = activeEmail && db[activeEmail] ? db[activeEmail] : null;
     const myUsername = (meRec && meRec.username) || localStorage.getItem("gs_active_username") || "Hacker";
+    localStorage.setItem("gs_active_username", myUsername);
 
     const params = new URLSearchParams(window.location.search);
     const visitParam = (params.get("visit") || localStorage.getItem("gs_visit_username") || "").trim();
-    const isVisitingOther = Boolean(visitParam && safeKey(visitParam) !== safeKey(myUsername));
-    const targetProfileUsername = isVisitingOther ? visitParam : myUsername;
+    const isVisitingFriend = Boolean(visitParam && safeKey(visitParam) !== safeKey(myUsername));
+    const targetUsername = isVisitingFriend ? visitParam : myUsername;
 
-    const themeKey = (params.get("theme") || localStorage.getItem("gs_profile_theme") || "christmas").toLowerCase();
-    const themeObj = THEME_BG_MAP[themeKey] || THEME_BG_MAP.christmas;
-    document.getElementById("themeBadge").textContent = themeObj.label;
-    document.getElementById("profileStage").style.backgroundImage = `url("${themeObj.bg}?v=31")`;
+    let currentLayer = (params.get("theme") || localStorage.getItem("gs_profile_theme") || "christmas").toLowerCase();
+    if (!LAYER_META[currentLayer]) currentLayer = "christmas";
 
+    let isProfileLocked = false;
+    let notifyEnabled = false;
+    let profileSongDataUrl = "";
+    let profileSongName = "";
+    const profileAudioEl = new Audio();
+    profileAudioEl.loop = true;
+
+    const profileStage = document.getElementById("profileStage");
+    const themeBadge = document.getElementById("themeBadge");
     const inpFullName = document.getElementById("inpFullName");
     const inpAge = document.getElementById("inpAge");
     const inpRelation = document.getElementById("inpRelation");
@@ -425,338 +531,435 @@
     const displayProfileName = document.getElementById("displayProfileName");
     const displayProfileMeta = document.getElementById("displayProfileMeta");
     const profileAvatarImg = document.getElementById("profileAvatarImg");
+    const lockProfileBtn = document.getElementById("lockProfileBtn");
+    const playProfileSongBtn = document.getElementById("playProfileSongBtn");
 
-    function renderProfileFields(data) {
-      const p = data || {};
-      const shownName = p.fullName || p.username || targetProfileUsername;
-      displayProfileName.textContent = shownName;
-      displayProfileMeta.textContent = `${p.age ? `Age: ${p.age} • ` : ""}${p.relation || "Space Explorer"}${p.bio ? ` • ${p.bio}` : ""}`;
-      inpFullName.value = p.fullName || "";
-      inpAge.value = p.age || "";
-      inpRelation.value = p.relation || "";
-      inpBio.value = p.bio || "";
-      if (p.pilotFile) profileAvatarImg.src = `${p.pilotFile}?v=31`;
-      if (isVisitingOther) {
-        inpFullName.disabled = true;
-        inpAge.disabled = true;
-        inpRelation.disabled = true;
-        inpBio.disabled = true;
-        document.getElementById("saveProfileBtn").style.display = "none";
+    function applyLayerVisual(layerKey) {
+      currentLayer = LAYER_META[layerKey] ? layerKey : "christmas";
+      const meta = LAYER_META[currentLayer];
+      themeBadge.textContent = meta.label;
+      profileStage.style.backgroundImage = `url("${meta.bg}?v=31")`;
+      if (!isVisitingFriend) {
+        localStorage.setItem("gs_profile_theme", currentLayer);
       }
     }
 
-    function getLocalProfileObj(uname) {
+    function applyLockStateToInputs() {
+      const disabled = isVisitingFriend || isProfileLocked;
+      inpFullName.disabled = disabled;
+      inpAge.disabled = disabled;
+      inpRelation.disabled = disabled;
+      inpBio.disabled = disabled;
+      document.getElementById("saveProfileBtn").style.display = isVisitingFriend ? "none" : "block";
+      lockProfileBtn.style.display = isVisitingFriend ? "none" : "inline-block";
+      lockProfileBtn.textContent = isProfileLocked ? "🔒 Locked" : "🔓 Unlock";
+      lockProfileBtn.classList.toggle("is-locked", isProfileLocked);
+    }
+
+    function applyProfileDataToScreen(p) {
+      const data = p || {};
+      if (data.layer && LAYER_META[String(data.layer).toLowerCase()]) {
+        applyLayerVisual(String(data.layer).toLowerCase());
+      } else {
+        applyLayerVisual(currentLayer);
+      }
+      isProfileLocked = Boolean(data.locked);
+      profileSongDataUrl = data.songDataUrl || "";
+      profileSongName = data.songName || "";
+      playProfileSongBtn.style.display = profileSongDataUrl ? "inline-block" : "none";
+      if (profileSongDataUrl && isVisitingFriend) {
+        profileAudioEl.src = profileSongDataUrl;
+        profileAudioEl.play().catch(() => {});
+      }
+
+      const shownTitle = data.fullName || data.username || targetUsername;
+      displayProfileName.textContent = shownTitle;
+      const metaParts = [];
+      if (data.age) metaParts.push(`Age: ${data.age}`);
+      metaParts.push(data.relation || "Space Explorer");
+      if (data.bio) metaParts.push(data.bio);
+      displayProfileMeta.textContent = metaParts.join(" • ");
+
+      inpFullName.value = data.fullName || "";
+      inpAge.value = data.age || "";
+      inpRelation.value = data.relation || "";
+      inpBio.value = data.bio || "";
+      if (data.pilotFile) profileAvatarImg.src = `${data.pilotFile}?v=31`;
+      applyLockStateToInputs();
+    }
+
+    function getLocalProfile(uname) {
       try {
-        const allP = JSON.parse(localStorage.getItem("gs_profiles_map_v1") || "{}");
-        return allP[safeKey(uname)] || null;
+        const map = JSON.parse(localStorage.getItem("gs_profiles_map_v1") || "{}");
+        return map[safeKey(uname)] || null;
       } catch {
         return null;
       }
     }
 
-    function saveLocalProfileObj(uname, obj) {
+    function saveLocalProfile(uname, obj) {
       try {
-        const allP = JSON.parse(localStorage.getItem("gs_profiles_map_v1") || "{}");
-        allP[safeKey(uname)] = obj;
-        localStorage.setItem("gs_profiles_map_v1", JSON.stringify(allP));
+        const map = JSON.parse(localStorage.getItem("gs_profiles_map_v1") || "{}");
+        map[safeKey(uname)] = obj;
+        localStorage.setItem("gs_profiles_map_v1", JSON.stringify(map));
       } catch {}
     }
 
-    async function loadProfileFromCloudAndLocal() {
-      const localData = getLocalProfileObj(targetProfileUsername);
-      if (localData) renderProfileFields(localData);
-      else displayProfileName.textContent = targetProfileUsername;
+    async function loadTargetProfile() {
+      const localP = getLocalProfile(targetUsername);
+      if (localP) applyProfileDataToScreen(localP);
+      else {
+        displayProfileName.textContent = targetUsername;
+        applyLayerVisual(currentLayer);
+        applyLockStateToInputs();
+      }
 
       const { url, auth } = getFirebaseConfig();
       try {
-        const res = await fetch(`${url}/profiles/${safeKey(targetProfileUsername)}.json${auth}?t=${Date.now()}`);
+        const res = await fetch(`${url}/profiles/${safeKey(targetUsername)}.json${auth}?t=${Date.now()}`);
         if (res.ok) {
-          const remoteProf = await res.json();
-          if (remoteProf && typeof remoteProf === "object") {
-            saveLocalProfileObj(targetProfileUsername, remoteProf);
-            renderProfileFields(remoteProf);
-            return;
-          }
-        }
-      } catch {}
-
-      try {
-        const uRes = await fetch(`${url}/users_directory/${safeKey(targetProfileUsername)}.json${auth}?t=${Date.now()}`);
-        if (uRes.ok) {
-          const dirData = await uRes.json();
-          if (dirData && dirData.profile) {
-            saveLocalProfileObj(targetProfileUsername, dirData.profile);
-            renderProfileFields(dirData.profile);
+          const remoteP = await res.json();
+          if (remoteP && typeof remoteP === "object") {
+            saveLocalProfile(targetUsername, remoteP);
+            applyProfileDataToScreen(remoteP);
           }
         }
       } catch {}
     }
 
-    document.getElementById("saveProfileBtn").addEventListener("click", async () => {
-      if (isVisitingOther) return;
+    async function persistMyProfile(showToast) {
+      if (isVisitingFriend) return;
       let pilotFile = "astro_cyan.png";
       try {
         const sp = JSON.parse(localStorage.getItem("gs_selected_pilot") || "null");
         if (sp && sp.file) pilotFile = sp.file;
       } catch {}
-      const profObj = {
+
+      const profileObj = {
         username: myUsername,
+        layer: currentLayer,
+        locked: isProfileLocked,
         fullName: inpFullName.value.trim(),
         age: inpAge.value.trim(),
         relation: inpRelation.value.trim(),
         bio: inpBio.value.trim(),
         pilotFile,
+        songDataUrl: profileSongDataUrl,
+        songName: profileSongName,
         updatedAt: Date.now()
       };
-      saveLocalProfileObj(myUsername, profObj);
-      renderProfileFields(profObj);
+
+      saveLocalProfile(myUsername, profileObj);
+      applyProfileDataToScreen(profileObj);
 
       const { url, auth } = getFirebaseConfig();
       try {
         await fetch(`${url}/profiles/${safeKey(myUsername)}.json${auth}`, {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(profObj)
+          body: JSON.stringify(profileObj)
         });
       } catch {}
-      alert("Profile saved!");
-    });
-
-    const dmModalBackdrop = document.getElementById("dmModalBackdrop");
-    const dmTabFriendsBtn = document.getElementById("dmTabFriendsBtn");
-    const dmTabInboxBtn = document.getElementById("dmTabInboxBtn");
-    const dmListBox = document.getElementById("dmListBox");
-    const dmMessagesBox = document.getElementById("dmMessagesBox");
-    const dmMessageInput = document.getElementById("dmMessageInput");
-    const dmInboxCount = document.getElementById("dmInboxCount");
-
-    let activeDmTab = "friends";
-    let selectedChatPeer = isVisitingOther ? visitParam : "";
-    let allDirectMessages = {};
-    let seenDmKeys = new Set();
-    let friendsCache = (meRec && Array.isArray(meRec.friends)) ? meRec.friends.map((f) => f.username) : [];
-
-    function pairThreadKey(u1, u2) {
-      return [safeKey(u1), safeKey(u2)].sort().join("__");
+      if (showToast) alert("Profile saved!");
     }
 
-    function speakIncomingDmNotification(senderName) {
-      const cleanSender = String(senderName || "Astronaut").trim();
-      const phrase = cleanSender.toLowerCase() === "hacker"
-        ? "Hello Astronaut you have a new msg from hacker in GalaxySpaceship"
-        : `Hello Astronaut you have a new message from ${cleanSender} in GalaxySpaceship`;
+    document.getElementById("saveProfileBtn").addEventListener("click", () => persistMyProfile(true));
+
+    lockProfileBtn.addEventListener("click", async () => {
+      if (isVisitingFriend) return;
+      isProfileLocked = !isProfileLocked;
+      applyLockStateToInputs();
+      await persistMyProfile(false);
+    });
+
+    const layersModal = document.getElementById("layersModal");
+    document.getElementById("btnLayers").addEventListener("click", () => layersModal.classList.add("open"));
+    document.getElementById("closeLayersModalBtn").addEventListener("click", () => layersModal.classList.remove("open"));
+    document.querySelectorAll(".layer-choice-btn").forEach((b) => {
+      b.addEventListener("click", async () => {
+        applyLayerVisual(b.dataset.layer);
+        layersModal.classList.remove("open");
+        if (!isVisitingFriend) await persistMyProfile(false);
+      });
+    });
+
+    const profileSoundInput = document.getElementById("profileSoundInput");
+    const btnSound = document.getElementById("btnSound");
+    let lastSoundTap = 0;
+
+    btnSound.addEventListener("click", async () => {
+      const now = Date.now();
+      if (now - lastSoundTap < 360) {
+        lastSoundTap = 0;
+        if (!isVisitingFriend) profileSoundInput.click();
+      } else {
+        lastSoundTap = now;
+        profileAudioEl.pause();
+        profileAudioEl.currentTime = 0;
+        if (!isVisitingFriend && profileSongDataUrl) {
+          profileSongDataUrl = "";
+          profileSongName = "";
+          playProfileSongBtn.style.display = "none";
+          btnSound.classList.remove("active-flag");
+          await persistMyProfile(false);
+        }
+      }
+    });
+
+    profileSoundInput.addEventListener("change", (ev) => {
+      const file = ev.target.files && ev.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        profileSongDataUrl = String(reader.result || "");
+        profileSongName = file.name;
+        playProfileSongBtn.style.display = "inline-block";
+        btnSound.classList.add("active-flag");
+        profileAudioEl.src = profileSongDataUrl;
+        profileAudioEl.play().catch(() => {});
+        await persistMyProfile(false);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    playProfileSongBtn.addEventListener("click", () => {
+      if (!profileSongDataUrl) return;
+      profileAudioEl.src = profileSongDataUrl;
+      profileAudioEl.play().catch(() => {});
+    });
+
+    const btnNotify = document.getElementById("btnNotify");
+    btnNotify.addEventListener("click", async () => {
+      notifyEnabled = true;
+      btnNotify.classList.add("active-flag");
+      if ("Notification" in window && Notification.permission === "default") {
+        try { await Notification.requestPermission(); } catch {}
+      }
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getTracks().forEach((t) => t.stop());
+        } catch {}
+      }
+      alert("Notifications & Mic access enabled!");
+    });
+
+    function speakVoiceAlert(phrase) {
+      if (!notifyEnabled) return;
       try {
         if ("speechSynthesis" in window) {
           window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(phrase);
-          utter.lang = "en-US";
-          utter.volume = 1.0;
-          window.speechSynthesis.speak(utter);
+          const u = new SpeechSynthesisUtterance(phrase);
+          u.lang = "en-US";
+          u.volume = 1.0;
+          window.speechSynthesis.speak(u);
         }
       } catch {}
     }
 
-    async function syncFriendsListFromCloud() {
+    const dmChatModal = document.getElementById("dmChatModal");
+    const dmChatCard = document.getElementById("dmChatCard");
+    const dmModalHeading = document.getElementById("dmModalHeading");
+    const dmFriendPickList = document.getElementById("dmFriendPickList");
+    const dmThreadBox = document.getElementById("dmThreadBox");
+    const dmInputBox = document.getElementById("dmInputBox");
+    const inboxBadgeNum = document.getElementById("inboxBadgeNum");
+
+    let dmMode = "friends";
+    let activePeer = isVisitingFriend ? visitParam : "";
+    let friendsList = (meRec && Array.isArray(meRec.friends)) ? meRec.friends.map((f) => f.username) : [];
+    let threadsMap = {};
+    let seenMessageIds = new Set();
+
+    function getPairKey(u1, u2) {
+      return [safeKey(u1), safeKey(u2)].sort().join("__");
+    }
+
+    async function fetchFriendsFromFirebase() {
       const { url, auth } = getFirebaseConfig();
-      const setNames = new Set(friendsCache.map((x) => safeKey(x)));
-      const displayMap = {};
-      friendsCache.forEach((x) => { displayMap[safeKey(x)] = x; });
-
+      const nameMap = {};
+      friendsList.forEach((n) => { nameMap[safeKey(n)] = n; });
       try {
-        const res = await fetch(`${url}/accepted_friends/${safeKey(myUsername)}.json${auth}?t=${Date.now()}`);
-        if (res.ok) {
-          const d = await res.json();
-          if (d && typeof d === "object") {
-            Object.entries(d).forEach(([k, v]) => {
+        const r1 = await fetch(`${url}/accepted_friends/${safeKey(myUsername)}.json${auth}?t=${Date.now()}`);
+        if (r1.ok) {
+          const d1 = await r1.json();
+          if (d1 && typeof d1 === "object") {
+            Object.entries(d1).forEach(([k, v]) => {
               const nm = (v && v.username) || k;
-              if (nm && safeKey(nm) !== safeKey(myUsername)) {
-                setNames.add(safeKey(nm));
-                displayMap[safeKey(nm)] = nm;
-              }
+              if (nm && safeKey(nm) !== safeKey(myUsername)) nameMap[safeKey(nm)] = nm;
             });
           }
         }
       } catch {}
-
       try {
-        const resAll = await fetch(`${url}/accepted_friends.json${auth}?t=${Date.now()}`);
-        if (resAll.ok) {
-          const allObj = await resAll.json();
-          if (allObj && typeof allObj === "object") {
-            Object.entries(allObj).forEach(([ownerKey, mapObj]) => {
-              if (mapObj && typeof mapObj === "object" && mapObj[safeKey(myUsername)]) {
-                const nm = (mapObj[safeKey(myUsername)] && mapObj[safeKey(myUsername)].username) || ownerKey;
-                if (nm && safeKey(nm) !== safeKey(myUsername)) {
-                  setNames.add(safeKey(nm));
-                  displayMap[safeKey(nm)] = nm;
-                }
+        const r2 = await fetch(`${url}/accepted_friends.json${auth}?t=${Date.now()}`);
+        if (r2.ok) {
+          const d2 = await r2.json();
+          if (d2 && typeof d2 === "object") {
+            Object.entries(d2).forEach(([ownerKey, obj]) => {
+              if (obj && typeof obj === "object" && obj[safeKey(myUsername)]) {
+                const nm = (obj[safeKey(myUsername)] && obj[safeKey(myUsername)].username) || ownerKey;
+                if (nm && safeKey(nm) !== safeKey(myUsername)) nameMap[safeKey(nm)] = nm;
               }
             });
           }
         }
       } catch {}
-
-      friendsCache = Array.from(setNames).map((k) => displayMap[k] || k);
+      friendsList = Object.values(nameMap);
     }
 
-    function renderDmListAndThread() {
-      dmListBox.innerHTML = "";
-      dmMessagesBox.innerHTML = "";
-
-      const inboxSenders = new Set();
-      Object.values(allDirectMessages).forEach((threadArr) => {
-        (threadArr || []).forEach((m) => {
+    function renderDmModalContent() {
+      const inboxPeers = new Set();
+      Object.values(threadsMap).forEach((arr) => {
+        (arr || []).forEach((m) => {
           if (m && safeKey(m.to) === safeKey(myUsername) && safeKey(m.from) !== safeKey(myUsername)) {
-            inboxSenders.add(m.from);
+            inboxPeers.add(m.from);
           }
         });
       });
-      dmInboxCount.textContent = String(inboxSenders.size);
+      inboxBadgeNum.textContent = String(inboxPeers.size);
 
-      const listToShow = activeDmTab === "friends" ? friendsCache : Array.from(inboxSenders);
-      if (listToShow.length === 0) {
-        dmListBox.innerHTML = `<div style="font-size:11.5px; color:#94a3b8; text-align:center;">${activeDmTab === "friends" ? "Koi friend nahi mila." : "Inbox mein abhi koi message nahi hai."}</div>`;
+      dmFriendPickList.innerHTML = "";
+      const entries = dmMode === "friends" ? friendsList : Array.from(inboxPeers);
+      if (entries.length === 0) {
+        dmFriendPickList.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">${dmMode === "friends" ? "Koi friend nahi mila." : "Inbox mein koi message nahi hai."}</div>`;
       } else {
-        listToShow.forEach((uname) => {
+        entries.forEach((uname) => {
           const row = document.createElement("div");
-          row.className = "dm-friend-item";
-          if (safeKey(selectedChatPeer) === safeKey(uname)) {
-            row.style.borderColor = "#ffd43b";
-          }
-          row.innerHTML = `<span>${uname}</span><span style="color:#4ade80; font-size:11px;">Open Chat →</span>`;
+          row.className = `friend-pick-row ${safeKey(activePeer) === safeKey(uname) ? "selected-peer" : ""}`;
+          row.innerHTML = `<span>${uname}</span><span style="color:#4ade80; font-size:11px;">Chat →</span>`;
           row.addEventListener("click", () => {
-            selectedChatPeer = uname;
-            renderDmListAndThread();
+            activePeer = uname;
+            dmChatCard.classList.add("expanded-chat");
+            dmModalHeading.textContent = `${dmMode === "inbox" ? "Inbox" : "Direct Message"} • ${uname}`;
+            renderDmModalContent();
           });
-          dmListBox.appendChild(row);
+          dmFriendPickList.appendChild(row);
         });
       }
 
-      if (!selectedChatPeer && listToShow.length > 0) {
-        selectedChatPeer = listToShow[0];
-      }
-
-      if (!selectedChatPeer) {
-        dmMessagesBox.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">Kisi friend par tap karke chat kholein.</div>`;
+      if (!activePeer && entries.length > 0) activePeer = entries[0];
+      dmThreadBox.innerHTML = "";
+      if (!activePeer) {
+        dmThreadBox.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">Kisi friend ke username par tap karke chat kholein.</div>`;
         return;
       }
 
-      const pKey = pairThreadKey(myUsername, selectedChatPeer);
-      const msgs = allDirectMessages[pKey] || [];
+      const pKey = getPairKey(myUsername, activePeer);
+      const msgs = threadsMap[pKey] || [];
       if (msgs.length === 0) {
-        dmMessagesBox.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">${selectedChatPeer} ke saath koi message nahi hai.</div>`;
+        dmThreadBox.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">${activePeer} ke saath koi message nahi hai.</div>`;
       } else {
         msgs.forEach((m) => {
           const mine = safeKey(m.from) === safeKey(myUsername);
-          const b = document.createElement("div");
-          b.className = `dm-bubble ${mine ? "mine" : "theirs"}`;
-          b.textContent = `${m.from}: ${m.text}`;
-          dmMessagesBox.appendChild(b);
+          const bubble = document.createElement("div");
+          bubble.className = `msg-bubble ${mine ? "mine" : "theirs"}`;
+          bubble.textContent = `${m.from}: ${m.text}`;
+          dmThreadBox.appendChild(bubble);
         });
-        dmMessagesBox.scrollTop = dmMessagesBox.scrollHeight;
+        dmThreadBox.scrollTop = dmThreadBox.scrollHeight;
       }
     }
 
-    async function pollDirectMessages() {
+    async function pollMessagesFromFirebase() {
       const { url, auth } = getFirebaseConfig();
       try {
         const res = await fetch(`${url}/direct_messages.json${auth}?t=${Date.now()}`);
         if (!res.ok) return;
         const raw = await res.json();
-        const nextMap = {};
+        const nextThreads = {};
         if (raw && typeof raw === "object") {
-          Object.entries(raw).forEach(([tKey, msgMap]) => {
+          Object.entries(raw).forEach(([tKey, msgObj]) => {
             if (!tKey.includes(safeKey(myUsername))) return;
-            if (msgMap && typeof msgMap === "object") {
-              const sorted = Object.entries(msgMap)
+            if (msgObj && typeof msgObj === "object") {
+              const sorted = Object.entries(msgObj)
                 .map(([mk, mv]) => ({ mk, ...mv }))
                 .sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0));
-              nextMap[tKey] = sorted;
+              nextThreads[tKey] = sorted;
 
               sorted.forEach((m) => {
-                const uniqueId = `${tKey}_${m.mk}`;
-                if (!seenDmKeys.has(uniqueId)) {
-                  seenDmKeys.add(uniqueId);
+                const msgId = `${tKey}_${m.mk}`;
+                if (!seenMessageIds.has(msgId)) {
+                  seenMessageIds.add(msgId);
                   if (safeKey(m.to) === safeKey(myUsername) && safeKey(m.from) !== safeKey(myUsername) && Date.now() - Number(m.ts || 0) < 45000) {
-                    speakIncomingDmNotification(m.from);
+                    if (dmMode === "inbox") {
+                      speakVoiceAlert("Hello Astronaut you have a new message in GalaxySpaceship Inbox");
+                    } else {
+                      speakVoiceAlert("Hello Astronaut you have a new message in GalaxySpaceship");
+                    }
                   }
                 }
               });
             }
           });
         }
-        allDirectMessages = nextMap;
-        if (dmModalBackdrop.classList.contains("open")) renderDmListAndThread();
+        threadsMap = nextThreads;
+        if (dmChatModal.classList.contains("open")) renderDmModalContent();
       } catch {}
     }
 
-    document.getElementById("openDmModalBtn").addEventListener("click", async () => {
-      activeDmTab = isVisitingOther ? "friends" : "inbox";
-      dmTabFriendsBtn.classList.toggle("active-tab", activeDmTab === "friends");
-      dmTabInboxBtn.classList.toggle("active-tab", activeDmTab === "inbox");
-      if (isVisitingOther) selectedChatPeer = visitParam;
-      dmModalBackdrop.classList.add("open");
-      await syncFriendsListFromCloud();
-      await pollDirectMessages();
-      renderDmListAndThread();
+    document.getElementById("btnSendDirectMsg").addEventListener("click", async () => {
+      dmMode = "friends";
+      if (isVisitingFriend) activePeer = visitParam;
+      dmChatCard.classList.toggle("expanded-chat", Boolean(activePeer));
+      dmModalHeading.textContent = activePeer ? `Direct Message • ${activePeer}` : "Direct Message • Friends";
+      dmChatModal.classList.add("open");
+      await fetchFriendsFromFirebase();
+      await pollMessagesFromFirebase();
+      renderDmModalContent();
     });
 
-    dmTabFriendsBtn.addEventListener("click", async () => {
-      activeDmTab = "friends";
-      dmTabFriendsBtn.classList.add("active-tab");
-      dmTabInboxBtn.classList.remove("active-tab");
-      await syncFriendsListFromCloud();
-      renderDmListAndThread();
+    document.getElementById("btnInbox").addEventListener("click", async () => {
+      dmMode = "inbox";
+      dmChatCard.classList.add("expanded-chat");
+      dmModalHeading.textContent = "Inbox";
+      dmChatModal.classList.add("open");
+      await pollMessagesFromFirebase();
+      renderDmModalContent();
     });
 
-    dmTabInboxBtn.addEventListener("click", async () => {
-      activeDmTab = "inbox";
-      dmTabInboxBtn.classList.add("active-tab");
-      dmTabFriendsBtn.classList.remove("active-tab");
-      await pollDirectMessages();
-      renderDmListAndThread();
+    document.getElementById("closeDmChatModalBtn").addEventListener("click", () => {
+      dmChatModal.classList.remove("open");
     });
 
-    document.getElementById("closeDmModalBtn").addEventListener("click", () => {
-      dmModalBackdrop.classList.remove("open");
-    });
-
-    document.getElementById("dmSendBtn").addEventListener("click", async () => {
-      const text = dmMessageInput.value.trim();
-      if (!text) return;
-      if (!selectedChatPeer) {
-        alert("Pehle kisi friend ko select karein.");
+    document.getElementById("dmSendMsgBtn").addEventListener("click", async () => {
+      const txt = dmInputBox.value.trim();
+      if (!txt) return;
+      if (!activePeer) {
+        alert("Pehle friend list mein kisi username par click karein.");
         return;
       }
-      dmMessageInput.value = "";
-      const pKey = pairThreadKey(myUsername, selectedChatPeer);
-      const msgObj = { from: myUsername, to: selectedChatPeer, text, ts: Date.now() };
-      allDirectMessages[pKey] = allDirectMessages[pKey] || [];
-      allDirectMessages[pKey].push(msgObj);
-      renderDmListAndThread();
+      dmInputBox.value = "";
+      const pKey = getPairKey(myUsername, activePeer);
+      const payload = { from: myUsername, to: activePeer, text: txt, ts: Date.now() };
+      threadsMap[pKey] = threadsMap[pKey] || [];
+      threadsMap[pKey].push(payload);
+      renderDmModalContent();
 
       const { url, auth } = getFirebaseConfig();
       try {
         await fetch(`${url}/direct_messages/${pKey}.json${auth}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(msgObj)
+          body: JSON.stringify(payload)
         });
       } catch {}
     });
 
-    document.getElementById("backToScene1Btn").addEventListener("click", () => {
+    function goHomePage() {
+      profileAudioEl.pause();
       localStorage.removeItem("gs_visit_username");
       window.location.href = "index.html";
-    });
+    }
+    document.getElementById("backTopBtn").addEventListener("click", goHomePage);
+    document.getElementById("btnCloseProfile").addEventListener("click", goHomePage);
 
-    loadProfileFromCloudAndLocal();
-    syncFriendsListFromCloud();
-    pollDirectMessages();
+    loadTargetProfile();
+    fetchFriendsFromFirebase();
+    pollMessagesFromFirebase();
     setInterval(() => {
-      pollDirectMessages();
-      syncFriendsListFromCloud();
-    }, 1000);
+      pollMessagesFromFirebase();
+    }, 1200);
   </script>
 </body>
 </html>
