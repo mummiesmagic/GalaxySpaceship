@@ -936,6 +936,7 @@
 
   <script>
     const DEFAULT_FIREBASE_URL = "https://galaxyspaceship-b53e9-default-rtdb.asia-southeast1.firebasedatabase.app";
+    const ONLINE_WINDOW_MS = 18000;
 
     const introVideoOverlay = document.getElementById("introVideoOverlay");
     const introVideoPlayer = document.getElementById("introVideoPlayer");
@@ -1012,6 +1013,32 @@
       } catch {
         return { url: DEFAULT_FIREBASE_URL, auth: "" };
       }
+    }
+
+    async function sendPresenceHeartbeat(isOnline) {
+      if (!activeEmail) return;
+      const rec = getCurrentAccountRecord();
+      if (!rec || !rec.username) return;
+      const uKey = safeKey(rec.username);
+      const { url, auth } = getFirebaseConfig();
+      const now = Date.now();
+      const payload = {
+        username: rec.username,
+        email: rec.email,
+        planet: "moon",
+        pilotFile: rec.pilot ? rec.pilot.file : "astro_cyan.png",
+        pilotInShip: Boolean(rec.pilot),
+        isOnline: Boolean(isOnline),
+        updatedAt: isOnline ? now : (now - ONLINE_WINDOW_MS - 5000)
+      };
+      try {
+        await fetch(`${url}/planet_live_state/${uKey}.json${auth}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+          keepalive: true
+        });
+      } catch {}
     }
 
     async function syncUserToDirectory(email, username, friendsArr, reqsArr) {
@@ -1101,7 +1128,7 @@
       if (!uKey) return;
       const { url, auth } = getFirebaseConfig();
       try {
-        await fetch(`${url}/planet_live_state/${uKey}.json${auth}`, { method: "DELETE" });
+        await fetch(`${url}/planet_live_state/${uKey}.json${auth}`, { method: "DELETE", keepalive: true });
       } catch {}
     }
 
@@ -1115,6 +1142,7 @@
           username: rec.username, email: rec.email, planet: "moon", pilotFile: rec.pilot.file, pilotInShip: true, isShipLanded: false, isShipDeparted: false, updatedAt: Date.now()
         }));
       }
+      if (!document.hidden) sendPresenceHeartbeat(true);
     }
 
     function applyPilotVisual(charObj) {
@@ -1426,19 +1454,41 @@
       } catch {}
     }
 
-    document.getElementById("frInboxBtn").addEventListener("click", async () => { await refreshIncomingFriendRequests(); renderFrInbox(); frInboxModal.classList.add("open"); });
-    document.getElementById("closeFrInboxModal").addEventListener("click", () => frInboxModal.classList.remove("open"));
+    async function fetchLivePresenceMap() {
+      const { url, auth } = getFirebaseConfig();
+      try {
+        const res = await fetch(`${url}/planet_live_state.json${auth}`);
+        if (res.ok) {
+          const data = await res.json();
+          return (data && typeof data === "object") ? data : {};
+        }
+      } catch {}
+      return {};
+    }
+
+    function isFriendCurrentlyOnline(friendObj, liveMap) {
+      const fk = safeKey(friendObj && friendObj.username);
+      const liveEntry = liveMap && fk ? liveMap[fk] : null;
+      if (liveEntry && typeof liveEntry === "object") {
+        if (liveEntry.isOnline === false) return false;
+        const ts = Number(liveEntry.updatedAt || 0);
+        return ts > 0 && (Date.now() - ts) <= ONLINE_WINDOW_MS;
+      }
+      return false;
+    }
 
     const friendsModal = document.getElementById("friendsModal"), friendsListEl = document.getElementById("friendsList");
     async function renderFriendsList() {
       await syncAcceptedFriendsFromCloud();
+      const liveMap = await fetchLivePresenceMap();
       friendsListEl.innerHTML = "";
       if (!activeEmail) { friendsListEl.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">Pehle Gmail se login karein.</div>`; return; }
       const friends = getCurrentAccountRecord().friends || [];
       if (friends.length === 0) { friendsListEl.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">Abhi koi friend add nahi hai.</div>`; return; }
       friends.forEach((f) => {
+        const onlineNow = isFriendCurrentlyOnline(f, liveMap);
         const row = document.createElement("div"); row.className = "friend-row";
-        row.innerHTML = `<span style="font-size:12.5px; font-weight:800; cursor:pointer; text-decoration:underline dotted #ffd43b;">${f.username}</span><span class="status-light ${f.online ? "online" : "offline"}"></span>`;
+        row.innerHTML = `<span style="font-size:12.5px; font-weight:800; cursor:pointer; text-decoration:underline dotted #ffd43b;">${f.username}</span><span class="status-light ${onlineNow ? "online" : "offline"}"></span>`;
         row.querySelector("span").addEventListener("click", () => { localStorage.setItem("gs_visit_username", f.username); window.location.href = `scene2.html?visit=${encodeURIComponent(f.username)}`; });
         friendsListEl.appendChild(row);
       });
@@ -1458,9 +1508,26 @@
       setTimeout(() => { window.location.href = "scene3.html"; }, 1750);
     });
 
+    document.addEventListener("visibilitychange", () => {
+      if (!activeEmail) return;
+      if (document.hidden) {
+        sendPresenceHeartbeat(false);
+      } else {
+        sendPresenceHeartbeat(true);
+        if (friendsModal.classList.contains("open")) renderFriendsList();
+      }
+    });
+    window.addEventListener("pagehide", () => {
+      if (activeEmail) sendPresenceHeartbeat(false);
+    });
+
     syncUiWithSession();
     refreshIncomingFriendRequests();
     syncAcceptedFriendsFromCloud();
+    setInterval(() => {
+      if (activeEmail && !document.hidden) sendPresenceHeartbeat(true);
+      if (friendsModal.classList.contains("open")) renderFriendsList();
+    }, 5000);
   </script>
 </body>
 </html>
