@@ -1164,7 +1164,8 @@
     function updateFrBadge() {
       const badge = document.getElementById("frCountBadge");
       if (!activeEmail) { badge.textContent = "0"; return; }
-      badge.textContent = String((getCurrentAccountRecord().friendRequests || []).length);
+      const rec = getCurrentAccountRecord();
+      badge.textContent = String((rec && Array.isArray(rec.friendRequests) ? rec.friendRequests : []).length);
     }
 
     function syncUiWithSession() {
@@ -1371,6 +1372,7 @@
     async function refreshIncomingFriendRequests() {
       if (!activeEmail) return;
       const me = getCurrentAccountRecord();
+      if (!me || !me.username) return;
       const { url, auth } = getFirebaseConfig();
       try {
         const res = await fetch(`${url}/friend_requests/${safeKey(me.username)}.json${auth}`);
@@ -1378,6 +1380,7 @@
           const remoteMap = await res.json();
           const db = loadAccountsDb();
           const myDb = db[activeEmail];
+          if (!myDb) return;
           const incomingArr = [];
           if (remoteMap && typeof remoteMap === "object") {
             Object.values(remoteMap).forEach((item) => {
@@ -1396,7 +1399,7 @@
     function renderFrInbox() {
       frInboxList.innerHTML = "";
       if (!activeEmail) { frInboxList.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">Pehle Gmail se login karein.</div>`; return; }
-      const rec = getCurrentAccountRecord(), reqs = rec.friendRequests || [];
+      const rec = getCurrentAccountRecord(), reqs = (rec && rec.friendRequests) || [];
       updateFrBadge();
       if (reqs.length === 0) { frInboxList.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">Koi pending friend request nahi hai.</div>`; return; }
       reqs.forEach((reqItem) => {
@@ -1406,6 +1409,7 @@
 
         acceptBtn.addEventListener("click", async () => {
           const db = loadAccountsDb(), meDb = db[activeEmail];
+          if (!meDb) return;
           meDb.friendRequests = (meDb.friendRequests || []).filter((r) => safeKey(r.fromUsername) !== safeKey(reqItem.fromUsername));
           if (!(meDb.friends || []).some((f) => safeKey(f.username) === safeKey(reqItem.fromUsername))) {
             meDb.friends.push({ username: reqItem.fromUsername, online: true });
@@ -1428,6 +1432,7 @@
 
         rejectBtn.addEventListener("click", async () => {
           const db = loadAccountsDb(), meDb = db[activeEmail];
+          if (!meDb) return;
           meDb.friendRequests = (meDb.friendRequests || []).filter((r) => safeKey(r.fromUsername) !== safeKey(reqItem.fromUsername));
           saveAccountsDb(db);
           const { url, auth } = getFirebaseConfig();
@@ -1442,10 +1447,12 @@
     async function syncAcceptedFriendsFromCloud() {
       if (!activeEmail) return;
       const me = getCurrentAccountRecord();
+      if (!me || !me.username) return;
       const { url, auth } = getFirebaseConfig();
       let changed = false;
       const db = loadAccountsDb();
       const myDb = db[activeEmail];
+      if (!myDb) return;
       myDb.friends = myDb.friends || [];
 
       try {
@@ -1527,6 +1534,15 @@
     document.getElementById("friendsBtn").addEventListener("click", async () => { friendsModal.classList.add("open"); await renderFriendsList(); });
     document.getElementById("closeFriendsModal").addEventListener("click", () => friendsModal.classList.remove("open"));
 
+    document.getElementById("frInboxBtn").addEventListener("click", () => {
+      frInboxModal.classList.add("open");
+      renderFrInbox();
+      refreshIncomingFriendRequests().then(() => {
+        if (frInboxModal.classList.contains("open")) renderFrInbox();
+      });
+    });
+    document.getElementById("closeFrInboxModal").addEventListener("click", () => frInboxModal.classList.remove("open"));
+
     document.getElementById("startJourneyBtn").addEventListener("click", async () => {
       if (isTransitioningToScene3) return;
       if (!activeEmail) { alert("Pehle Gmail ID se login karein."); return; }
@@ -1551,6 +1567,7 @@
         refreshIncomingFriendRequests();
         syncAcceptedFriendsFromCloud();
         if (friendsModal.classList.contains("open")) renderFriendsList();
+        if (frInboxModal.classList.contains("open")) renderFrInbox();
       }
     });
     window.addEventListener("pagehide", () => {
@@ -1567,8 +1584,7 @@
         syncAcceptedFriendsFromCloud();
       }
       if (friendsModal.classList.contains("open")) renderFriendsList();
-      if (frInboxModal.classList.contains("open")) renderFrInbox();
-    }, 4000);
+    }, 5000);
   </script>
 </body>
 </html>
