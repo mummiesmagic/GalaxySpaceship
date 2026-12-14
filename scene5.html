@@ -628,8 +628,8 @@
 
     .cctv-modal-panel {
       max-width: 470px;
-      height: 82dvh;
-      max-height: 680px;
+      height: 86dvh;
+      max-height: 720px;
       justify-content: space-between;
     }
 
@@ -650,7 +650,7 @@
       position: relative;
       width: 100%;
       flex: 1;
-      min-height: 360px;
+      min-height: 310px;
       border-radius: 14px;
       overflow: hidden;
       border: 2.5px solid #38bdf8;
@@ -695,8 +695,17 @@
       border-radius: 10px;
       padding: 8px 10px;
       font-size: 12px;
-      max-height: 110px;
+      max-height: 105px;
       overflow-y: auto;
+    }
+
+    .cctv-chat-input-row {
+      display: flex;
+      gap: 6px;
+      background: rgba(9, 15, 36, 0.95);
+      padding: 6px;
+      border-radius: 12px;
+      border: 1.5px solid rgba(56, 189, 248, 0.65);
     }
 
     .cctv-nav-controls {
@@ -833,6 +842,12 @@
         <div class="cctv-live-occupants" id="cctvLiveOccupants"></div>
         <div class="cctv-chat-feed" id="cctvChatFeed"></div>
       </div>
+
+      <div class="cctv-chat-input-row">
+        <input class="chat-input-box" id="cctvChatInput" type="text" placeholder="Type message for selected planet..." />
+        <button type="button" class="chat-send-btn" id="cctvChatSendBtn">Send</button>
+      </div>
+
       <div class="cctv-nav-controls">
         <button type="button" class="nav-btn" id="cctvPrevBtn">⬅ Left</button>
         <button type="button" class="walkie-mic-btn" id="cctvAnnounceMicBtn" style="width:46px; height:38px;">🎤</button>
@@ -905,6 +920,7 @@
 
     let allPlanetStates = {};
     let allPlanetChats = {};
+    let seenPlanetChatKeys = new Set();
     let lastPlayedVoiceTs = 0;
     PLANET_ORDER.forEach((p) => { allPlanetChats[p.id] = []; });
 
@@ -1177,18 +1193,22 @@
       shipMenuPopover.classList.remove("open");
     });
 
-    const planetChatInput = document.getElementById("planetChatInput");
-    document.getElementById("planetChatSendBtn").addEventListener("click", async () => {
-      const msgText = planetChatInput.value.trim();
+    async function sendMessageToPlanet(targetPlanetId, rawText) {
+      const pId = PLANET_META[targetPlanetId] ? targetPlanetId : planetKey;
+      const msgText = String(rawText || "").trim();
       if (!msgText) return;
-      planetChatInput.value = "";
-      positionAndShowBubble(msgText);
       const line = `${myUsername}: ${msgText}`;
-      allPlanetChats[planetKey].push(line);
-      if (bc) bc.postMessage({ type: "chat", planet: planetKey, line });
+      allPlanetChats[pId] = allPlanetChats[pId] || [];
+      allPlanetChats[pId].push(line);
+
+      if (pId === planetKey) {
+        positionAndShowBubble(line);
+      }
+
+      if (bc) bc.postMessage({ type: "chat", planet: pId, from: myUsername, text: msgText, line, ts: Date.now() });
       const { url, auth } = getFirebaseConfig();
       try {
-        await fetch(`${url}/planet_chats/${planetKey}.json${auth}`, {
+        await fetch(`${url}/planet_chats/${pId}.json${auth}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ from: myUsername, text: msgText, ts: Date.now() })
@@ -1196,6 +1216,23 @@
       } catch {}
       await broadcastMyState();
       if (cctvModal.classList.contains("open")) renderCctvPlanetView();
+    }
+
+    const planetChatInput = document.getElementById("planetChatInput");
+    document.getElementById("planetChatSendBtn").addEventListener("click", async () => {
+      const txt = planetChatInput.value.trim();
+      if (!txt) return;
+      planetChatInput.value = "";
+      await sendMessageToPlanet(planetKey, txt);
+    });
+
+    const cctvChatInput = document.getElementById("cctvChatInput");
+    document.getElementById("cctvChatSendBtn").addEventListener("click", async () => {
+      const txt = cctvChatInput.value.trim();
+      if (!txt) return;
+      cctvChatInput.value = "";
+      const selectedCctvPlanet = (PLANET_ORDER[cctvIndex] && PLANET_ORDER[cctvIndex].id) || planetKey;
+      await sendMessageToPlanet(selectedCctvPlanet, txt);
     });
 
     function renderRemotePeersOnPlanet() {
@@ -1237,6 +1274,11 @@
     let currentVoicePlayer = null;
     function playVoicePayloadNow(item) {
       if (!item) return;
+      const displayLabel = `${item.sender || "Astronaut"}: ${item.text || "🎙️ Voice message"}`;
+      positionAndShowBubble(displayLabel);
+      allPlanetChats[planetKey] = allPlanetChats[planetKey] || [];
+      allPlanetChats[planetKey].push(`🎙️ ${displayLabel}`);
+
       if (item.audioData) {
         try {
           if (currentVoicePlayer) { currentVoicePlayer.pause(); }
@@ -1255,7 +1297,7 @@
           }
         } catch {}
       }
-      if (item.text) positionAndShowBubble(`🎙️ ${item.text}`);
+      if (cctvModal.classList.contains("open")) renderCctvPlanetView();
     }
 
     async function pollLivePlanetRoom() {
@@ -1281,9 +1323,19 @@
             PLANET_ORDER.forEach((p) => {
               const pObj = allChatsData[p.id];
               if (pObj && typeof pObj === "object") {
-                allPlanetChats[p.id] = Object.values(pObj)
-                  .sort((a, b) => (a.ts || 0) - (b.ts || 0))
-                  .map((m) => `${m.from}: ${m.text}`);
+                const sortedEntries = Object.entries(pObj).sort((a, b) => ((a[1] && a[1].ts) || 0) - ((b[1] && b[1].ts) || 0));
+                allPlanetChats[p.id] = sortedEntries.map(([, m]) => `${m.from}: ${m.text}`);
+                if (p.id === planetKey) {
+                  sortedEntries.forEach(([mk, m]) => {
+                    const uniqueMsgId = `${p.id}_${mk}`;
+                    if (!seenPlanetChatKeys.has(uniqueMsgId)) {
+                      seenPlanetChatKeys.add(uniqueMsgId);
+                      if (m && m.text && safeKey(m.from) !== safeKey(myUsername) && Date.now() - Number(m.ts || 0) < 25000) {
+                        positionAndShowBubble(`${m.from}: ${m.text}`);
+                      }
+                    }
+                  });
+                }
               } else {
                 allPlanetChats[p.id] = [];
               }
@@ -1299,7 +1351,7 @@
           if (vData && typeof vData === "object") {
             const items = Object.values(vData).sort((a, b) => (a.ts || 0) - (b.ts || 0));
             const latest = items[items.length - 1];
-            if (latest && Number(latest.ts) > lastPlayedVoiceTs && (Date.now() - Number(latest.ts)) < 30000) {
+            if (latest && Number(latest.ts) > lastPlayedVoiceTs && (Date.now() - Number(latest.ts)) < 35000) {
               lastPlayedVoiceTs = Number(latest.ts);
               const targetsLower = Array.isArray(latest.targets) ? latest.targets.map((t) => String(t).toLowerCase()) : [];
               if (targetsLower.includes(planetKey.toLowerCase()) && safeKey(latest.sender) !== safeKey(myUsername)) {
@@ -1335,6 +1387,9 @@
         } else if (d.type === "chat" && d.planet && d.line) {
           allPlanetChats[d.planet] = allPlanetChats[d.planet] || [];
           allPlanetChats[d.planet].push(d.line);
+          if (d.planet === planetKey && safeKey(d.from) !== safeKey(myUsername)) {
+            positionAndShowBubble(d.line);
+          }
           if (cctvModal.classList.contains("open")) renderCctvPlanetView();
         } else if (d.type === "kick_to_scene1" && d.target === safeKey(myUsername)) {
           window.location.href = "index.html";
@@ -1383,6 +1438,7 @@
       cctvScreenBox.style.backgroundImage = `url("${p.surface}")`;
       cctvPlanetTitle.textContent = `CCTV • ${p.name}`;
       cctvPlanetMicBtn.classList.toggle("live-on", Boolean(cctvPlanetMicState[p.id]));
+      cctvChatInput.placeholder = `Message for ${p.name} (${myUsername})...`;
 
       const occupants = Object.values(allPlanetStates).filter(
         (u) => u && String(u.planet || "").toLowerCase() === p.id && u.isOnline !== false && (!u.updatedAt || Date.now() - Number(u.updatedAt) < 120000)
@@ -1461,12 +1517,10 @@
             stream.getTracks().forEach((t) => t.stop());
             btnEl.classList.remove("live-on");
             const targets = targetsResolverFn();
-            if (recordedChunks.length > 0) {
-              const mimeType = recorder.mimeType || "audio/webm";
-              const audioBlob = new Blob(recordedChunks, { type: mimeType });
-              const base64Audio = await blobToBase64DataUrl(audioBlob);
-              await sendVoiceBroadcast(targets, defaultLabel, base64Audio);
-            }
+            const mimeType = recorder.mimeType || "audio/webm";
+            const audioBlob = recordedChunks.length > 0 ? new Blob(recordedChunks, { type: mimeType }) : null;
+            const base64Audio = audioBlob ? await blobToBase64DataUrl(audioBlob) : "";
+            await sendVoiceBroadcast(targets, defaultLabel, base64Audio);
             activeRecorder = null;
             recordedChunks = [];
           };
