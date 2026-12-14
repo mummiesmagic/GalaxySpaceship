@@ -115,7 +115,7 @@
 
     .six-btn.active-flag {
       border-color: #4ade80;
-      box-shadow: 0 0 10px rgba(74, 222, 128, 0.55);
+      box-shadow: 0 0 10px rgba(74, 222, 128, 0.65);
     }
 
     .hero-card {
@@ -476,6 +476,7 @@
     const ACCOUNTS_KEY = "gs_gmail_accounts_db_v1";
     const ACTIVE_EMAIL_KEY = "gs_active_gmail_v1";
     const API_KEYS_STORAGE = "gs_api_firebase_keys_v1";
+    const NOTIFY_PREF_KEY = "gs_notify_enabled_v1";
 
     const LAYER_META = {
       christmas: { label: "🎄 Christmas", bg: "ProfChrist.png" },
@@ -516,7 +517,7 @@
     if (!LAYER_META[currentLayer]) currentLayer = "christmas";
 
     let isProfileLocked = false;
-    let notifyEnabled = false;
+    let notifyEnabled = localStorage.getItem(NOTIFY_PREF_KEY) === "1";
     let profileSongDataUrl = "";
     let profileSongName = "";
     const profileAudioEl = new Audio();
@@ -533,6 +534,13 @@
     const profileAvatarImg = document.getElementById("profileAvatarImg");
     const lockProfileBtn = document.getElementById("lockProfileBtn");
     const playProfileSongBtn = document.getElementById("playProfileSongBtn");
+    const btnNotify = document.getElementById("btnNotify");
+
+    function syncNotifyButtonVisual() {
+      btnNotify.classList.toggle("active-flag", notifyEnabled);
+      btnNotify.textContent = notifyEnabled ? "Notify: ON" : "Notify";
+    }
+    syncNotifyButtonVisual();
 
     function applyLayerVisual(layerKey) {
       currentLayer = LAYER_META[layerKey] ? layerKey : "christmas";
@@ -572,19 +580,29 @@
         profileAudioEl.play().catch(() => {});
       }
 
-      const shownTitle = data.fullName || data.username || targetUsername;
-      displayProfileName.textContent = shownTitle;
-      const metaParts = [];
-      if (data.age) metaParts.push(`Age: ${data.age}`);
-      metaParts.push(data.relation || "Space Explorer");
-      if (data.bio) metaParts.push(data.bio);
-      displayProfileMeta.textContent = metaParts.join(" • ");
-
-      inpFullName.value = data.fullName || "";
-      inpAge.value = data.age || "";
-      inpRelation.value = data.relation || "";
-      inpBio.value = data.bio || "";
       if (data.pilotFile) profileAvatarImg.src = `${data.pilotFile}?v=31`;
+
+      if (isVisitingFriend && isProfileLocked) {
+        displayProfileName.textContent = targetUsername;
+        displayProfileMeta.textContent = "Profile Locked 🔒";
+        inpFullName.value = "";
+        inpAge.value = "";
+        inpRelation.value = "";
+        inpBio.value = "";
+      } else {
+        const shownTitle = data.fullName || data.username || targetUsername;
+        displayProfileName.textContent = shownTitle;
+        const metaParts = [];
+        if (data.age) metaParts.push(`Age: ${data.age}`);
+        if (data.relation) metaParts.push(data.relation);
+        if (data.bio) metaParts.push(data.bio);
+        displayProfileMeta.textContent = metaParts.length ? metaParts.join(" • ") : "Space Explorer";
+
+        inpFullName.value = data.fullName || "";
+        inpAge.value = data.age || "";
+        inpRelation.value = data.relation || "";
+        inpBio.value = data.bio || "";
+      }
       applyLockStateToInputs();
     }
 
@@ -728,20 +746,28 @@
       profileAudioEl.play().catch(() => {});
     });
 
-    const btnNotify = document.getElementById("btnNotify");
+    let lastNotifyTap = 0;
     btnNotify.addEventListener("click", async () => {
-      notifyEnabled = true;
-      btnNotify.classList.add("active-flag");
-      if ("Notification" in window && Notification.permission === "default") {
-        try { await Notification.requestPermission(); } catch {}
+      const now = Date.now();
+      if (now - lastNotifyTap < 380) {
+        lastNotifyTap = 0;
+        notifyEnabled = !notifyEnabled;
+        localStorage.setItem(NOTIFY_PREF_KEY, notifyEnabled ? "1" : "0");
+        syncNotifyButtonVisual();
+        if (notifyEnabled) {
+          if ("Notification" in window && Notification.permission === "default") {
+            try { await Notification.requestPermission(); } catch {}
+          }
+          if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+            try {
+              const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+              stream.getTracks().forEach((t) => t.stop());
+            } catch {}
+          }
+        }
+      } else {
+        lastNotifyTap = now;
       }
-      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-        try {
-          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-          stream.getTracks().forEach((t) => t.stop());
-        } catch {}
-      }
-      alert("Notifications & Mic access enabled!");
     });
 
     function speakVoiceAlert(phrase) {
