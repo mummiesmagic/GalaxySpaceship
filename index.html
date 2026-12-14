@@ -732,31 +732,11 @@
       flex-shrink: 0;
     }
 
-    .status-light.online {
-      background: #22c55e;
-      box-shadow: 0 0 8px #22c55e;
-    }
+    .status-light.online { background: #22c55e; box-shadow: 0 0 8px #22c55e; }
+    .status-light.offline { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
 
-    .status-light.offline {
-      background: #ef4444;
-      box-shadow: 0 0 8px #ef4444;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-    }
-
-    .modal-btn {
-      flex: 1;
-      padding: 9px;
-      border-radius: 11px;
-      border: none;
-      font-weight: 800;
-      font-size: 12.5px;
-      cursor: pointer;
-    }
-
+    .modal-actions { display: flex; gap: 8px; }
+    .modal-btn { flex: 1; padding: 9px; border-radius: 11px; border: none; font-weight: 800; font-size: 12.5px; cursor: pointer; }
     .modal-btn.cancel { background: #28345e; color: #fff; }
     .modal-btn.confirm { background: #ffd43b; color: #111; }
 
@@ -825,34 +805,23 @@
     </div>
 
     <div class="logo-container">
-      <img src="layer3.png?v=29" alt="Galaxy Spaceship" />
+      <img src="layer3.png?v=30" alt="Galaxy Spaceship" />
     </div>
 
     <div class="orbit-arena" id="orbitArena">
       <div class="center-earth-box" id="centerEarthBox">
-        <img class="earth-img" src="layer2.png?v=29" alt="Earth" />
+        <img class="earth-img" src="layer2.png?v=30" alt="Earth" />
         <div class="spaceship-zone" id="spaceshipZone">
           <div class="cockpit-pilot" id="cockpitPilot"></div>
-          <img class="spaceship-img" src="Empty_spaceship.png?v=29" alt="Empty Spaceship" />
+          <img class="spaceship-img" src="Empty_spaceship.png?v=30" alt="Empty Spaceship" />
 
           <div class="exhaust-fx" id="exhaustFx">
             <svg class="grey-smoke-svg" viewBox="0 0 180 60" fill="none">
-              <g class="puff-l1">
-                <circle cx="54" cy="24" r="11" fill="#475569" opacity="0.82" />
-                <circle cx="42" cy="28" r="9" fill="#64748b" opacity="0.75" />
-              </g>
-              <g class="puff-l2">
-                <circle cx="30" cy="31" r="8.5" fill="#475569" opacity="0.7" />
-              </g>
-              <g class="puff-r1">
-                <circle cx="126" cy="24" r="11" fill="#475569" opacity="0.82" />
-                <circle cx="138" cy="28" r="9" fill="#64748b" opacity="0.75" />
-              </g>
-              <g class="puff-r2">
-                <circle cx="150" cy="31" r="8.5" fill="#475569" opacity="0.7" />
-              </g>
+              <g class="puff-l1"><circle cx="54" cy="24" r="11" fill="#475569" opacity="0.82" /><circle cx="42" cy="28" r="9" fill="#64748b" opacity="0.75" /></g>
+              <g class="puff-l2"><circle cx="30" cy="31" r="8.5" fill="#475569" opacity="0.7" /></g>
+              <g class="puff-r1"><circle cx="126" cy="24" r="11" fill="#475569" opacity="0.82" /><circle cx="138" cy="28" r="9" fill="#64748b" opacity="0.75" /></g>
+              <g class="puff-r2"><circle cx="150" cy="31" r="8.5" fill="#475569" opacity="0.7" /></g>
             </svg>
-
             <svg class="teardrop-flame-svg" viewBox="0 0 40 64" fill="none">
               <path d="M20 2C26 16 33 28 32 41C31 51 26 59 20 62C14 59 9 51 8 41C7 28 14 16 20 2Z" fill="#ff6b00" />
               <path d="M20 11C24 22 28 31 27 41C26 48 23 53 20 55C17 53 14 48 13 41C12 31 16 22 20 11Z" fill="#ffd43b" />
@@ -985,15 +954,12 @@
       }
     }
     unmuteIntroBtn.addEventListener("click", () => {
-      introVideoPlayer.muted = false;
-      introVideoPlayer.volume = 1.0;
+      introVideoPlayer.muted = false; introVideoPlayer.volume = 1.0;
       introVideoPlayer.play().catch(() => {});
       unmuteIntroBtn.classList.remove("visible");
     });
     function finishIntroVideo() {
-      introVideoPlayer.pause();
-      introVideoOverlay.classList.add("hidden");
-      unmuteIntroBtn.classList.remove("visible");
+      introVideoPlayer.pause(); introVideoOverlay.classList.add("hidden"); unmuteIntroBtn.classList.remove("visible");
     }
     skipIntroBtn.addEventListener("click", finishIntroVideo);
     introVideoPlayer.addEventListener("ended", finishIntroVideo);
@@ -1025,66 +991,44 @@
     ];
     const ringCharacters = [...femaleCharacters.slice().reverse(), ...maleCharacters];
 
-    const appStage = document.getElementById("appStage");
-    const orbitArena = document.getElementById("orbitArena");
-    const centerEarthBox = document.getElementById("centerEarthBox");
-    const spaceshipZone = document.getElementById("spaceshipZone");
-    const cockpitPilot = document.getElementById("cockpitPilot");
-    const exhaustFx = document.getElementById("exhaustFx");
-    const dropHint = document.getElementById("dropHint");
+    const appStage = document.getElementById("appStage"), orbitArena = document.getElementById("orbitArena"), centerEarthBox = document.getElementById("centerEarthBox"), spaceshipZone = document.getElementById("spaceshipZone"), cockpitPilot = document.getElementById("cockpitPilot"), exhaustFx = document.getElementById("exhaustFx"), dropHint = document.getElementById("dropHint");
 
-    const ACCOUNTS_KEY = "gs_gmail_accounts_db_v1";
-    const ACTIVE_EMAIL_KEY = "gs_active_gmail_v1";
-    const USERNAME_OWNER_KEY = "gs_unique_usernames_v1";
-    const API_KEYS_STORAGE = "gs_api_firebase_keys_v1";
-    const GLOBAL_DIR_KEY = "gs_global_user_directory_v1";
+    const ACCOUNTS_KEY = "gs_gmail_accounts_db_v1", ACTIVE_EMAIL_KEY = "gs_active_gmail_v1", USERNAME_OWNER_KEY = "gs_unique_usernames_v1", API_KEYS_STORAGE = "gs_api_firebase_keys_v1", GLOBAL_DIR_KEY = "gs_global_user_directory_v1";
+    const FALLBACK_RTDB_URL = "https://galaxy-spaceship-default-rtdb.firebaseio.com";
 
-    function loadAccountsDb() {
-      try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}"); } catch { return {}; }
-    }
-    function saveAccountsDb(db) {
-      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(db));
-    }
-    function loadUsernameRegistry() {
-      try { return JSON.parse(localStorage.getItem(USERNAME_OWNER_KEY) || "{}"); } catch { return {}; }
-    }
-    function saveUsernameRegistry(reg) {
-      localStorage.setItem(USERNAME_OWNER_KEY, JSON.stringify(reg));
-    }
-    function safeKey(str) {
-      return String(str || "").toLowerCase().replace(/[^a-z0-9_]/g, "_");
-    }
-    function getFirebaseConfig() {
+    function loadAccountsDb() { try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}"); } catch { return {}; } }
+    function saveAccountsDb(db) { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(db)); }
+    function loadUsernameRegistry() { try { return JSON.parse(localStorage.getItem(USERNAME_OWNER_KEY) || "{}"); } catch { return {}; } }
+    function saveUsernameRegistry(reg) { localStorage.setItem(USERNAME_OWNER_KEY, JSON.stringify(reg)); }
+    function safeKey(str) { return String(str || "").toLowerCase().replace(/[^a-z0-9_]/g, "_"); }
+
+    function getAllFirebaseEndpoints() {
+      const urls = [];
       try {
         const cfg = JSON.parse(localStorage.getItem(API_KEYS_STORAGE) || "{}");
-        return {
-          url: (cfg.firebaseUrl || "").trim().replace(/\/$/, ""),
-          auth: cfg.firebaseKey ? `?auth=${encodeURIComponent(cfg.firebaseKey)}` : ""
-        };
-      } catch {
-        return { url: "", auth: "" };
+        const customUrl = (cfg.firebaseUrl || "").trim().replace(/\/$/, "");
+        const auth = cfg.firebaseKey ? `?auth=${encodeURIComponent(cfg.firebaseKey)}` : "";
+        if (customUrl) urls.push({ url: customUrl, auth });
+      } catch {}
+      if (!urls.some((u) => u.url === FALLBACK_RTDB_URL)) {
+        urls.push({ url: FALLBACK_RTDB_URL, auth: "" });
       }
+      return urls;
     }
 
     async function syncUserToDirectory(email, username, friendsArr, reqsArr) {
       const uKey = safeKey(username);
-      const entry = {
-        email,
-        username,
-        friends: friendsArr || [],
-        friendRequests: reqsArr || [],
-        updatedAt: Date.now()
-      };
+      if (!uKey) return;
+      const entry = { email, username, friends: friendsArr || [], friendRequests: reqsArr || [], updatedAt: Date.now() };
       try {
         const dir = JSON.parse(localStorage.getItem(GLOBAL_DIR_KEY) || "{}");
         dir[uKey] = entry;
         localStorage.setItem(GLOBAL_DIR_KEY, JSON.stringify(dir));
       } catch {}
 
-      const { url, auth } = getFirebaseConfig();
-      if (url) {
+      for (const ep of getAllFirebaseEndpoints()) {
         try {
-          await fetch(`${url}/users_directory/${uKey}.json${auth}`, {
+          await fetch(`${ep.url}/users_directory/${uKey}.json${ep.auth}`, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(entry)
@@ -1096,9 +1040,7 @@
     async function lookupUserByUsername(queryUsername) {
       const qKey = safeKey(queryUsername);
       const db = loadAccountsDb();
-      const localMatch = Object.values(db).find(
-        (r) => r && safeKey(r.username) === qKey
-      );
+      const localMatch = Object.values(db).find((r) => r && safeKey(r.username) === qKey);
       if (localMatch) return localMatch;
 
       try {
@@ -1106,69 +1048,51 @@
         if (dir[qKey]) return dir[qKey];
       } catch {}
 
-      const { url, auth } = getFirebaseConfig();
-      if (url) {
+      for (const ep of getAllFirebaseEndpoints()) {
         try {
-          const res = await fetch(`${url}/users_directory/${qKey}.json${auth}`);
-          const remoteUser = await res.json();
-          if (remoteUser && remoteUser.username) return remoteUser;
+          const res = await fetch(`${ep.url}/users_directory/${qKey}.json${ep.auth}`);
+          if (res.ok) {
+            const remoteUser = await res.json();
+            if (remoteUser && remoteUser.username) return remoteUser;
+          }
+        } catch {}
+        try {
+          const pRes = await fetch(`${ep.url}/planet_live_state/${qKey}.json${ep.auth}`);
+          if (pRes.ok) {
+            const liveUser = await pRes.json();
+            if (liveUser && liveUser.username) return liveUser;
+          }
         } catch {}
       }
       return null;
     }
 
     function createDefaultAccountData(email, username) {
-      return {
-        email,
-        username: (username || email.split("@")[0]).trim(),
-        pilot: null,
-        friends: [],
-        friendRequests: [],
-        msgs: {},
-        blockedUsers: [],
-        favorites: [],
-        progress: { scene: 1, planetsUnlocked: ["moon"] }
-      };
+      return { email, username: (username || email.split("@")[0]).trim(), pilot: null, friends: [], friendRequests: [], msgs: {}, blockedUsers: [], favorites: [], progress: { scene: 1, planetsUnlocked: ["moon"] } };
     }
 
-    let activeEmail = localStorage.getItem(ACTIVE_EMAIL_KEY) || "";
-    let selectedPilot = null;
-    let isJustDragged = false;
-    let exhaustOn = false;
-    let isTransitioningToScene3 = false;
+    let activeEmail = localStorage.getItem(ACTIVE_EMAIL_KEY) || "", selectedPilot = null, isJustDragged = false, exhaustOn = false, isTransitioningToScene3 = false;
 
     function getCurrentAccountRecord() {
       if (!activeEmail) return null;
       const db = loadAccountsDb();
-      if (!db[activeEmail]) {
-        db[activeEmail] = createDefaultAccountData(activeEmail, activeEmail.split("@")[0]);
-        saveAccountsDb(db);
-      }
+      if (!db[activeEmail]) { db[activeEmail] = createDefaultAccountData(activeEmail, activeEmail.split("@")[0]); saveAccountsDb(db); }
       return db[activeEmail];
     }
 
     function updateAccountInDb(mutatorFn) {
       if (!activeEmail) return;
       const db = loadAccountsDb();
-      if (!db[activeEmail]) {
-        db[activeEmail] = createDefaultAccountData(activeEmail, activeEmail.split("@")[0]);
-      }
+      if (!db[activeEmail]) db[activeEmail] = createDefaultAccountData(activeEmail, activeEmail.split("@")[0]);
       mutatorFn(db[activeEmail]);
       saveAccountsDb(db);
-      syncUserToDirectory(
-        db[activeEmail].email,
-        db[activeEmail].username,
-        db[activeEmail].friends,
-        db[activeEmail].friendRequests
-      );
+      syncUserToDirectory(db[activeEmail].email, db[activeEmail].username, db[activeEmail].friends, db[activeEmail].friendRequests);
     }
 
     function clearActivePlanetPresence() {
       for (let i = localStorage.length - 1; i >= 0; i--) {
         const k = localStorage.key(i);
-        if (k && k.startsWith("gs_presence_")) {
-          localStorage.removeItem(k);
-        }
+        if (k && k.startsWith("gs_presence_")) localStorage.removeItem(k);
       }
       localStorage.removeItem("gs_selected_pilot");
     }
@@ -1180,14 +1104,7 @@
       if (rec && rec.pilot && rec.username) {
         localStorage.setItem("gs_selected_pilot", JSON.stringify(rec.pilot));
         localStorage.setItem(`gs_presence_${safeKey(rec.username)}`, JSON.stringify({
-          username: rec.username,
-          email: rec.email,
-          planet: "moon",
-          pilotFile: rec.pilot.file,
-          pilotInShip: true,
-          isShipLanded: false,
-          isShipDeparted: false,
-          updatedAt: Date.now()
+          username: rec.username, email: rec.email, planet: "moon", pilotFile: rec.pilot.file, pilotInShip: true, isShipLanded: false, isShipDeparted: false, updatedAt: Date.now()
         }));
       }
     }
@@ -1195,36 +1112,24 @@
     function applyPilotVisual(charObj) {
       selectedPilot = charObj || null;
       if (charObj && charObj.file) {
-        cockpitPilot.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=29" alt="${charObj.name}" />`;
-        dropHint.textContent = `Tap Rocket for Fire (${charObj.name})`;
-        dropHint.style.color = "#ffd43b";
-        document.querySelectorAll(".orbit-astro").forEach((el) => {
-          el.classList.toggle("selected-char", el.dataset.charId === charObj.id);
-        });
+        cockpitPilot.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=30" alt="${charObj.name}" />`;
+        dropHint.textContent = `Tap Rocket for Fire (${charObj.name})`; dropHint.style.color = "#ffd43b";
+        document.querySelectorAll(".orbit-astro").forEach((el) => el.classList.toggle("selected-char", el.dataset.charId === charObj.id));
       } else {
-        cockpitPilot.innerHTML = "";
-        exhaustOn = false;
-        exhaustFx.classList.remove("active");
-        dropHint.textContent = activeEmail ? "Drag Pilot Into Spaceship" : "Login with Gmail First";
-        dropHint.style.color = "#fff";
+        cockpitPilot.innerHTML = ""; exhaustOn = false; exhaustFx.classList.remove("active");
+        dropHint.textContent = activeEmail ? "Drag Pilot Into Spaceship" : "Login with Gmail First"; dropHint.style.color = "#fff";
         document.querySelectorAll(".orbit-astro").forEach((el) => el.classList.remove("selected-char"));
       }
     }
 
     function updateFrBadge() {
       const badge = document.getElementById("frCountBadge");
-      if (!activeEmail) {
-        badge.textContent = "0";
-        return;
-      }
-      const rec = getCurrentAccountRecord();
-      badge.textContent = String((rec.friendRequests || []).length);
+      if (!activeEmail) { badge.textContent = "0"; return; }
+      badge.textContent = String((getCurrentAccountRecord().friendRequests || []).length);
     }
 
     function syncUiWithSession() {
-      const titleEl = document.getElementById("gmailStatusTitle");
-      const subEl = document.getElementById("gmailStatusSub");
-
+      const titleEl = document.getElementById("gmailStatusTitle"), subEl = document.getElementById("gmailStatusSub");
       if (activeEmail) {
         const rec = getCurrentAccountRecord();
         titleEl.textContent = rec.username || activeEmail.split("@")[0];
@@ -1233,75 +1138,46 @@
         syncActivePresenceForCurrentUser();
       } else {
         clearActivePlanetPresence();
-        titleEl.textContent = "Login with Gmail";
-        subEl.textContent = "Tap to login";
+        titleEl.textContent = "Login with Gmail"; subEl.textContent = "Tap to login";
         applyPilotVisual(null);
       }
       updateFrBadge();
     }
 
     function seatPilotInSpaceship(charObj) {
-      if (!activeEmail) {
-        alert("Pehle Gmail se login karein.");
-        return;
-      }
+      if (!activeEmail) { alert("Pehle Gmail se login karein."); return; }
       applyPilotVisual(charObj);
-      updateAccountInDb((rec) => {
-        rec.pilot = charObj;
-      });
+      updateAccountInDb((rec) => { rec.pilot = charObj; });
       syncActivePresenceForCurrentUser();
     }
 
     spaceshipZone.addEventListener("click", () => {
       if (isJustDragged || isTransitioningToScene3) return;
-      if (!selectedPilot) {
-        dropHint.textContent = "Pehle pilot ko rocket ke andar drag karein!";
-        dropHint.style.color = "#ff8787";
-        return;
-      }
-      exhaustOn = !exhaustOn;
-      exhaustFx.classList.toggle("active", exhaustOn);
-      dropHint.textContent = exhaustOn
-        ? "Fire ON • Tap rocket to stop"
-        : `Pilot Ready: ${selectedPilot.name}`;
+      if (!selectedPilot) { dropHint.textContent = "Pehle pilot ko rocket ke andar drag karein!"; dropHint.style.color = "#ff8787"; return; }
+      exhaustOn = !exhaustOn; exhaustFx.classList.toggle("active", exhaustOn);
+      dropHint.textContent = exhaustOn ? "Fire ON • Tap rocket to stop" : `Pilot Ready: ${selectedPilot.name}`;
       dropHint.style.color = exhaustOn ? "#ff922b" : "#ffd43b";
     });
 
-    const total = ringCharacters.length;
-    const radiusPercent = 39;
-
+    const total = ringCharacters.length, radiusPercent = 39;
     ringCharacters.forEach((charObj, index) => {
-      const angleDeg = -105 + (index * 360) / total;
-      const angleRad = (angleDeg * Math.PI) / 180;
-      const xPct = 50 + radiusPercent * Math.cos(angleRad);
-      const yPct = 50 + radiusPercent * Math.sin(angleRad);
-      const tiltDeg = angleDeg + 90;
-
+      const angleDeg = -105 + (index * 360) / total, angleRad = (angleDeg * Math.PI) / 180;
       const node = document.createElement("div");
-      node.className = "orbit-astro";
-      node.dataset.charId = charObj.id;
-      node.style.left = `${xPct}%`;
-      node.style.top = `${yPct}%`;
-      node.style.transform = `rotate(${tiltDeg}deg)`;
-      node.innerHTML = `<div class="astro-bob" style="animation-delay:${(index * 0.18).toFixed(2)}s"><img src="${ASSET_PATH}${charObj.file}?v=29" alt="${charObj.name}" /></div>`;
-
+      node.className = "orbit-astro"; node.dataset.charId = charObj.id;
+      node.style.left = `${50 + radiusPercent * Math.cos(angleRad)}%`; node.style.top = `${50 + radiusPercent * Math.sin(angleRad)}%`;
+      node.style.transform = `rotate(${angleDeg + 90}deg)`;
+      node.innerHTML = `<div class="astro-bob" style="animation-delay:${(index * 0.18).toFixed(2)}s"><img src="${ASSET_PATH}${charObj.file}?v=30" alt="${charObj.name}" /></div>`;
       let ghostEl = null, startX = 0, startY = 0, isDragging = false;
-      node.addEventListener("pointerdown", (e) => {
-        startX = e.clientX; startY = e.clientY; isDragging = false;
-        node.setPointerCapture(e.pointerId);
-      });
+      node.addEventListener("pointerdown", (e) => { startX = e.clientX; startY = e.clientY; isDragging = false; node.setPointerCapture(e.pointerId); });
       node.addEventListener("pointermove", (e) => {
         if (!node.hasPointerCapture(e.pointerId)) return;
         if (!isDragging && (Math.abs(e.clientX - startX) > 7 || Math.abs(e.clientY - startY) > 7)) {
           isDragging = true; isJustDragged = true;
-          ghostEl = document.createElement("div");
-          ghostEl.className = "drag-ghost";
-          ghostEl.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=29" alt="${charObj.name}" />`;
-          document.body.appendChild(ghostEl);
+          ghostEl = document.createElement("div"); ghostEl.className = "drag-ghost";
+          ghostEl.innerHTML = `<img src="${ASSET_PATH}${charObj.file}?v=30" alt="${charObj.name}" />`; document.body.appendChild(ghostEl);
         }
         if (isDragging && ghostEl) {
-          ghostEl.style.left = `${e.clientX}px`;
-          ghostEl.style.top = `${e.clientY}px`;
+          ghostEl.style.left = `${e.clientX}px`; ghostEl.style.top = `${e.clientY}px`;
           const r = spaceshipZone.getBoundingClientRect();
           spaceshipZone.classList.toggle("drop-highlight", e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom);
         }
@@ -1311,38 +1187,25 @@
         spaceshipZone.classList.remove("drop-highlight");
         if (isDragging && ghostEl) {
           const r = spaceshipZone.getBoundingClientRect();
-          if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) {
-            seatPilotInSpaceship(charObj);
-          }
-          ghostEl.remove(); ghostEl = null;
-          setTimeout(() => { isJustDragged = false; }, 120);
-        } else { isJustDragged = false; }
+          if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) seatPilotInSpaceship(charObj);
+          ghostEl.remove(); ghostEl = null; setTimeout(() => { isJustDragged = false; }, 120);
+        } else isJustDragged = false;
         isDragging = false;
       };
-      node.addEventListener("pointerup", endDrag);
-      node.addEventListener("pointercancel", endDrag);
+      node.addEventListener("pointerup", endDrag); node.addEventListener("pointercancel", endDrag);
       orbitArena.appendChild(node);
     });
 
-    const musicFileInput = document.getElementById("musicFileInput");
-    const musicPickBtn = document.getElementById("musicPickBtn");
-    const musicStopBtn = document.getElementById("musicStopBtn");
-    const musicBadge = document.getElementById("musicBadge");
-    const playerAudio = new Audio();
+    const musicFileInput = document.getElementById("musicFileInput"), musicPickBtn = document.getElementById("musicPickBtn"), musicStopBtn = document.getElementById("musicStopBtn"), musicBadge = document.getElementById("musicBadge"), playerAudio = new Audio();
     let currentObjectUrl = null;
     musicPickBtn.addEventListener("click", () => musicFileInput.click());
     musicFileInput.addEventListener("change", (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
+      const file = e.target.files && e.target.files[0]; if (!file) return;
       if (currentObjectUrl) URL.revokeObjectURL(currentObjectUrl);
-      currentObjectUrl = URL.createObjectURL(file);
-      playerAudio.src = currentObjectUrl; playerAudio.loop = true; playerAudio.play().catch(() => {});
+      currentObjectUrl = URL.createObjectURL(file); playerAudio.src = currentObjectUrl; playerAudio.loop = true; playerAudio.play().catch(() => {});
       musicPickBtn.classList.add("active-music"); musicBadge.textContent = file.name; musicBadge.classList.add("visible");
     });
-    musicStopBtn.addEventListener("click", () => {
-      playerAudio.pause(); playerAudio.currentTime = 0;
-      musicPickBtn.classList.remove("active-music"); musicBadge.textContent = ""; musicBadge.classList.remove("visible");
-    });
+    musicStopBtn.addEventListener("click", () => { playerAudio.pause(); playerAudio.currentTime = 0; musicPickBtn.classList.remove("active-music"); musicBadge.textContent = ""; musicBadge.classList.remove("visible"); });
 
     const profileThemeModal = document.getElementById("profileThemeModal");
     document.getElementById("profileBtn").addEventListener("click", () => profileThemeModal.classList.add("open"));
@@ -1350,82 +1213,42 @@
     document.querySelectorAll(".theme-choice-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         const chosenTheme = btn.dataset.theme;
-        localStorage.setItem("gs_profile_theme", chosenTheme);
-        localStorage.removeItem("gs_visit_username");
+        localStorage.setItem("gs_profile_theme", chosenTheme); localStorage.removeItem("gs_visit_username");
         window.location.href = `scene2.html?theme=${encodeURIComponent(chosenTheme)}`;
       });
     });
 
-    const gmailModal = document.getElementById("gmailModal");
-    const savedDropdownBtn = document.getElementById("savedDropdownBtn");
-    const savedAccountsMenu = document.getElementById("savedAccountsMenu");
-    const savedAccCount = document.getElementById("savedAccCount");
-    const newGmailInput = document.getElementById("newGmailInput");
-    const newUsernameInput = document.getElementById("newUsernameInput");
+    const gmailModal = document.getElementById("gmailModal"), savedDropdownBtn = document.getElementById("savedDropdownBtn"), savedAccountsMenu = document.getElementById("savedAccountsMenu"), savedAccCount = document.getElementById("savedAccCount"), newGmailInput = document.getElementById("newGmailInput"), newUsernameInput = document.getElementById("newUsernameInput");
 
     async function loginWithGmailAndUsername(email, requestedUsername) {
-      if (activeEmail) {
-        alert(`Ek baar mein sirf 1 ID login ho sakti hai. Pehle ${activeEmail} se ( LO ) logout karein.`);
-        return;
-      }
+      if (activeEmail) { alert(`Ek baar mein sirf 1 ID login ho sakti hai. Pehle ${activeEmail} se ( LO ) logout karein.`); return; }
       const cleanEmail = (email || "").trim().toLowerCase();
-      if (!cleanEmail || !cleanEmail.includes("@")) {
-        alert("Valid Gmail ID daalein.");
-        return;
-      }
+      if (!cleanEmail || !cleanEmail.includes("@")) { alert("Valid Gmail ID daalein."); return; }
 
-      const db = loadAccountsDb();
-      const reg = loadUsernameRegistry();
-      const existingRec = db[cleanEmail];
+      const db = loadAccountsDb(), reg = loadUsernameRegistry(), existingRec = db[cleanEmail];
       const chosenUname = (requestedUsername || (existingRec && existingRec.username) || cleanEmail.split("@")[0]).trim();
-      if (!chosenUname) {
-        alert("Username likhna zaroori hai.");
-        return;
-      }
+      if (!chosenUname) { alert("Username likhna zaroori hai."); return; }
 
       const unameKey = chosenUname.toLowerCase();
-      if (reg[unameKey] && reg[unameKey] !== cleanEmail) {
-        alert(`Username "${chosenUname}" kisi aur ID ne le liya hai.`);
-        return;
-      }
+      if (reg[unameKey] && reg[unameKey] !== cleanEmail) { alert(`Username "${chosenUname}" kisi aur ID ne le liya hai.`); return; }
 
-      reg[unameKey] = cleanEmail;
-      saveUsernameRegistry(reg);
-
-      if (!db[cleanEmail]) {
-        db[cleanEmail] = createDefaultAccountData(cleanEmail, chosenUname);
-      } else {
-        db[cleanEmail].username = chosenUname;
-      }
+      reg[unameKey] = cleanEmail; saveUsernameRegistry(reg);
+      if (!db[cleanEmail]) db[cleanEmail] = createDefaultAccountData(cleanEmail, chosenUname);
+      else db[cleanEmail].username = chosenUname;
       saveAccountsDb(db);
 
-      activeEmail = cleanEmail;
-      localStorage.setItem(ACTIVE_EMAIL_KEY, activeEmail);
-      await syncUserToDirectory(
-        db[cleanEmail].email,
-        db[cleanEmail].username,
-        db[cleanEmail].friends,
-        db[cleanEmail].friendRequests
-      );
-      syncUiWithSession();
-      gmailModal.classList.remove("open");
+      activeEmail = cleanEmail; localStorage.setItem(ACTIVE_EMAIL_KEY, activeEmail);
+      await syncUserToDirectory(db[cleanEmail].email, db[cleanEmail].username, db[cleanEmail].friends, db[cleanEmail].friendRequests);
+      syncUiWithSession(); gmailModal.classList.remove("open");
     }
 
     function renderSavedAccountsDropdown() {
-      const db = loadAccountsDb();
-      const emails = Object.keys(db);
-      savedAccCount.textContent = String(emails.length);
-      savedAccountsMenu.innerHTML = "";
-      if (emails.length === 0) {
-        savedAccountsMenu.innerHTML = `<div style="font-size:11px; color:#94a3b8; padding:4px;">Koi saved account nahi hai.</div>`;
-        return;
-      }
+      const db = loadAccountsDb(), emails = Object.keys(db);
+      savedAccCount.textContent = String(emails.length); savedAccountsMenu.innerHTML = "";
+      if (emails.length === 0) { savedAccountsMenu.innerHTML = `<div style="font-size:11px; color:#94a3b8; padding:4px;">Koi saved account nahi hai.</div>`; return; }
       emails.forEach((em) => {
-        const rec = db[em];
-        const uname = rec.username || em.split("@")[0];
-        const line = document.createElement("div");
-        line.className = "saved-acc-line";
-        line.textContent = `${em} — ${uname}`;
+        const rec = db[em], uname = rec.username || em.split("@")[0];
+        const line = document.createElement("div"); line.className = "saved-acc-line"; line.textContent = `${em} — ${uname}`;
         line.addEventListener("click", () => loginWithGmailAndUsername(em, uname));
         savedAccountsMenu.appendChild(line);
       });
@@ -1433,48 +1256,28 @@
 
     savedDropdownBtn.addEventListener("click", () => savedAccountsMenu.classList.toggle("open"));
     document.getElementById("gmailLoginBtn").addEventListener("click", () => {
-      if (activeEmail) {
-        alert(`Aap abhi "${getCurrentAccountRecord().username}" se logged in hain. Dusri ID ke liye pehle ( LO ) dabayein.`);
-        return;
-      }
-      newGmailInput.value = ""; newUsernameInput.value = "";
-      savedAccountsMenu.classList.remove("open");
-      renderSavedAccountsDropdown();
-      gmailModal.classList.add("open");
+      if (activeEmail) { alert(`Aap abhi "${getCurrentAccountRecord().username}" se logged in hain.`); return; }
+      newGmailInput.value = ""; newUsernameInput.value = ""; savedAccountsMenu.classList.remove("open");
+      renderSavedAccountsDropdown(); gmailModal.classList.add("open");
     });
     document.getElementById("closeGmailModal").addEventListener("click", () => gmailModal.classList.remove("open"));
-    document.getElementById("addAndSelectGmailBtn").addEventListener("click", () => {
-      loginWithGmailAndUsername(newGmailInput.value, newUsernameInput.value);
-    });
+    document.getElementById("addAndSelectGmailBtn").addEventListener("click", () => loginWithGmailAndUsername(newGmailInput.value, newUsernameInput.value));
 
     document.getElementById("logoutBtn").addEventListener("click", () => {
-      if (!activeEmail) {
-        alert("Abhi koi Gmail account logged in nahi hai.");
-        return;
-      }
+      if (!activeEmail) { alert("Abhi koi Gmail account logged in nahi hai."); return; }
       const rec = getCurrentAccountRecord();
-      clearActivePlanetPresence();
-      activeEmail = "";
-      localStorage.removeItem(ACTIVE_EMAIL_KEY);
-      syncUiWithSession();
-      alert(`"${rec.username}" logout ho gaya.`);
+      clearActivePlanetPresence(); activeEmail = ""; localStorage.removeItem(ACTIVE_EMAIL_KEY);
+      syncUiWithSession(); alert(`"${rec.username}" logout ho gaya.`);
     });
 
-    // Search User Across Local + Global Directory + Firebase
-    const userSearchInput = document.getElementById("userSearchInput");
-    const searchUserModal = document.getElementById("searchUserModal");
-    const foundUserHeading = document.getElementById("foundUserHeading");
-    const foundUserSub = document.getElementById("foundUserSub");
+    const userSearchInput = document.getElementById("userSearchInput"), searchUserModal = document.getElementById("searchUserModal"), foundUserHeading = document.getElementById("foundUserHeading"), foundUserSub = document.getElementById("foundUserSub");
     let searchedTargetUser = null;
 
     document.getElementById("userSearchGoBtn").addEventListener("click", async () => {
       const rawQuery = userSearchInput.value.trim();
       if (!rawQuery) return;
       const foundRec = await lookupUserByUsername(rawQuery);
-      if (!foundRec) {
-        alert(`Username "${rawQuery}" nahi mila.`);
-        return;
-      }
+      if (!foundRec) { alert(`Username "${rawQuery}" nahi mila.`); return; }
       searchedTargetUser = foundRec;
       foundUserHeading.textContent = foundRec.username;
       foundUserSub.textContent = `Astronaut: ${foundRec.username} • Friends: ${(foundRec.friends || []).length}`;
@@ -1484,16 +1287,10 @@
     document.getElementById("closeSearchUserModal").addEventListener("click", () => searchUserModal.classList.remove("open"));
 
     document.getElementById("sendFriendReqBtn").addEventListener("click", async () => {
-      if (!activeEmail) {
-        alert("Friend request bhejne ke liye pehle Gmail se login karein.");
-        return;
-      }
+      if (!activeEmail) { alert("Friend request bhejne ke liye pehle Gmail se login karein."); return; }
       if (!searchedTargetUser) return;
       const me = getCurrentAccountRecord();
-      if (safeKey(searchedTargetUser.username) === safeKey(me.username)) {
-        alert("Aap khud ko friend request nahi bhej sakte.");
-        return;
-      }
+      if (safeKey(searchedTargetUser.username) === safeKey(me.username)) { alert("Aap khud ko friend request nahi bhej sakte."); return; }
 
       const reqObj = { fromEmail: me.email, fromUsername: me.username, ts: Date.now() };
       const db = loadAccountsDb();
@@ -1505,13 +1302,10 @@
         saveAccountsDb(db);
       }
 
-      const { url, auth } = getFirebaseConfig();
-      if (url) {
+      for (const ep of getAllFirebaseEndpoints()) {
         try {
-          await fetch(`${url}/friend_requests/${safeKey(searchedTargetUser.username)}/${safeKey(me.username)}.json${auth}`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(reqObj)
+          await fetch(`${ep.url}/friend_requests/${safeKey(searchedTargetUser.username)}/${safeKey(me.username)}.json${ep.auth}`, {
+            method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(reqObj)
           });
         } catch {}
       }
@@ -1520,27 +1314,27 @@
       searchUserModal.classList.remove("open");
     });
 
-    const frInboxModal = document.getElementById("frInboxModal");
-    const frInboxList = document.getElementById("frInboxList");
+    const frInboxModal = document.getElementById("frInboxModal"), frInboxList = document.getElementById("frInboxList");
 
     async function refreshIncomingFriendRequests() {
       if (!activeEmail) return;
       const me = getCurrentAccountRecord();
-      const { url, auth } = getFirebaseConfig();
-      if (url && me.username) {
+      for (const ep of getAllFirebaseEndpoints()) {
         try {
-          const res = await fetch(`${url}/friend_requests/${safeKey(me.username)}.json${auth}`);
-          const remoteMap = await res.json();
-          if (remoteMap && typeof remoteMap === "object") {
-            const db = loadAccountsDb();
-            const myDb = db[activeEmail];
-            myDb.friendRequests = myDb.friendRequests || [];
-            Object.values(remoteMap).forEach((item) => {
-              if (item && item.fromUsername && !myDb.friendRequests.some((r) => safeKey(r.fromUsername) === safeKey(item.fromUsername))) {
-                myDb.friendRequests.push(item);
-              }
-            });
-            saveAccountsDb(db);
+          const res = await fetch(`${ep.url}/friend_requests/${safeKey(me.username)}.json${ep.auth}`);
+          if (res.ok) {
+            const remoteMap = await res.json();
+            if (remoteMap && typeof remoteMap === "object") {
+              const db = loadAccountsDb();
+              const myDb = db[activeEmail];
+              myDb.friendRequests = myDb.friendRequests || [];
+              Object.values(remoteMap).forEach((item) => {
+                if (item && item.fromUsername && !myDb.friendRequests.some((r) => safeKey(r.fromUsername) === safeKey(item.fromUsername))) {
+                  myDb.friendRequests.push(item);
+                }
+              });
+              saveAccountsDb(db);
+            }
           }
         } catch {}
       }
@@ -1549,57 +1343,35 @@
 
     function renderFrInbox() {
       frInboxList.innerHTML = "";
-      if (!activeEmail) {
-        frInboxList.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">Pehle Gmail se login karein.</div>`;
-        return;
-      }
-      const rec = getCurrentAccountRecord();
-      const reqs = rec.friendRequests || [];
+      if (!activeEmail) { frInboxList.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">Pehle Gmail se login karein.</div>`; return; }
+      const rec = getCurrentAccountRecord(), reqs = rec.friendRequests || [];
       updateFrBadge();
-      if (reqs.length === 0) {
-        frInboxList.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">Koi pending friend request nahi hai.</div>`;
-        return;
-      }
+      if (reqs.length === 0) { frInboxList.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">Koi pending friend request nahi hai.</div>`; return; }
       reqs.forEach((reqItem) => {
-        const row = document.createElement("div");
-        row.className = "friend-row";
-        row.innerHTML = `
-          <span style="font-size:12.5px; font-weight:800;">${reqItem.fromUsername}</span>
-          <div style="display:flex; gap:5px;">
-            <button type="button" class="modal-btn confirm" style="padding:5px 9px; font-size:11px;">Accept</button>
-            <button type="button" class="modal-btn cancel" style="padding:5px 9px; font-size:11px; background:#dc2626;">Reject</button>
-          </div>
-        `;
+        const row = document.createElement("div"); row.className = "friend-row";
+        row.innerHTML = `<span style="font-size:12.5px; font-weight:800;">${reqItem.fromUsername}</span><div style="display:flex; gap:5px;"><button type="button" class="modal-btn confirm" style="padding:5px 9px; font-size:11px;">Accept</button><button type="button" class="modal-btn cancel" style="padding:5px 9px; font-size:11px; background:#dc2626;">Reject</button></div>`;
         const [acceptBtn, rejectBtn] = row.querySelectorAll("button");
 
         acceptBtn.addEventListener("click", async () => {
-          const db = loadAccountsDb();
-          const meDb = db[activeEmail];
-          meDb.friendRequests = (meDb.friendRequests || []).filter(
-            (r) => safeKey(r.fromUsername) !== safeKey(reqItem.fromUsername)
-          );
+          const db = loadAccountsDb(), meDb = db[activeEmail];
+          meDb.friendRequests = (meDb.friendRequests || []).filter((r) => safeKey(r.fromUsername) !== safeKey(reqItem.fromUsername));
           if (!(meDb.friends || []).some((f) => safeKey(f.username) === safeKey(reqItem.fromUsername))) {
             meDb.friends.push({ username: reqItem.fromUsername, online: true });
           }
           saveAccountsDb(db);
           await syncUserToDirectory(meDb.email, meDb.username, meDb.friends, meDb.friendRequests);
-          const { url, auth } = getFirebaseConfig();
-          if (url) {
-            try { await fetch(`${url}/friend_requests/${safeKey(meDb.username)}/${safeKey(reqItem.fromUsername)}.json${auth}`, { method: "DELETE" }); } catch {}
+          for (const ep of getAllFirebaseEndpoints()) {
+            try { await fetch(`${ep.url}/friend_requests/${safeKey(meDb.username)}/${safeKey(reqItem.fromUsername)}.json${ep.auth}`, { method: "DELETE" }); } catch {}
           }
           renderFrInbox();
         });
 
         rejectBtn.addEventListener("click", async () => {
-          const db = loadAccountsDb();
-          const meDb = db[activeEmail];
-          meDb.friendRequests = (meDb.friendRequests || []).filter(
-            (r) => safeKey(r.fromUsername) !== safeKey(reqItem.fromUsername)
-          );
+          const db = loadAccountsDb(), meDb = db[activeEmail];
+          meDb.friendRequests = (meDb.friendRequests || []).filter((r) => safeKey(r.fromUsername) !== safeKey(reqItem.fromUsername));
           saveAccountsDb(db);
-          const { url, auth } = getFirebaseConfig();
-          if (url) {
-            try { await fetch(`${url}/friend_requests/${safeKey(meDb.username)}/${safeKey(reqItem.fromUsername)}.json${auth}`, { method: "DELETE" }); } catch {}
+          for (const ep of getAllFirebaseEndpoints()) {
+            try { await fetch(`${ep.url}/friend_requests/${safeKey(meDb.username)}/${safeKey(reqItem.fromUsername)}.json${ep.auth}`, { method: "DELETE" }); } catch {}
           }
           renderFrInbox();
         });
@@ -1608,37 +1380,19 @@
       });
     }
 
-    document.getElementById("frInboxBtn").addEventListener("click", async () => {
-      await refreshIncomingFriendRequests();
-      renderFrInbox();
-      frInboxModal.classList.add("open");
-    });
+    document.getElementById("frInboxBtn").addEventListener("click", async () => { await refreshIncomingFriendRequests(); renderFrInbox(); frInboxModal.classList.add("open"); });
     document.getElementById("closeFrInboxModal").addEventListener("click", () => frInboxModal.classList.remove("open"));
 
-    const friendsModal = document.getElementById("friendsModal");
-    const friendsListEl = document.getElementById("friendsList");
+    const friendsModal = document.getElementById("friendsModal"), friendsListEl = document.getElementById("friendsList");
     function renderFriendsList() {
       friendsListEl.innerHTML = "";
-      if (!activeEmail) {
-        friendsListEl.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">Pehle Gmail se login karein.</div>`;
-        return;
-      }
+      if (!activeEmail) { friendsListEl.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">Pehle Gmail se login karein.</div>`; return; }
       const friends = getCurrentAccountRecord().friends || [];
-      if (friends.length === 0) {
-        friendsListEl.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">Abhi koi friend add nahi hai.</div>`;
-        return;
-      }
+      if (friends.length === 0) { friendsListEl.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">Abhi koi friend add nahi hai.</div>`; return; }
       friends.forEach((f) => {
-        const row = document.createElement("div");
-        row.className = "friend-row";
-        row.innerHTML = `
-          <span style="font-size:12.5px; font-weight:800; cursor:pointer; text-decoration:underline dotted #ffd43b;">${f.username}</span>
-          <span class="status-light ${f.online ? "online" : "offline"}"></span>
-        `;
-        row.querySelector("span").addEventListener("click", () => {
-          localStorage.setItem("gs_visit_username", f.username);
-          window.location.href = `scene2.html?visit=${encodeURIComponent(f.username)}`;
-        });
+        const row = document.createElement("div"); row.className = "friend-row";
+        row.innerHTML = `<span style="font-size:12.5px; font-weight:800; cursor:pointer; text-decoration:underline dotted #ffd43b;">${f.username}</span><span class="status-light ${f.online ? "online" : "offline"}"></span>`;
+        row.querySelector("span").addEventListener("click", () => { localStorage.setItem("gs_visit_username", f.username); window.location.href = `scene2.html?visit=${encodeURIComponent(f.username)}`; });
         friendsListEl.appendChild(row);
       });
     }
@@ -1648,18 +1402,11 @@
     document.getElementById("startJourneyBtn").addEventListener("click", () => {
       if (isTransitioningToScene3) return;
       if (!activeEmail) { alert("Pehle Gmail ID se login karein."); return; }
-      if (!selectedPilot) {
-        dropHint.textContent = "Pehle kisi astronaut ko spaceship mein drag karein!";
-        dropHint.style.color = "#ff8787";
-        return;
-      }
+      if (!selectedPilot) { dropHint.textContent = "Pehle kisi astronaut ko spaceship mein drag karein!"; dropHint.style.color = "#ff8787"; return; }
       isTransitioningToScene3 = true;
       updateAccountInDb((rec) => { rec.pilot = selectedPilot; rec.progress.scene = 3; });
       syncActivePresenceForCurrentUser();
-
-      exhaustFx.classList.add("active");
-      appStage.classList.add("launching-to-scene3");
-      spaceshipZone.classList.add("fly-into-earth");
+      exhaustFx.classList.add("active"); appStage.classList.add("launching-to-scene3"); spaceshipZone.classList.add("fly-into-earth");
       setTimeout(() => centerEarthBox.classList.add("earth-zoom-in"), 650);
       setTimeout(() => { window.location.href = "scene3.html"; }, 1750);
     });
