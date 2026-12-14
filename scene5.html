@@ -960,7 +960,7 @@
         pilotInShip: true,
         isShipLanded,
         isShipDeparted: false,
-        isOnline: true,
+        isOnline: !document.hidden,
         shipOffsetX,
         shipOffsetY,
         bubbleText: myBubbleText,
@@ -1234,17 +1234,28 @@
       });
     }
 
-    function speakAnnouncementNow(text) {
-      if (!text) return;
-      try {
-        if ("speechSynthesis" in window) {
-          window.speechSynthesis.cancel();
-          const utter = new SpeechSynthesisUtterance(text);
-          utter.lang = "en-IN";
-          utter.volume = 1.0;
-          window.speechSynthesis.speak(utter);
-        }
-      } catch {}
+    let currentVoicePlayer = null;
+    function playVoicePayloadNow(item) {
+      if (!item) return;
+      if (item.audioData) {
+        try {
+          if (currentVoicePlayer) { currentVoicePlayer.pause(); }
+          currentVoicePlayer = new Audio(item.audioData);
+          currentVoicePlayer.volume = 1.0;
+          currentVoicePlayer.play().catch(() => {});
+        } catch {}
+      } else if (item.text) {
+        try {
+          if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+            const utter = new SpeechSynthesisUtterance(item.text);
+            utter.lang = "en-IN";
+            utter.volume = 1.0;
+            window.speechSynthesis.speak(utter);
+          }
+        } catch {}
+      }
+      if (item.text) positionAndShowBubble(`🎙️ ${item.text}`);
     }
 
     async function pollLivePlanetRoom() {
@@ -1288,12 +1299,11 @@
           if (vData && typeof vData === "object") {
             const items = Object.values(vData).sort((a, b) => (a.ts || 0) - (b.ts || 0));
             const latest = items[items.length - 1];
-            if (latest && Number(latest.ts) > lastPlayedVoiceTs && (Date.now() - Number(latest.ts)) < 20000) {
+            if (latest && Number(latest.ts) > lastPlayedVoiceTs && (Date.now() - Number(latest.ts)) < 30000) {
               lastPlayedVoiceTs = Number(latest.ts);
               const targetsLower = Array.isArray(latest.targets) ? latest.targets.map((t) => String(t).toLowerCase()) : [];
               if (targetsLower.includes(planetKey.toLowerCase()) && safeKey(latest.sender) !== safeKey(myUsername)) {
-                speakAnnouncementNow(latest.text || `Voice message from ${latest.sender}`);
-                positionAndShowBubble(`🎙️ ${latest.text || "Voice message"}`);
+                playVoicePayloadNow(latest);
               }
             }
           }
@@ -1329,7 +1339,7 @@
         } else if (d.type === "kick_to_scene1" && d.target === safeKey(myUsername)) {
           window.location.href = "index.html";
         } else if (d.type === "voice_announce" && Array.isArray(d.targets) && d.targets.map((t) => String(t).toLowerCase()).includes(planetKey.toLowerCase())) {
-          if (safeKey(d.sender) !== safeKey(myUsername)) speakAnnouncementNow(d.text);
+          if (safeKey(d.sender) !== safeKey(myUsername)) playVoicePayloadNow(d);
         }
       };
     }
@@ -1365,8 +1375,8 @@
     let cctvIndex = 0;
     const cctvPlanetMicState = Object.fromEntries(PLANET_ORDER.map((p) => [p.id, true]));
     let cctvBottomMicOn = false;
-    let cctvMicStream = null;
-    let cctvSpeechRec = null;
+    let activeRecorder = null;
+    let recordedChunks = [];
 
     function renderCctvPlanetView() {
       const p = PLANET_ORDER[cctvIndex];
@@ -1410,10 +1420,10 @@
       cctvPlanetMicBtn.classList.toggle("live-on", cctvPlanetMicState[p.id]);
     });
 
-    async function sendVoiceBroadcast(targets, spokenText) {
+    async function sendVoiceBroadcast(targets, spokenText, audioDataUrl) {
       if (!targets || targets.length === 0) return;
       const { url, auth } = getFirebaseConfig();
-      const payload = { sender: myUsername, targets, text: spokenText, ts: Date.now() };
+      const payload = { sender: myUsername, targets, text: spokenText || "", audioData: audioDataUrl || "", ts: Date.now() };
       if (bc) bc.postMessage({ type: "voice_announce", ...payload });
       try {
         await fetch(`${url}/voice_announcements.json${auth}`, {
@@ -1424,76 +1434,70 @@
       } catch {}
     }
 
-    cctvAnnounceMicBtn.addEventListener("click", async () => {
-      cctvBottomMicOn = !cctvBottomMicOn;
-      cctvAnnounceMicBtn.classList.toggle("live-on", cctvBottomMicOn);
-      const activeCctvPlanet = PLANET_ORDER[cctvIndex] ? PLANET_ORDER[cctvIndex].id : planetKey;
-      const targets = PLANET_ORDER.filter((p) => cctvPlanetMicState[p.id]).map((p) => p.id);
-      if (!targets.includes(activeCctvPlanet)) targets.push(activeCctvPlanet);
+    function blobToBase64DataUrl(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onloadend = () => resolve(String(reader.result || ""));
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
 
-      if (cctvBottomMicOn) {
-        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia && !cctvMicStream) {
-          try { cctvMicStream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch {}
-        }
-        await sendVoiceBroadcast(targets, `CCTV control live voice from ${myUsername}`);
-        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (SpeechRec) {
-          cctvSpeechRec = new SpeechRec();
-          cctvSpeechRec.lang = "en-IN";
-          cctvSpeechRec.continuous = true;
-          cctvSpeechRec.interimResults = true;
-          let lastSentTranscript = "";
-          cctvSpeechRec.onresult = (ev) => {
-            const lastRes = ev.results[ev.results.length - 1];
-            const phrase = lastRes && lastRes[0] ? String(lastRes[0].transcript || "").trim() : "";
-            if (phrase && phrase !== lastSentTranscript) {
-              lastSentTranscript = phrase;
-              sendVoiceBroadcast(targets, phrase);
-            }
+    async function toggleMicRecording(btnEl, targetsResolverFn, defaultLabel) {
+      const isCurrentlyRecording = Boolean(activeRecorder && activeRecorder.state === "recording");
+      if (!isCurrentlyRecording) {
+        try {
+          if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+            alert("Is browser mein mic recording supported nahi hai.");
+            return;
+          }
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          recordedChunks = [];
+          const recorder = new MediaRecorder(stream);
+          recorder.ondataavailable = (ev) => {
+            if (ev.data && ev.data.size > 0) recordedChunks.push(ev.data);
           };
-          try { cctvSpeechRec.start(); } catch {}
+          recorder.onstop = async () => {
+            stream.getTracks().forEach((t) => t.stop());
+            btnEl.classList.remove("live-on");
+            const targets = targetsResolverFn();
+            if (recordedChunks.length > 0) {
+              const mimeType = recorder.mimeType || "audio/webm";
+              const audioBlob = new Blob(recordedChunks, { type: mimeType });
+              const base64Audio = await blobToBase64DataUrl(audioBlob);
+              await sendVoiceBroadcast(targets, defaultLabel, base64Audio);
+            }
+            activeRecorder = null;
+            recordedChunks = [];
+          };
+          recorder.start();
+          activeRecorder = recorder;
+          btnEl.classList.add("live-on");
+        } catch {
+          alert("Microphone permission allow karein taaki voice sunai de sake.");
+          btnEl.classList.remove("live-on");
         }
       } else {
-        if (cctvSpeechRec) { try { cctvSpeechRec.stop(); } catch {} cctvSpeechRec = null; }
-        if (cctvMicStream) { cctvMicStream.getTracks().forEach((t) => t.stop()); cctvMicStream = null; }
+        try { activeRecorder.stop(); } catch {}
       }
+    }
+
+    cctvAnnounceMicBtn.addEventListener("click", () => {
+      cctvBottomMicOn = !cctvBottomMicOn;
+      toggleMicRecording(cctvAnnounceMicBtn, () => {
+        const activeCctvPlanet = PLANET_ORDER[cctvIndex] ? PLANET_ORDER[cctvIndex].id : planetKey;
+        const targets = PLANET_ORDER.filter((p) => cctvPlanetMicState[p.id]).map((p) => p.id);
+        if (!targets.includes(activeCctvPlanet)) targets.push(activeCctvPlanet);
+        return targets;
+      }, `CCTV voice from ${myUsername}`);
+    });
+
+    const walkieMicBtn = document.getElementById("walkieMicBtn");
+    walkieMicBtn.addEventListener("click", () => {
+      toggleMicRecording(walkieMicBtn, () => Array.from(new Set([planetKey, "gold"])), `Planet voice from ${myUsername}`);
     });
 
     document.getElementById("closeCctvBtn").addEventListener("click", () => cctvModal.classList.remove("open"));
-
-    const walkieMicBtn = document.getElementById("walkieMicBtn");
-    let walkieActive = false, walkieStream = null, walkieRec = null;
-    walkieMicBtn.addEventListener("click", async () => {
-      walkieActive = !walkieActive;
-      walkieMicBtn.classList.toggle("live-on", walkieActive);
-      const voiceTargets = Array.from(new Set([planetKey, "gold"]));
-      if (walkieActive) {
-        if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-          try { walkieStream = await navigator.mediaDevices.getUserMedia({ audio: true }); } catch {}
-        }
-        await sendVoiceBroadcast(voiceTargets, `${myUsername} is speaking on planet mic`);
-        const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
-        if (SpeechRec) {
-          walkieRec = new SpeechRec();
-          walkieRec.lang = "en-IN";
-          walkieRec.continuous = true;
-          walkieRec.interimResults = true;
-          let lastSpoken = "";
-          walkieRec.onresult = (ev) => {
-            const lastRes = ev.results[ev.results.length - 1];
-            const phrase = lastRes && lastRes[0] ? String(lastRes[0].transcript || "").trim() : "";
-            if (phrase && phrase !== lastSpoken) {
-              lastSpoken = phrase;
-              sendVoiceBroadcast(voiceTargets, `${myUsername}: ${phrase}`);
-            }
-          };
-          try { walkieRec.start(); } catch {}
-        }
-      } else {
-        if (walkieRec) { try { walkieRec.stop(); } catch {} walkieRec = null; }
-        if (walkieStream) { walkieStream.getTracks().forEach((t) => t.stop()); walkieStream = null; }
-      }
-    });
 
     const planetLockBtn = document.getElementById("planetLockBtn");
     let planetLocked = false, lastLockTap = 0;
