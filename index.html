@@ -935,6 +935,8 @@
   </div>
 
   <script>
+    const DEFAULT_FIREBASE_URL = "https://galaxy-spaceship-chat-default-rtdb.asia-southeast1.firebasedatabase.app";
+
     const introVideoOverlay = document.getElementById("introVideoOverlay");
     const introVideoPlayer = document.getElementById("introVideoPlayer");
     const unmuteIntroBtn = document.getElementById("unmuteIntroBtn");
@@ -1001,46 +1003,56 @@
     function saveUsernameRegistry(reg) { localStorage.setItem(USERNAME_OWNER_KEY, JSON.stringify(reg)); }
     function safeKey(str) { return String(str || "").toLowerCase().replace(/[^a-z0-9_]/g, "_"); }
 
-    function getConfiguredFirebaseEndpoint() {
+    function getFirebaseConfig() {
       try {
         const cfg = JSON.parse(localStorage.getItem(API_KEYS_STORAGE) || "{}");
-        const url = (cfg.firebaseUrl || "").trim().replace(/\/$/, "");
+        const url = (cfg.firebaseUrl || DEFAULT_FIREBASE_URL).trim().replace(/\/$/, "");
         const auth = cfg.firebaseKey ? `?auth=${encodeURIComponent(cfg.firebaseKey)}` : "";
-        return url ? { url, auth } : null;
+        return { url, auth };
       } catch {
-        return null;
+        return { url: DEFAULT_FIREBASE_URL, auth: "" };
       }
-    }
-
-    function saveToLocalGlobalDirectory(entry) {
-      try {
-        const dir = JSON.parse(localStorage.getItem(GLOBAL_DIR_KEY) || "{}");
-        dir[safeKey(entry.username)] = entry;
-        localStorage.setItem(GLOBAL_DIR_KEY, JSON.stringify(dir));
-      } catch {}
     }
 
     async function syncUserToDirectory(email, username, friendsArr, reqsArr) {
       const uKey = safeKey(username);
       if (!uKey) return;
       const entry = { email, username, friends: friendsArr || [], friendRequests: reqsArr || [], updatedAt: Date.now() };
-      saveToLocalGlobalDirectory(entry);
+      try {
+        const dir = JSON.parse(localStorage.getItem(GLOBAL_DIR_KEY) || "{}");
+        dir[uKey] = entry;
+        localStorage.setItem(GLOBAL_DIR_KEY, JSON.stringify(dir));
+      } catch {}
 
-      const ep = getConfiguredFirebaseEndpoint();
-      if (ep) {
-        try {
-          await fetch(`${ep.url}/users_directory/${uKey}.json${ep.auth}`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(entry)
-          });
-        } catch {}
-      }
+      const { url, auth } = getFirebaseConfig();
+      try {
+        await fetch(`${url}/users_directory/${uKey}.json${auth}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(entry)
+        });
+      } catch {}
     }
 
     async function lookupUserByUsername(queryUsername) {
       const qKey = safeKey(queryUsername);
-      if (!qKey) return null;
+      const { url, auth } = getFirebaseConfig();
+
+      try {
+        const res = await fetch(`${url}/users_directory/${qKey}.json${auth}`);
+        if (res.ok) {
+          const remoteUser = await res.json();
+          if (remoteUser && remoteUser.username) return remoteUser;
+        }
+      } catch {}
+
+      try {
+        const pRes = await fetch(`${url}/planet_live_state/${qKey}.json${auth}`);
+        if (pRes.ok) {
+          const liveUser = await pRes.json();
+          if (liveUser && liveUser.username) return liveUser;
+        }
+      } catch {}
 
       const db = loadAccountsDb();
       const localMatch = Object.values(db).find((r) => r && safeKey(r.username) === qKey);
@@ -1051,35 +1063,6 @@
         if (dir[qKey]) return dir[qKey];
       } catch {}
 
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (k && k.startsWith("gs_live_user_")) {
-          try {
-            const obj = JSON.parse(localStorage.getItem(k) || "null");
-            if (obj && safeKey(obj.username) === qKey) {
-              return { email: `${obj.username}@galaxy.local`, username: obj.username, friends: [] };
-            }
-          } catch {}
-        }
-      }
-
-      const ep = getConfiguredFirebaseEndpoint();
-      if (ep) {
-        try {
-          const res = await fetch(`${ep.url}/users_directory/${qKey}.json${ep.auth}`);
-          if (res.ok) {
-            const remoteUser = await res.json();
-            if (remoteUser && remoteUser.username) return remoteUser;
-          }
-        } catch {}
-        try {
-          const pRes = await fetch(`${ep.url}/planet_live_state/${qKey}.json${ep.auth}`);
-          if (pRes.ok) {
-            const liveUser = await pRes.json();
-            if (liveUser && liveUser.username) return liveUser;
-          }
-        } catch {}
-      }
       return null;
     }
 
@@ -1108,26 +1091,29 @@
     function clearActivePlanetPresence() {
       for (let i = localStorage.length - 1; i >= 0; i--) {
         const k = localStorage.key(i);
-        if (k && k.startsWith("gs_presence_")) localStorage.removeItem(k);
+        if (k && (k.startsWith("gs_presence_") || k.startsWith("gs_live_user_"))) localStorage.removeItem(k);
       }
       localStorage.removeItem("gs_selected_pilot");
+    }
+
+    async function removeUserPresenceFromCloud(username) {
+      const uKey = safeKey(username);
+      if (!uKey) return;
+      const { url, auth } = getFirebaseConfig();
+      try {
+        await fetch(`${url}/planet_live_state/${uKey}.json${auth}`, { method: "DELETE" });
+      } catch {}
     }
 
     function syncActivePresenceForCurrentUser() {
       clearActivePlanetPresence();
       if (!activeEmail) return;
       const rec = getCurrentAccountRecord();
-      if (rec && rec.username) {
-        saveToLocalGlobalDirectory({ email: rec.email, username: rec.username, friends: rec.friends || [], friendRequests: rec.friendRequests || [], updatedAt: Date.now() });
-      }
       if (rec && rec.pilot && rec.username) {
         localStorage.setItem("gs_selected_pilot", JSON.stringify(rec.pilot));
-        const livePayload = {
-          username: rec.username, email: rec.email, planet: "moon", pilotFile: rec.pilot.file,
-          pilotInShip: true, isShipLanded: false, isShipDeparted: false, updatedAt: Date.now()
-        };
-        localStorage.setItem(`gs_presence_${safeKey(rec.username)}`, JSON.stringify(livePayload));
-        localStorage.setItem(`gs_live_user_${safeKey(rec.username)}`, JSON.stringify(livePayload));
+        localStorage.setItem(`gs_presence_${safeKey(rec.username)}`, JSON.stringify({
+          username: rec.username, email: rec.email, planet: "moon", pilotFile: rec.pilot.file, pilotInShip: true, isShipLanded: false, isShipDeparted: false, updatedAt: Date.now()
+        }));
       }
     }
 
@@ -1158,6 +1144,7 @@
         subEl.textContent = "Online";
         applyPilotVisual(rec.pilot);
         syncActivePresenceForCurrentUser();
+        syncUserToDirectory(rec.email, rec.username, rec.friends, rec.friendRequests);
       } else {
         clearActivePlanetPresence();
         titleEl.textContent = "Login with Gmail"; subEl.textContent = "Tap to login";
@@ -1254,6 +1241,18 @@
       const unameKey = chosenUname.toLowerCase();
       if (reg[unameKey] && reg[unameKey] !== cleanEmail) { alert(`Username "${chosenUname}" kisi aur ID ne le liya hai.`); return; }
 
+      const { url, auth } = getFirebaseConfig();
+      try {
+        const chk = await fetch(`${url}/users_directory/${safeKey(chosenUname)}.json${auth}`);
+        if (chk.ok) {
+          const remoteOwner = await chk.json();
+          if (remoteOwner && remoteOwner.email && remoteOwner.email !== cleanEmail) {
+            alert(`Username "${chosenUname}" kisi aur Gmail ID ne pehle se le liya hai!`);
+            return;
+          }
+        }
+      } catch {}
+
       reg[unameKey] = cleanEmail; saveUsernameRegistry(reg);
       if (!db[cleanEmail]) db[cleanEmail] = createDefaultAccountData(cleanEmail, chosenUname);
       else db[cleanEmail].username = chosenUname;
@@ -1285,9 +1284,10 @@
     document.getElementById("closeGmailModal").addEventListener("click", () => gmailModal.classList.remove("open"));
     document.getElementById("addAndSelectGmailBtn").addEventListener("click", () => loginWithGmailAndUsername(newGmailInput.value, newUsernameInput.value));
 
-    document.getElementById("logoutBtn").addEventListener("click", () => {
+    document.getElementById("logoutBtn").addEventListener("click", async () => {
       if (!activeEmail) { alert("Abhi koi Gmail account logged in nahi hai."); return; }
       const rec = getCurrentAccountRecord();
+      await removeUserPresenceFromCloud(rec.username);
       clearActivePlanetPresence(); activeEmail = ""; localStorage.removeItem(ACTIVE_EMAIL_KEY);
       syncUiWithSession(); alert(`"${rec.username}" logout ho gaya.`);
     });
@@ -1299,10 +1299,7 @@
       const rawQuery = userSearchInput.value.trim();
       if (!rawQuery) return;
       const foundRec = await lookupUserByUsername(rawQuery);
-      if (!foundRec) {
-        alert(`Username "${rawQuery}" nahi mila. Note: Doosre phone ka user search karne ke liye scene2.html -> API mein apna Firebase URL save karein.`);
-        return;
-      }
+      if (!foundRec) { alert(`Username "${rawQuery}" nahi mila.`); return; }
       searchedTargetUser = foundRec;
       foundUserHeading.textContent = foundRec.username;
       foundUserSub.textContent = `Astronaut: ${foundRec.username} • Friends: ${(foundRec.friends || []).length}`;
@@ -1319,7 +1316,7 @@
 
       const reqObj = { fromEmail: me.email, fromUsername: me.username, ts: Date.now() };
       const db = loadAccountsDb();
-      if (db[searchedTargetUser.email]) {
+      if (searchedTargetUser.email && db[searchedTargetUser.email]) {
         db[searchedTargetUser.email].friendRequests = db[searchedTargetUser.email].friendRequests || [];
         if (!db[searchedTargetUser.email].friendRequests.some((r) => safeKey(r.fromUsername) === safeKey(me.username))) {
           db[searchedTargetUser.email].friendRequests.push(reqObj);
@@ -1327,14 +1324,12 @@
         saveAccountsDb(db);
       }
 
-      const ep = getConfiguredFirebaseEndpoint();
-      if (ep) {
-        try {
-          await fetch(`${ep.url}/friend_requests/${safeKey(searchedTargetUser.username)}/${safeKey(me.username)}.json${ep.auth}`, {
-            method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(reqObj)
-          });
-        } catch {}
-      }
+      const { url, auth } = getFirebaseConfig();
+      try {
+        await fetch(`${url}/friend_requests/${safeKey(searchedTargetUser.username)}/${safeKey(me.username)}.json${auth}`, {
+          method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(reqObj)
+        });
+      } catch {}
 
       alert(`Friend request sent to ${searchedTargetUser.username}!`);
       searchUserModal.classList.remove("open");
@@ -1345,26 +1340,24 @@
     async function refreshIncomingFriendRequests() {
       if (!activeEmail) return;
       const me = getCurrentAccountRecord();
-      const ep = getConfiguredFirebaseEndpoint();
-      if (ep && me.username) {
-        try {
-          const res = await fetch(`${ep.url}/friend_requests/${safeKey(me.username)}.json${ep.auth}`);
-          if (res.ok) {
-            const remoteMap = await res.json();
-            if (remoteMap && typeof remoteMap === "object") {
-              const db = loadAccountsDb();
-              const myDb = db[activeEmail];
-              myDb.friendRequests = myDb.friendRequests || [];
-              Object.values(remoteMap).forEach((item) => {
-                if (item && item.fromUsername && !myDb.friendRequests.some((r) => safeKey(r.fromUsername) === safeKey(item.fromUsername))) {
-                  myDb.friendRequests.push(item);
-                }
-              });
-              saveAccountsDb(db);
-            }
+      const { url, auth } = getFirebaseConfig();
+      try {
+        const res = await fetch(`${url}/friend_requests/${safeKey(me.username)}.json${auth}`);
+        if (res.ok) {
+          const remoteMap = await res.json();
+          if (remoteMap && typeof remoteMap === "object") {
+            const db = loadAccountsDb();
+            const myDb = db[activeEmail];
+            myDb.friendRequests = myDb.friendRequests || [];
+            Object.values(remoteMap).forEach((item) => {
+              if (item && item.fromUsername && !myDb.friendRequests.some((r) => safeKey(r.fromUsername) === safeKey(item.fromUsername))) {
+                myDb.friendRequests.push(item);
+              }
+            });
+            saveAccountsDb(db);
           }
-        } catch {}
-      }
+        }
+      } catch {}
       updateFrBadge();
     }
 
@@ -1387,10 +1380,13 @@
           }
           saveAccountsDb(db);
           await syncUserToDirectory(meDb.email, meDb.username, meDb.friends, meDb.friendRequests);
-          const ep = getConfiguredFirebaseEndpoint();
-          if (ep) {
-            try { await fetch(`${ep.url}/friend_requests/${safeKey(meDb.username)}/${safeKey(reqItem.fromUsername)}.json${ep.auth}`, { method: "DELETE" }); } catch {}
-          }
+          const { url, auth } = getFirebaseConfig();
+          try {
+            await fetch(`${url}/friend_requests/${safeKey(meDb.username)}/${safeKey(reqItem.fromUsername)}.json${auth}`, { method: "DELETE" });
+            await fetch(`${url}/accepted_friends/${safeKey(reqItem.fromUsername)}/${safeKey(meDb.username)}.json${auth}`, {
+              method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username: meDb.username, online: true })
+            });
+          } catch {}
           renderFrInbox();
         });
 
@@ -1398,10 +1394,8 @@
           const db = loadAccountsDb(), meDb = db[activeEmail];
           meDb.friendRequests = (meDb.friendRequests || []).filter((r) => safeKey(r.fromUsername) !== safeKey(reqItem.fromUsername));
           saveAccountsDb(db);
-          const ep = getConfiguredFirebaseEndpoint();
-          if (ep) {
-            try { await fetch(`${ep.url}/friend_requests/${safeKey(meDb.username)}/${safeKey(reqItem.fromUsername)}.json${ep.auth}`, { method: "DELETE" }); } catch {}
-          }
+          const { url, auth } = getFirebaseConfig();
+          try { await fetch(`${url}/friend_requests/${safeKey(meDb.username)}/${safeKey(reqItem.fromUsername)}.json${auth}`, { method: "DELETE" }); } catch {}
           renderFrInbox();
         });
 
@@ -1409,11 +1403,35 @@
       });
     }
 
+    async function syncAcceptedFriendsFromCloud() {
+      if (!activeEmail) return;
+      const me = getCurrentAccountRecord();
+      const { url, auth } = getFirebaseConfig();
+      try {
+        const res = await fetch(`${url}/accepted_friends/${safeKey(me.username)}.json${auth}`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && typeof data === "object") {
+            const db = loadAccountsDb();
+            const myDb = db[activeEmail];
+            myDb.friends = myDb.friends || [];
+            Object.values(data).forEach((f) => {
+              if (f && f.username && !myDb.friends.some((x) => safeKey(x.username) === safeKey(f.username))) {
+                myDb.friends.push({ username: f.username, online: true });
+              }
+            });
+            saveAccountsDb(db);
+          }
+        }
+      } catch {}
+    }
+
     document.getElementById("frInboxBtn").addEventListener("click", async () => { await refreshIncomingFriendRequests(); renderFrInbox(); frInboxModal.classList.add("open"); });
     document.getElementById("closeFrInboxModal").addEventListener("click", () => frInboxModal.classList.remove("open"));
 
     const friendsModal = document.getElementById("friendsModal"), friendsListEl = document.getElementById("friendsList");
-    function renderFriendsList() {
+    async function renderFriendsList() {
+      await syncAcceptedFriendsFromCloud();
       friendsListEl.innerHTML = "";
       if (!activeEmail) { friendsListEl.innerHTML = `<div style="font-size:12px; color:#94a3b8; text-align:center;">Pehle Gmail se login karein.</div>`; return; }
       const friends = getCurrentAccountRecord().friends || [];
@@ -1440,14 +1458,9 @@
       setTimeout(() => { window.location.href = "scene3.html"; }, 1750);
     });
 
-    window.addEventListener("storage", (e) => {
-      if (e.key === GLOBAL_DIR_KEY || e.key === ACCOUNTS_KEY || (e.key && e.key.startsWith("gs_live_user_"))) {
-        updateFrBadge();
-      }
-    });
-
     syncUiWithSession();
     refreshIncomingFriendRequests();
+    syncAcceptedFriendsFromCloud();
   </script>
 </body>
 </html>
